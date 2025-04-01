@@ -1,0 +1,41 @@
+name: JumpLeagueServer
+version: '${project.version}'
+main: de.tobs.jumpleague.JumpLeagueServer
+authors: [ Tobs ]
+description: JumpLeague Server Plugin
+commands:
+  jl:
+    permission: jumpleague.command.jl
+  tell:
+    aliases:
+      - msg
+  ping:
+    usage: /<command>
+  start:
+    usage: /<command>
+  stop:
+    usage: /<command>
+  open:
+    usage: /<command>
+    aliases:
+      - o
+  close:
+    usage: /<command>
+    aliases:
+      - c
+  hub:
+    usage: /<command>
+    aliases:
+      - l
+      - lobby
+  spec:
+    usage: /<command>
+  kick:
+    usage: /<command> [Spielername]
+  kickall:
+    usage: /<command>
+  promote:
+    usage: /<command> [Spielername]
+softdepend:
+  - WorldEdit
+  - FastAsyncWorldEdit
