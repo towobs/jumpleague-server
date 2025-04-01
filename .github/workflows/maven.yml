@@ -27,8 +27,8 @@ jobs:
         java-version: '8'
         distribution: 'temurin'
         cache: maven
-    - run: mvn install:install-file -Dfile=home/runner/work/jumpleague-server/jumpleague-server/MockBukkit.jar -DgroupId=de.tobs -DartifactId=mockbukkit -Dversion=1.0 -Dpackaging=jar -DgeneratePom=true
-    - run: mvn install:install-file -Dfile=home/runner/work/jumpleague-server/jumpleague-server/fawe.jar -DgroupId=de.tobs -DartifactId=fawe -Dversion=1.0 -Dpackaging=jar -DgeneratePom=true
+    - run: mvn install:install-file -Dfile=MockBukkit.jar -DgroupId=de.tobs -DartifactId=mockbukkit -Dversion=1.0 -Dpackaging=jar -DgeneratePom=true
+    - run: mvn install:install-file -Dfile=fawe.jar -DgroupId=de.tobs -DartifactId=fawe -Dversion=1.0 -Dpackaging=jar -DgeneratePom=true
     - name: Build with Maven
       run: mvn -B package --file pom.xml
 
