@@ -27,6 +27,7 @@ jobs:
         java-version: '8'
         distribution: 'temurin'
         cache: maven
+    - run: mvn install:install-file -Dfile=spigot.jar -DgroupId=org.spigotmc -DartifactId=spigot -Dversion=1.8.8-R0.1-SNAPSHOT -Dpackaging=jar -DgeneratePom=true
     - run: mvn install:install-file -Dfile=MockBukkit.jar -DgroupId=de.tobs -DartifactId=mockbukkit -Dversion=1.0 -Dpackaging=jar -DgeneratePom=true
     - run: mvn install:install-file -Dfile=fawe.jar -DgroupId=de.tobs -DartifactId=fawe -Dversion=1.0 -Dpackaging=jar -DgeneratePom=true
     - name: Build with Maven
