@@ -80,11 +80,9 @@
             <version>8.0.33</version>
         </dependency>
         <dependency>
-            <groupId>com.sample</groupId>
-            <artifactId>sample</artifactId>
+            <groupId>de.tobs</groupId>
+            <artifactId>mockbukkit</artifactId>
             <version>1.0</version>
-            <scope>system</scope>
-            <systemPath>MockBukkit.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>junit</groupId>
@@ -107,9 +105,7 @@
         <dependency>
             <groupId>de.tobs</groupId>
             <artifactId>fawe</artifactId>
-            <version>1.8.8</version>
-            <scope>system</scope>
-            <systemPath>fawe.jar</systemPath>
+            <version>1.0</version>
         </dependency>
         <dependency>
             <groupId>com.sk89q.worldedit</groupId>
