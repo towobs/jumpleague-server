@@ -27,6 +27,7 @@ jobs:
         java-version: '8'
         distribution: 'temurin'
         cache: maven
+    - run: pwd
     - run: mvn install:install-file -Dfile=<MockBukkit.jar> -DgroupId=<com.sample> -DartifactId=<sample> -Dversion=<1.0> -Dpackaging=<jar> -DgeneratePom=true
     - name: Build with Maven
       run: mvn -B package --file pom.xml
