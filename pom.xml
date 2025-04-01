@@ -84,7 +84,7 @@
             <artifactId>sample</artifactId>
             <version>1.0</version>
             <scope>system</scope>
-            <systemPath>C:/Users/doepz/Documents/Minecraft Server Projekte/MockBukkit.jar</systemPath>
+            <systemPath>MockBukkit.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>junit</groupId>
