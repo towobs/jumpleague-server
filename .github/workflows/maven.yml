@@ -6,7 +6,7 @@
 # separate terms of service, privacy policy, and support
 # documentation.
 
-name: Java CI with Maven
+name: Deployment
 
 on:
   push:
@@ -16,7 +16,7 @@ on:
 
 jobs:
   build:
-
+    name: Build
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -37,4 +37,12 @@ jobs:
     - name: Build with Maven
       run: mvn -B package --file pom.xml
 
-    - run: ssh ${{secrets.SSH_USER}}@${{secrets.SSH_HOST}}
+    - name: copy file via ssh password
+      uses: appleboy/scp-action@v0.1.7
+      with:
+        host: ${{ secrets.SSH_HOST }}
+        username: ${{ secrets.SSH_USERNAME }}
+        password: ${{ secrets.SSH_PASSWORD }}
+        port: ${{ secrets.SSH_PORT }}
+        source: "target/*"
+        target: "/root/Server/maventest/"
