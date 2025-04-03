@@ -36,12 +36,12 @@ jobs:
 
     - run: cat $GITHUB_WORKSPACE/settings.xml
       env:
-        GITHUB_TOKEN: ${{ secrets.TOKEN }}
+        GITHUB_TOKEN: ${{ github.token }}
 
     - name: Publish to GitHub Packages Apache Maven
       run: mvn deploy -s $GITHUB_WORKSPACE/settings.xml
       env:
-        GITHUB_TOKEN: ${{ secrets.TOKEN }}
+        GITHUB_TOKEN: ${{ github.token }}
     - name: Download jar
       run:  mvn -X dependency:get -Ddest=./ -DremoteRepositories=https://maven.pkg.github.com/towobs/jumpleague-server  -Dartifact=de.tobs:jumpleague:1.0-SNAPSHOT
 
