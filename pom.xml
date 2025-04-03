@@ -24,6 +24,7 @@
                 <version>2.5.2</version>
                 <executions>
                     <execution>
+                        <id>0</id>
                         <phase>initialize</phase>
                         <goals>
                             <goal>install-file</goal>
@@ -37,6 +38,7 @@
                         </configuration>
                     </execution>
                     <execution>
+                        <id>1</id>
                         <phase>initialize</phase>
                         <goals>
                             <goal>install-file</goal>
@@ -50,6 +52,7 @@
                         </configuration>
                     </execution>
                     <execution>
+                        <id>2</id>
                         <phase>initialize</phase>
                         <goals>
                             <goal>install-file</goal>
