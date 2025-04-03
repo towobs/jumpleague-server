@@ -25,7 +25,7 @@
                 <executions>
                     <execution>
                         <id>0</id>
-                        <phase>test</phase>
+                        <phase>pre-integration-test</phase>
                         <goals>
                             <goal>install-file</goal>
                         </goals>
@@ -39,7 +39,7 @@
                     </execution>
                     <execution>
                         <id>1</id>
-                        <phase>test</phase>
+                        <phase>pre-integration-test</phase>
                         <goals>
                             <goal>install-file</goal>
                         </goals>
@@ -53,7 +53,7 @@
                     </execution>
                     <execution>
                         <id>2</id>
-                        <phase>test</phase>
+                        <phase>pre-integration-test</phase>
                         <goals>
                             <goal>install-file</goal>
                         </goals>
