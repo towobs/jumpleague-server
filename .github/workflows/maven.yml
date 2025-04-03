@@ -34,9 +34,9 @@ jobs:
         mvn install:install-file -Dfile=fawe.jar -DgroupId=de.tobs -DartifactId=fawe -Dversion=1.0 -Dpackaging=jar -DgeneratePom=true
     - name: Test plugin
       run: mvn test
-  build:
+  build-deploy:
     needs: test
-    name: Build
+    name: Build and Deploy
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
@@ -48,26 +48,13 @@ jobs:
         cache: maven
     - name: Build plugin
       run: mvn -B package --file pom.xml
-    
-  deploy:
-    needs: build
-    name: Deploy
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Set up JDK 8
-        uses: actions/setup-java@v4
-        with:
-          java-version: '8'
-          distribution: 'temurin'
-          cache: maven
-      - name: Copy plugin to server
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          password: ${{ secrets.SSH_PASSWORD }}
-          port: ${{ secrets.SSH_PORT }}
-          source: "target/jumpleague-1.0-SNAPSHOT.jar"
-          target: "/root/Server/plugins/github/"
-          strip_components: 1
+    - name: Copy plugin to server
+      uses: appleboy/scp-action@v0.1.7
+      with:
+        host: ${{ secrets.SSH_HOST }}
+        username: ${{ secrets.SSH_USER }}
+        password: ${{ secrets.SSH_PASSWORD }}
+        port: ${{ secrets.SSH_PORT }}
+        source: "target/jumpleague-1.0-SNAPSHOT.jar"
+        target: "/root/Server/plugins/github/"
+        strip_components: 1
