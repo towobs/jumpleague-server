@@ -31,13 +31,16 @@ jobs:
         java-version: '8'
         distribution: 'temurin'
         cache: maven
+
+    - name: Test plugin
+      run: mvn test
         
     - name: Build plugin
       run: |
         mvn install:install-file -Dfile=spigot.jar -DgroupId=org.spigotmc -DartifactId=spigot -Dversion=1.8.8-R0.1-SNAPSHOT -Dpackaging=jar -DgeneratePom=true
         mvn install:install-file -Dfile=MockBukkit.jar -DgroupId=de.tobs -DartifactId=mockbukkit -Dversion=1.0 -Dpackaging=jar -DgeneratePom=true
         mvn install:install-file -Dfile=fawe.jar -DgroupId=de.tobs -DartifactId=fawe -Dversion=1.0 -Dpackaging=jar -DgeneratePom=true
-        mvn -B test package --file pom.xml
+        mvn -B package --file pom.xml
 
     - name: Copy plugin to server
       uses: appleboy/scp-action@v0.1.7
