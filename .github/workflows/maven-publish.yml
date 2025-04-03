@@ -38,3 +38,6 @@ jobs:
       run: mvn deploy -s $GITHUB_WORKSPACE/settings.xml
       env:
         GITHUB_TOKEN: ${{ secrets.TOKEN }}
+
+    - run: mvn dependency:get -Ddest=./ -DremoteRepositories=https://maven.pkg.github.com/towobs/jumpleague-server  -Dartifact=de.tobs:jumpleague:1.0-SNAPSHOT -s $GITHUB_WORKSPACE/settings.xml
+
