@@ -11,7 +11,7 @@
 .mtj.tmp/
 
 # Package Files #
-pom.xml
+*.xml
 target
 .idea
 .vscode
