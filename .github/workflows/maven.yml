@@ -28,7 +28,7 @@ jobs:
         distribution: 'temurin'
         cache: maven
     - name: Initialize maven
-      run: mvn initialize
+      run: mvn clean
     - name: Test plugin
       run: mvn test
   build-deploy:
