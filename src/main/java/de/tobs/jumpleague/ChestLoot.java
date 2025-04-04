@@ -17,7 +17,6 @@ public class ChestLoot {
     private static List<Integer> slots;
 
     private static int wSwordLimit;
-
     private static int sSwordLimit;
     private static int bowLimit;
     private static int tntLimit;
