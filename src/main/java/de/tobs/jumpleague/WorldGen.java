@@ -1,11 +1,12 @@
 package de.tobs.jumpleague;
 
-import de.tobs.jumpleague.fawe.FaweManager;
+import de.tobs.jumpleague.fawe.FaweUtil;
 import org.apache.commons.io.FileUtils;
 import org.bukkit.*;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.logging.Level;
 
 public final class WorldGen {
     private WorldGen() {
@@ -14,18 +15,15 @@ public final class WorldGen {
     public static void saveWorld() {
         try {
             FileUtils.copyDirectory(new File(Bukkit.getWorldContainer(), "VoidWelt"), Bukkit.getWorldContainer());
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        World voidWorld = new WorldCreator("Void").createWorld();
-        erstelleServerWelt(voidWorld,true);
-        Bukkit.unloadWorld(voidWorld, true);
-        try {
-            FileUtils.moveDirectory(new File(Bukkit.getWorldContainer(), "Void"),
+            World voidWorld = new WorldCreator("Void").createWorld();
+            erstelleServerWelt(voidWorld,true);
+            Bukkit.unloadWorld(voidWorld, true);
+            FileUtils.moveDirectory(
+                    new File(Bukkit.getWorldContainer(), "Void"),
                     new File(Bukkit.getWorldContainer(), "Welten/JumpLeagueWorld"));
             FileUtils.deleteDirectory(new File(Bukkit.getWorldContainer(), "Void"));
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (IOException e) {
+            Bukkit.getLogger().log(Level.SEVERE,e.toString());
         }
     }
 
@@ -64,21 +62,16 @@ public final class WorldGen {
             //Module für Modulserver und ziel Array
             JumpLeagueModule.generateAllModulesInOrder(world.getSpawnLocation(), 100);
 
-            JumpLeagueModule.generateShortestModules(new Location(world,74400,50,0),3,3,3,1);
+            //JumpLeagueModule.generateShortestModules(new Location(world,74400,50,0),3,3,3,1);
         } else {
             //MainLobby, WarteLobby und DM Lobby
-            File mainLobbyDatei = new File(JumpLeagueModule.modulSaveFile, "Map/MainLobby.schematic");
-            FaweManager.loadAndPaste(mainLobbyDatei,world.getSpawnLocation().add(1000000,0,0));
+            FaweUtil.loadAndPaste("Map/MainLobby.schematic",world.getSpawnLocation().add(1000000,0,0));
             for (int i = 0; i < 50; i++) {
                 System.out.println(i);
-                File warteLobbyDatei = new File(JumpLeagueModule.modulSaveFile, "Map/WarteLobby.schematic");
-                FaweManager.loadAndPaste(warteLobbyDatei,world.getSpawnLocation().add(1100000,0,10000*i));
-                File dmMap1Datei = new File(JumpLeagueModule.modulSaveFile, "Map/Dust2.schematic");
-                FaweManager.loadAndPaste(dmMap1Datei,world.getSpawnLocation().add(1200000,0,10000*i));
-                File dmMap2Datei = new File(JumpLeagueModule.modulSaveFile, "Map/Mystic.schematic");
-                FaweManager.loadAndPaste(dmMap2Datei,world.getSpawnLocation().add(1300000,0,10000*i));
-                File dmMap3Datei = new File(JumpLeagueModule.modulSaveFile, "Map/Raid.schematic");
-                FaweManager.loadAndPaste(dmMap3Datei,world.getSpawnLocation().add(1400000,0,10000*i));
+                FaweUtil.loadAndPaste("Map/WarteLobby.schematic",world.getSpawnLocation().add(1100000,0,10000*i));
+                FaweUtil.loadAndPaste("Map/Dust2.schematic",world.getSpawnLocation().add(1200000,0,10000*i));
+                FaweUtil.loadAndPaste("Map/Mystic.schematic",world.getSpawnLocation().add(1300000,0,10000*i));
+                FaweUtil.loadAndPaste("Map/Raid.schematic",world.getSpawnLocation().add(1400000,0,10000*i));
             }
         }
     }

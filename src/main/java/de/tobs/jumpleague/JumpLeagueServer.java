@@ -1,11 +1,11 @@
 package de.tobs.jumpleague;
 
-import com.sk89q.worldedit.bukkit.WorldEditPlugin;
 import de.tobs.jumpleague.commands.JLCommand;
 import de.tobs.jumpleague.commands.ServerCommands;
+import de.tobs.jumpleague.commands.TestCommand;
 import de.tobs.jumpleague.data.PlayerDataManager;
 import de.tobs.jumpleague.lobbys.LobbyManager;
-import de.tobs.jumpleague.sql.SQLManager;
+import de.tobs.jumpleague.sql.SqLiteManager;
 import net.minecraft.server.v1_8_R3.ChatComponentText;
 import net.minecraft.server.v1_8_R3.PacketPlayOutChat;
 import org.bukkit.Bukkit;
@@ -19,41 +19,25 @@ import org.bukkit.inventory.Recipe;
 import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.ShapelessRecipe;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.plugin.PluginDescriptionFile;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.plugin.java.JavaPluginLoader;
-import org.bukkit.scheduler.BukkitRunnable;
 
-import java.io.File;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public final class JumpLeagueServer extends JavaPlugin {
-    private final boolean test;
     private static JumpLeagueServer instance;
     private LobbyManager lobbyManager;
     private PlayerDataManager playerDataManager;
     private World serverWorld;
-    private SQLManager sqlManager;
+    private SqLiteManager sqLiteManager;
     public final static int START_LOBBY_ID = 1;
     public final static int Spielanzahl_pro_Runde = 12;
     public final static int Anzahl_Runden = 100;
     private AtomicInteger jnrId;
     private ChunkManager chunkManager;
 
-    public JumpLeagueServer() {
-        super();
-        this.test = false;
-    }
-
-    protected JumpLeagueServer(JavaPluginLoader loader, PluginDescriptionFile description, File dataFolder, File file) {
-        super(loader, description, dataFolder, file);
-        this.test = true;
-    }
-
     @Override
     public void onLoad() {
-        printRam();
         instance = this;
     }
 
@@ -75,6 +59,7 @@ public final class JumpLeagueServer extends JavaPlugin {
         getCommand("kick").setExecutor(new ServerCommands());
         getCommand("kickall").setExecutor(new ServerCommands());
         getCommand("promote").setExecutor(new ServerCommands());
+        getCommand("test").setExecutor(new TestCommand());
         // Rezepte
         customRezepte();
         printRam();
@@ -82,34 +67,28 @@ public final class JumpLeagueServer extends JavaPlugin {
     }
 
     private void enable() {
-        if (!test) {
-            this.sqlManager = new SQLManager();
-            //Bukkit.getScheduler().runTaskAsynchronously(this, sqlManager::createTables);
-            // Init mainWorld
-            if (WorldGen.weltIstGespeichert()) {
-                this.serverWorld = WorldGen.loadWelt(true);
+        this.sqLiteManager = new SqLiteManager();
+        // Init mainWorld
+        if (WorldGen.weltIstGespeichert()) {
+            this.serverWorld = WorldGen.loadWelt(true);
 
-                JumpLeagueModule.loadZielArray();
-            } else {
-                WorldGen.saveWorld();
-                JumpLeagueModule.saveZielArray();
-
-                if (getConfig().contains("name")) {
-                    getConfig().getConfigurationSection("name").getKeys(false)
-                            .forEach(key -> {
-                                String name = MojangNameLookup.lookupName(UUID.fromString(key));
-                                if (name != null) {
-                                    getConfig().set("name." + key, name);
-                                }
-                            });
-                }
-
-                saveConfig();
-                Bukkit.shutdown();
-                return;
-            }
+            JumpLeagueModule.loadZielArray();
         } else {
-            this.serverWorld = Bukkit.getWorlds().get(0);
+            WorldGen.saveWorld();
+
+            if (getConfig().contains("name")) {
+                getConfig().getConfigurationSection("name").getKeys(false)
+                        .forEach(key -> {
+                            String name = MojangNameLookup.lookupName(UUID.fromString(key));
+                            if (name != null) {
+                                getConfig().set("name." + key, name);
+                            }
+                        });
+            }
+
+            saveConfig();
+            Bukkit.shutdown();
+            return;
         }
 
         this.lobbyManager = new LobbyManager();
@@ -120,6 +99,7 @@ public final class JumpLeagueServer extends JavaPlugin {
         // Werte laden
         this.playerDataManager = new PlayerDataManager();
         printRam();
+        Bukkit.getScheduler().runTaskAsynchronously(this, sqLiteManager::initialize);
 
         this.lobbyManager.createLobby(0);
         this.lobbyManager.createLobby(1);
@@ -127,8 +107,6 @@ public final class JumpLeagueServer extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        if (test)
-            return;
         // Config save
         JumpLeagueServer.getInstance().saveConfig();
     }
@@ -179,18 +157,6 @@ public final class JumpLeagueServer extends JavaPlugin {
         Bukkit.addRecipe(recipe4);
     }
 
-    public void setServerWorld(World serverWorld) {
-        this.serverWorld = serverWorld;
-    }
-
-    public void setLobbyManager(LobbyManager lobbyManager) {
-        this.lobbyManager = lobbyManager;
-    }
-
-    public void setPlayerDataManager(PlayerDataManager playerDataManager) {
-        this.playerDataManager = playerDataManager;
-    }
-
     public World getWorld() {
         return serverWorld;
     }
@@ -201,6 +167,14 @@ public final class JumpLeagueServer extends JavaPlugin {
 
     public PlayerDataManager getPlayerDataManager() {
         return playerDataManager;
+    }
+
+    public int getJnrId() {
+        return jnrId.getAndIncrement();
+    }
+
+    public ChunkManager getChunkManager() {
+        return chunkManager;
     }
 
     public static JumpLeagueServer getInstance() {
@@ -217,13 +191,5 @@ public final class JumpLeagueServer extends JavaPlugin {
     public static void sendActionBarMessage(Player player, String message) {
         PacketPlayOutChat packet = new PacketPlayOutChat(new ChatComponentText(message), (byte) 2);
         ((CraftPlayer) player).getHandle().playerConnection.sendPacket(packet);
-    }
-
-    public int getJnrId() {
-        return jnrId.getAndIncrement();
-    }
-
-    public ChunkManager getChunkManager() {
-        return chunkManager;
     }
 }

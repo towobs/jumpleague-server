@@ -1,7 +1,8 @@
 package de.tobs.jumpleague;
 
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
-import de.tobs.jumpleague.fawe.FaweManager;
+import de.tobs.jumpleague.data.Modul;
+import de.tobs.jumpleague.fawe.FaweUtil;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.JumpLeagueLobby;
 import net.minecraft.server.v1_8_R3.EntityArmorStand;
 import net.minecraft.server.v1_8_R3.PacketPlayOutSpawnEntityLiving;
@@ -35,24 +36,11 @@ public final class JumpLeagueModule {
     public final static File modulSaveFile = new File(Bukkit.getWorldContainer(), "plugins/WorldEdit/schematics");
 
     public static void generateAllModulesInOrder(Location pasteLocation, int xOffset) {
-        for (int i = 0; i < modulAnzahl; i++) {
-            String diffFile;
-            if (i < easyAnzahl) {
-                diffFile = "Easy/" + (i + 1);
-            } else if (i < easyAnzahl + mediumAnzahl) {
-                diffFile = "Medium/" + (i + 1 - easyAnzahl);
-            } else if (i < easyAnzahl + mediumAnzahl + hardAnzahl) {
-                diffFile = "Hard/" + (i + 1 - easyAnzahl - mediumAnzahl);
-            } else {
-                diffFile = "Ultra/" + (i + 1 - easyAnzahl - mediumAnzahl - hardAnzahl);
-            }
-            Clipboard modulClipboard = FaweManager.loadAndPasteFawe(new File(modulSaveFile, diffFile + ".schematic"),
-                    pasteLocation.add(xOffset * i, 0, 0));
-            assert modulClipboard != null;
-            ziel[i] = bestimmeZiel(modulClipboard, pasteLocation);
+        for (Modul modul : Modul.values()) {
+            FaweUtil.loadAndPaste(modul.getPath(), pasteLocation);
             pasteLocation.getBlock().setType(Material.WOOD_PLATE);
             pasteLocation.subtract(0, 1, 0).getBlock().setType(Material.GOLD_BLOCK);
-            pasteLocation.add(-xOffset * i, 1, 0);
+            pasteLocation.add(xOffset, 1, 0);
         }
     }
 
@@ -106,7 +94,7 @@ public final class JumpLeagueModule {
                 diffFile = "Ultra/" + (i + 1 - easyAnzahl - mediumAnzahl - hardAnzahl);
             }
 
-            FaweManager.loadAndPaste(new File(modulSaveFile, diffFile + ".schematic"),
+            FaweUtil.loadAndPaste( diffFile + ".schematic",
                     pasteLocation);
             pasteLocation.getBlock().setType(Material.WOOD_PLATE);
             pasteLocation.subtract(0, 1, 0).getBlock().setType(Material.GOLD_BLOCK);
@@ -141,16 +129,15 @@ public final class JumpLeagueModule {
             blocks[2][0][j]= pasteLocation.getBlockZ();
             float  prozentTeil = 100f / spielerAnzahl / (easy + medium + hard + ultra);
             for (int i = 0; i < easy; i++) {
-                File modulDatei = new File(modulSaveFile, "Easy/" + easyModulNummern[i] + ".schematic");
-                Clipboard clipboard = FaweManager.loadAndPasteFawe(modulDatei, pasteLocation);
+                Clipboard clipboard = FaweUtil.loadAndPaste("Easy/" + easyModulNummern[i] + ".schematic", pasteLocation).getClipboard();
                 assert clipboard != null;
                 maxX = Math.max(maxX, clipboard.getDimensions().getBlockX());
                 fall[i] = clipboard.getMinimumPoint().subtract(clipboard.getOrigin()).getBlockY() + pasteLocation.getBlockY() - 2;
                 hologram(ChatColor.GREEN + "Modul #" + (i + 1), pasteLocation, 0.2, players);
                 hologram("§7Schwierigkeit: §aEINFACH", pasteLocation, 0.5, players);
                 if(i==0) {
-                    FaweManager.setBlock(Material.WOOD_PLATE,pasteLocation);
-                    FaweManager.setBlock(Material.GOLD_BLOCK,pasteLocation.clone().add(0,-1,0));
+                    FaweUtil.setBlock(Material.WOOD_PLATE,pasteLocation);
+                    FaweUtil.setBlock(Material.GOLD_BLOCK,pasteLocation.clone().add(0,-1,0));
                 }
                 pasteLocation.add(ziel[easyModulNummern[i] - 1][0], ziel[easyModulNummern[i] - 1][1], ziel[easyModulNummern[i] - 1][2]);
                 blocks[0][i+1][j] = pasteLocation.getBlockX();
@@ -160,8 +147,7 @@ public final class JumpLeagueModule {
             }
             JumpLeagueServer.sendActionBarMessage(player,ChatColor.YELLOW + "Generiere Module .");
             for (int i = easy; i < easy + medium; i++) {
-                File modulDatei = new File(modulSaveFile, "Medium/" + mediumModulNummern[i - easy] + ".schematic");
-                Clipboard clipboard = FaweManager.loadAndPasteFawe(modulDatei, pasteLocation);
+                Clipboard clipboard = FaweUtil.loadAndPaste("Medium/" + mediumModulNummern[i - easy] + ".schematic", pasteLocation).getClipboard();
                 assert clipboard != null;
                 maxX = Math.max(maxX, clipboard.getDimensions().getBlockX());
                 fall[i] = clipboard.getMinimumPoint().subtract(clipboard.getOrigin()).getBlockY() + pasteLocation.getBlockY() - 2;
@@ -175,8 +161,7 @@ public final class JumpLeagueModule {
             }
             JumpLeagueServer.sendActionBarMessage(player,ChatColor.YELLOW + "Generiere Module . .");
             for (int i = easy + medium; i < easy + medium + hard; i++) {
-                File modulDatei = new File(modulSaveFile, "Hard/" + hardModulNummern[i - easy - medium] + ".schematic");
-                Clipboard clipboard = FaweManager.loadAndPasteFawe(modulDatei, pasteLocation);
+                Clipboard clipboard = FaweUtil.loadAndPaste("Hard/" + hardModulNummern[i - easy - medium] + ".schematic", pasteLocation).getClipboard();
                 assert clipboard != null;
                 maxX = Math.max(maxX, clipboard.getDimensions().getBlockX());
                 fall[i] = clipboard.getMinimumPoint().subtract(clipboard.getOrigin()).getBlockY() + pasteLocation.getBlockY() - 2;
@@ -190,8 +175,7 @@ public final class JumpLeagueModule {
             }
             JumpLeagueServer.sendActionBarMessage(player,ChatColor.YELLOW + "Generiere Module . . .");
             for (int i = easy + medium + hard; i < easy + medium + hard + ultra; i++) {
-                File modulDatei = new File(modulSaveFile, "Ultra/" + ultraModulNummern[i - easy - medium - hard] + ".schematic");
-                Clipboard clipboard = FaweManager.loadAndPasteFawe(modulDatei, pasteLocation);
+                Clipboard clipboard = FaweUtil.loadAndPaste("Ultra/" + ultraModulNummern[i - easy - medium - hard] + ".schematic", pasteLocation).getClipboard();
                 assert clipboard != null;
                 maxX = Math.max(maxX, clipboard.getDimensions().getBlockX());
                 fall[i] = clipboard.getMinimumPoint().subtract(clipboard.getOrigin()).getBlockY() + pasteLocation.getBlockY() - 2;
@@ -244,32 +228,28 @@ public final class JumpLeagueModule {
         int[] hardModulNummern = new int[]{79,57,58};
         int[] ultraModulNummern = new int[]{42};
             for (int i = 0; i < easy; i++) {
-                File modulDatei = new File(modulSaveFile, "Easy/" + easyModulNummern[i] + ".schematic");
-                Clipboard clipboard = FaweManager.loadAndPaste(modulDatei, pasteLocation);
+                Clipboard clipboard = FaweUtil.loadAndPaste("Easy/" + easyModulNummern[i] + ".schematic", pasteLocation).getClipboard();
                 pasteLocation.getBlock().setType(Material.WOOD_PLATE);
                 pasteLocation.subtract(0, 1, 0).getBlock().setType(Material.GOLD_BLOCK);
                 pasteLocation.add(0, 1, 0);
                 pasteLocation.add(ziel[easyModulNummern[i] - 1][0], ziel[easyModulNummern[i] - 1][1], ziel[easyModulNummern[i] - 1][2]);
             }
             for (int i = easy; i < easy + normal; i++) {
-                File modulDatei = new File(modulSaveFile, "Medium/" + mediumModulNummern[i - easy] + ".schematic");
-                Clipboard clipboard = FaweManager.loadAndPaste(modulDatei, pasteLocation);
+                Clipboard clipboard = FaweUtil.loadAndPaste("Medium/" + mediumModulNummern[i - easy] + ".schematic", pasteLocation).getClipboard();
                 pasteLocation.getBlock().setType(Material.WOOD_PLATE);
                 pasteLocation.subtract(0, 1, 0).getBlock().setType(Material.GOLD_BLOCK);
                 pasteLocation.add(0, 1, 0);
                 pasteLocation.add(ziel[mediumModulNummern[i - easy] - 1 + easyAnzahl][0], ziel[mediumModulNummern[i - easy] - 1 + easyAnzahl][1], ziel[mediumModulNummern[i - easy] - 1 + easyAnzahl][2]);
             }
             for (int i = easy + normal; i < easy + normal + hard; i++) {
-                File modulDatei = new File(modulSaveFile, "Hard/" + hardModulNummern[i - easy - normal] + ".schematic");
-                Clipboard clipboard = FaweManager.loadAndPaste(modulDatei, pasteLocation);
+                Clipboard clipboard = FaweUtil.loadAndPaste("Hard/" + hardModulNummern[i - easy - normal] + ".schematic", pasteLocation).getClipboard();
                 pasteLocation.getBlock().setType(Material.WOOD_PLATE);
                 pasteLocation.subtract(0, 1, 0).getBlock().setType(Material.GOLD_BLOCK);
                 pasteLocation.add(0, 1, 0);
                 pasteLocation.add(ziel[hardModulNummern[i - easy - normal] - 1 + easyAnzahl + mediumAnzahl][0], ziel[hardModulNummern[i - easy - normal] - 1 + easyAnzahl + mediumAnzahl][1], ziel[hardModulNummern[i - easy - normal] - 1 + easyAnzahl + mediumAnzahl][2]);
             }
             for (int i = easy + normal + hard; i < easy + normal + hard + ultra; i++) {
-                File modulDatei = new File(modulSaveFile, "Ultra/" + ultraModulNummern[i - easy - normal - hard] + ".schematic");
-                Clipboard clipboard = FaweManager.loadAndPaste(modulDatei, pasteLocation);
+                Clipboard clipboard = FaweUtil.loadAndPaste("Ultra/" + ultraModulNummern[i - easy - normal - hard] + ".schematic", pasteLocation).getClipboard();
                 pasteLocation.getBlock().setType(Material.WOOD_PLATE);
                 pasteLocation.subtract(0, 1, 0).getBlock().setType(Material.GOLD_BLOCK);
                 pasteLocation.add(0, 1, 0);

@@ -6,6 +6,8 @@ description: JumpLeague Server Plugin
 commands:
   jl:
     permission: jumpleague.command.jl
+  test:
+    permission: jumpleague.command.test
   tell:
     aliases:
       - msg

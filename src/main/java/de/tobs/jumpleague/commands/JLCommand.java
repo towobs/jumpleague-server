@@ -6,7 +6,7 @@ import de.tobs.jumpleague.ChestLoot;
 import de.tobs.jumpleague.JumpLeagueModule;
 import de.tobs.jumpleague.JumpLeagueServer;
 import de.tobs.jumpleague.data.PlayerDataManager;
-import de.tobs.jumpleague.fawe.FaweManager;
+import de.tobs.jumpleague.fawe.FaweUtil;
 import de.tobs.jumpleague.lobbys.Lobby;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.JnrPhase;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.JumpLeagueLobby;
@@ -87,7 +87,7 @@ public class JLCommand implements CommandExecutor {
                 } else if (Objects.equals(args[0], "modul")) {
                     JumpLeagueServer.getInstance().getLobbyManager().changeLobby(player, 1);
                 }else if (Objects.equals(args[0], "paste")) {
-                    FaweManager.loadAndPaste(new File(JumpLeagueModule.modulSaveFile, "27.schematic"),player.getLocation());
+                    //FaweUtil.loadAndPaste(new File(JumpLeagueModule.modulSaveFile, "27.schematic"),player.getLocation());
                 }  else if (Objects.equals(args[0], "jl")) {
                     JumpLeagueServer.getInstance().getLobbyManager().createLobby(2);
                     JumpLeagueServer.getInstance().getLobbyManager().changeLobby(player, 2);
@@ -130,6 +130,7 @@ public class JLCommand implements CommandExecutor {
                             return true;
                     }
                 }else if (Objects.equals(args[0], "schematicsave")){
+                    /*
                     for (int modulNummer = 0; modulNummer < JumpLeagueModule.modulAnzahl; modulNummer++) {
                         String diffFile;
                         if (modulNummer < JumpLeagueModule.easyAnzahl) {
@@ -144,7 +145,7 @@ public class JLCommand implements CommandExecutor {
 
                         File modulFile = new File(Bukkit.getWorldContainer(), "plugins/JumpLeagueServer/schematics/" + diffFile + ".schematic");
 
-                        Clipboard clipboard= FaweManager.loadClipboard(new File(JumpLeagueModule.modulSaveFile, diffFile + ".schematic"),JumpLeagueServer.getInstance().getWorld());
+                        Clipboard clipboard= FaweUtil.loadSchematic( diffFile + ".schematic").getClipboard();
 
                         com.sk89q.worldedit.BlockVector origin = new com.sk89q.worldedit.BlockVector(JumpLeagueServer.getInstance().getWorld().getSpawnLocation().getBlockX()+100*modulNummer,
                                 JumpLeagueServer.getInstance().getWorld().getSpawnLocation().getBlockY(),
@@ -154,8 +155,10 @@ public class JLCommand implements CommandExecutor {
 
                         com.sk89q.worldedit.BlockVector min = clipboard.getMinimumPoint().add(offset).toBlockVector();
                         com.sk89q.worldedit.BlockVector max = clipboard.getMaximumPoint().add(offset).toBlockVector();
-                        FaweManager.saveSchem(min,max,modulFile,JumpLeagueServer.getInstance().getWorld(),origin);
+                        //FaweUtil.saveSchematic(min,max,modulFile,JumpLeagueServer.getInstance().getWorld(),origin);
                     }
+
+                     */
                 } else sender.sendMessage("/jl help");
                 return true;
             case 2:

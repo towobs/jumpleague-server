@@ -19,10 +19,10 @@ import java.util.logging.Level;
 /**
 
  */
-public class SQLManager {
+public class MySQLManager {
     private final DataSource dataSource;
 
-    public SQLManager() {
+    public MySQLManager() {
         this.dataSource = createDataSource();
     }
 
