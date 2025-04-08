@@ -2,6 +2,7 @@ package de.tobs.jumpleague.sql;
 
 import de.tobs.jumpleague.JumpLeagueModule;
 import de.tobs.jumpleague.JumpLeagueServer;
+import de.tobs.jumpleague.data.Modul;
 import org.bukkit.Bukkit;
 
 import java.sql.*;
@@ -97,7 +98,7 @@ public class SqLiteManager {
         createTables();
         for (String id: JumpLeagueServer.getInstance().getPlayerDataManager().getIds()) {
             insertPlayer(id, JumpLeagueServer.getInstance().getPlayerDataManager().getUsername(id));
-            for (int i = 0; i < JumpLeagueModule.modulAnzahl; i++) {
+            for (int i = 0; i < Modul.modulAnzahl; i++) {
                 if(JumpLeagueServer.getInstance().getPlayerDataManager().getHighscore(id,i)!=0) {
                     insertHighscore(id, i, JumpLeagueServer.getInstance().getPlayerDataManager().getHighscore(id,i));
                 }

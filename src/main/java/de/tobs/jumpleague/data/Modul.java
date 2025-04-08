@@ -2,6 +2,8 @@ package de.tobs.jumpleague.data;
 
 import org.bukkit.util.BlockVector;
 
+import java.util.Arrays;
+
 /**
  * Ein JumpLeague Modul
  */
@@ -752,6 +754,11 @@ public enum Modul {
     ULTRA43(743, 42,ModulDifficulty.ULTRA, new BlockVector(-14, 2, 55), "Ultra/43.schematic"),
 ;
 
+    public static final int modulAnzahl= values().length;
+    public static final int easyAnzahl= Arrays.stream(values()).filter(modul -> modul.getDifficulty()==ModulDifficulty.EASY).toArray().length;
+    public static final int mediumAnzahl= Arrays.stream(values()).filter(modul -> modul.getDifficulty()==ModulDifficulty.MEDIUM).toArray().length;
+    public static final int hardAnzahl= Arrays.stream(values()).filter(modul -> modul.getDifficulty()==ModulDifficulty.HARD).toArray().length;
+    public static final int ultraAnzahl= Arrays.stream(values()).filter(modul -> modul.getDifficulty()==ModulDifficulty.ULTRA).toArray().length;
     private final BlockVector offset;
     private final int id;
     private final int diffId;
@@ -809,5 +816,14 @@ public enum Modul {
      */
     public ModulDifficulty getDifficulty() {
         return difficulty;
+    }
+
+    /**
+     * Gibt Modul zurueck
+     * @param id des Moduls
+     * @return Modul mit dieser Id
+     */
+    public static Modul getModul(int id){
+        return values()[id];
     }
 }

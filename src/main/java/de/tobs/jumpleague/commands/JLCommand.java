@@ -3,8 +3,8 @@ package de.tobs.jumpleague.commands;
 
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import de.tobs.jumpleague.ChestLoot;
-import de.tobs.jumpleague.JumpLeagueModule;
 import de.tobs.jumpleague.JumpLeagueServer;
+import de.tobs.jumpleague.data.Modul;
 import de.tobs.jumpleague.data.PlayerDataManager;
 import de.tobs.jumpleague.fawe.FaweUtil;
 import de.tobs.jumpleague.lobbys.Lobby;
@@ -80,14 +80,14 @@ public class JLCommand implements CommandExecutor {
                 } else if (Objects.equals(args[0], "test")) {
                     Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),() ->{
                         Instant start = Instant.now();
-                        //JumpLeagueModule.buildModules(JumpLeagueServer.getInstance().getWorld().getSpawnLocation(), 3,3,3,1,1,200,player);
+                        //Modul.buildModules(JumpLeagueServer.getInstance().getWorld().getSpawnLocation(), 3,3,3,1,1,200,player);
                         Instant end = Instant.now();
                         System.out.println(Duration.between(start, end));
                             });
                 } else if (Objects.equals(args[0], "modul")) {
                     JumpLeagueServer.getInstance().getLobbyManager().changeLobby(player, 1);
                 }else if (Objects.equals(args[0], "paste")) {
-                    //FaweUtil.loadAndPaste(new File(JumpLeagueModule.modulSaveFile, "27.schematic"),player.getLocation());
+                    //FaweUtil.loadAndPaste(new File(Modul.modulSaveFile, "27.schematic"),player.getLocation());
                 }  else if (Objects.equals(args[0], "jl")) {
                     JumpLeagueServer.getInstance().getLobbyManager().createLobby(2);
                     JumpLeagueServer.getInstance().getLobbyManager().changeLobby(player, 2);
@@ -131,16 +131,16 @@ public class JLCommand implements CommandExecutor {
                     }
                 }else if (Objects.equals(args[0], "schematicsave")){
                     /*
-                    for (int modulNummer = 0; modulNummer < JumpLeagueModule.modulAnzahl; modulNummer++) {
+                    for (int modulNummer = 0; modulNummer < Modul.modulAnzahl; modulNummer++) {
                         String diffFile;
-                        if (modulNummer < JumpLeagueModule.easyAnzahl) {
+                        if (modulNummer < Modul.easyAnzahl) {
                             diffFile = "Easy/" + (modulNummer+ 1);
-                        } else if (modulNummer < JumpLeagueModule.easyAnzahl + JumpLeagueModule.mediumAnzahl) {
-                            diffFile = "Medium/" + (modulNummer + 1 - JumpLeagueModule.easyAnzahl);
-                        } else if (modulNummer < JumpLeagueModule.easyAnzahl + JumpLeagueModule.mediumAnzahl + JumpLeagueModule.hardAnzahl) {
-                            diffFile = "Hard/" + (modulNummer + 1 - JumpLeagueModule.easyAnzahl - JumpLeagueModule.mediumAnzahl);
+                        } else if (modulNummer < Modul.easyAnzahl + Modul.mediumAnzahl) {
+                            diffFile = "Medium/" + (modulNummer + 1 - Modul.easyAnzahl);
+                        } else if (modulNummer < Modul.easyAnzahl + Modul.mediumAnzahl + Modul.hardAnzahl) {
+                            diffFile = "Hard/" + (modulNummer + 1 - Modul.easyAnzahl - Modul.mediumAnzahl);
                         } else {
-                            diffFile = "Ultra/" + (modulNummer + 1 - JumpLeagueModule.easyAnzahl - JumpLeagueModule.mediumAnzahl - JumpLeagueModule.hardAnzahl);
+                            diffFile = "Ultra/" + (modulNummer + 1 - Modul.easyAnzahl - Modul.mediumAnzahl - Modul.hardAnzahl);
                         }
 
                         File modulFile = new File(Bukkit.getWorldContainer(), "plugins/JumpLeagueServer/schematics/" + diffFile + ".schematic");
@@ -185,15 +185,15 @@ public class JLCommand implements CommandExecutor {
                             modulnummer = Integer.parseInt(nummer);
                             break;
                         case "MEDIUM":
-                            modulnummer = Integer.parseInt(nummer) + JumpLeagueModule.easyAnzahl;
+                            modulnummer = Integer.parseInt(nummer) + Modul.easyAnzahl;
                             break;
                         case "HARD":
-                            modulnummer = Integer.parseInt(nummer) + JumpLeagueModule.easyAnzahl
-                                    + JumpLeagueModule.mediumAnzahl;
+                            modulnummer = Integer.parseInt(nummer) + Modul.easyAnzahl
+                                    + Modul.mediumAnzahl;
                             break;
                         case "ULTRA":
-                            modulnummer = Integer.parseInt(nummer) + JumpLeagueModule.easyAnzahl
-                                    + JumpLeagueModule.mediumAnzahl + JumpLeagueModule.hardAnzahl;
+                            modulnummer = Integer.parseInt(nummer) + Modul.easyAnzahl
+                                    + Modul.mediumAnzahl + Modul.hardAnzahl;
                             break;
                     }
 
@@ -231,19 +231,19 @@ public class JLCommand implements CommandExecutor {
                         PlayerDataManager dataManager = JumpLeagueServer.getInstance().getPlayerDataManager();
                         String diff1;
                         int ver = 0;
-                        if (modulnummer < JumpLeagueModule.easyAnzahl) {
+                        if (modulnummer < Modul.easyAnzahl) {
                             diff1 = "§aEASY ";
-                        } else if (modulnummer < JumpLeagueModule.easyAnzahl + JumpLeagueModule.mediumAnzahl) {
+                        } else if (modulnummer < Modul.easyAnzahl + Modul.mediumAnzahl) {
                             diff1 = "§eMEDIUM ";
-                            ver = JumpLeagueModule.easyAnzahl;
-                        } else if (modulnummer < JumpLeagueModule.easyAnzahl + JumpLeagueModule.mediumAnzahl
-                                + JumpLeagueModule.hardAnzahl) {
+                            ver = Modul.easyAnzahl;
+                        } else if (modulnummer < Modul.easyAnzahl + Modul.mediumAnzahl
+                                + Modul.hardAnzahl) {
                             diff1 = "§cHARD ";
-                            ver = JumpLeagueModule.easyAnzahl + JumpLeagueModule.mediumAnzahl;
+                            ver = Modul.easyAnzahl + Modul.mediumAnzahl;
                         } else {
                             diff1 = "§5ULTRA ";
-                            ver = JumpLeagueModule.easyAnzahl + JumpLeagueModule.mediumAnzahl
-                                    + JumpLeagueModule.hardAnzahl;
+                            ver = Modul.easyAnzahl + Modul.mediumAnzahl
+                                    + Modul.hardAnzahl;
                         }
                         DecimalFormat format = new DecimalFormat("#0.000", new DecimalFormatSymbols(Locale.US));
                         String beatennames = "";

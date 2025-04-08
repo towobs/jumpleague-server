@@ -38,7 +38,7 @@ public class PlayerData {
         this.username = player.getName();
         JumpLeagueServer.getInstance().getConfig().set("name." + playerId, username);
         this.lobbyId = JumpLeagueServer.START_LOBBY_ID;
-        this.highscores = new int[JumpLeagueModule.modulAnzahl];
+        this.highscores = new int[Modul.modulAnzahl];
         JumpLeagueServer.getInstance().getConfig().set("data." + playerId, highscores);
         this.extraHighscores = new int[JumpLeagueModule.extraAnzahl];
         JumpLeagueServer.getInstance().getConfig().set("extra." + playerId, extraHighscores);

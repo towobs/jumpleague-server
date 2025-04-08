@@ -2,6 +2,7 @@ package de.tobs.jumpleague.lobbys.modulLobby;
 
 import de.tobs.jumpleague.JumpLeagueModule;
 import de.tobs.jumpleague.JumpLeagueServer;
+import de.tobs.jumpleague.data.Modul;
 import de.tobs.jumpleague.data.PlayerDataManager;
 import de.tobs.jumpleague.lobbys.mainLobby.MainLobbyGUI;
 import de.tobs.jumpleague.scoreboard.ModulScoreboard;
@@ -22,6 +23,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.util.BlockVector;
 
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -70,10 +72,11 @@ public class ModulLobbyPlayerSession implements Listener {
         this.startLocation = JumpLeagueServer.getInstance().getWorld().getSpawnLocation().add(0.5 + modul * 100, 0,
                 0.5);
         startLocation.getChunk().load(true);
+        BlockVector offset=Modul.getModul(modul).getOffset();
         this.zielLocation = new Location(JumpLeagueServer.getInstance().getWorld(),
-                startLocation.getBlockX() + JumpLeagueModule.ziel[modul][0],
-                startLocation.getBlockY() + JumpLeagueModule.ziel[modul][1],
-                startLocation.getBlockZ() + JumpLeagueModule.ziel[modul][2]);
+                startLocation.getBlockX() + offset.getBlockX(),
+                startLocation.getBlockY() + offset.getBlockY(),
+                startLocation.getBlockZ() + offset.getBlockZ());
         disablePracticeItem(player);
         resetItem(player);
     }
@@ -379,7 +382,7 @@ public class ModulLobbyPlayerSession implements Listener {
                     case STAINED_CLAY:
                         changeModul(player,
                                 Integer.parseInt(event.getCurrentItem().getItemMeta().getDisplayName().substring(4))
-                                        + JumpLeagueModule.easyAnzahl - 1);
+                                        + Modul.easyAnzahl - 1);
                         break;
                     case STAINED_GLASS_PANE:
                         if (event.getCurrentItem().getDurability() == 15) {
@@ -396,8 +399,8 @@ public class ModulLobbyPlayerSession implements Listener {
                     case STAINED_CLAY:
                         changeModul(player,
                                 Integer.parseInt(event.getCurrentItem().getItemMeta().getDisplayName().substring(4))
-                                        + JumpLeagueModule.easyAnzahl
-                                        + JumpLeagueModule.mediumAnzahl - 1);
+                                        + Modul.easyAnzahl
+                                        + Modul.mediumAnzahl - 1);
                         break;
                     case STAINED_GLASS_PANE:
                         if (event.getCurrentItem().getDurability() == 15) {
@@ -414,9 +417,9 @@ public class ModulLobbyPlayerSession implements Listener {
                     case STAINED_CLAY:
                         changeModul(player,
                                 Integer.parseInt(event.getCurrentItem().getItemMeta().getDisplayName().substring(4))
-                                        + JumpLeagueModule.easyAnzahl
-                                        + JumpLeagueModule.mediumAnzahl
-                                        + JumpLeagueModule.hardAnzahl - 1);
+                                        + Modul.easyAnzahl
+                                        + Modul.mediumAnzahl
+                                        + Modul.hardAnzahl - 1);
                         break;
                     case STAINED_GLASS_PANE:
                         if (event.getCurrentItem().getDurability() == 15) {
@@ -609,7 +612,7 @@ public class ModulLobbyPlayerSession implements Listener {
         int time = manager.getModulLobbyData(playerId).times[4];
 
         int tbesttime = 0;
-        for (int i = 0; i < JumpLeagueModule.modulAnzahl; i++) {
+        for (int i = 0; i < Modul.modulAnzahl; i++) {
             if (manager.getRankedIds(player, i).isEmpty()) {
                 tbesttime = 0;
                 break;
@@ -694,19 +697,19 @@ public class ModulLobbyPlayerSession implements Listener {
         switch (d) {
             case 0:
                 begin = 0;
-                end = JumpLeagueModule.easyAnzahl;
+                end = Modul.easyAnzahl;
                 break;
             case 1:
-                begin = JumpLeagueModule.easyAnzahl;
-                end = JumpLeagueModule.easyAnzahl + JumpLeagueModule.mediumAnzahl;
+                begin = Modul.easyAnzahl;
+                end = Modul.easyAnzahl + Modul.mediumAnzahl;
                 break;
             case 2:
-                begin = JumpLeagueModule.easyAnzahl + JumpLeagueModule.mediumAnzahl;
-                end = JumpLeagueModule.easyAnzahl + JumpLeagueModule.mediumAnzahl + JumpLeagueModule.hardAnzahl;
+                begin = Modul.easyAnzahl + Modul.mediumAnzahl;
+                end = Modul.easyAnzahl + Modul.mediumAnzahl + Modul.hardAnzahl;
                 break;
             case 3:
-                begin = JumpLeagueModule.easyAnzahl + JumpLeagueModule.mediumAnzahl + JumpLeagueModule.hardAnzahl;
-                end = JumpLeagueModule.modulAnzahl;
+                begin = Modul.easyAnzahl + Modul.mediumAnzahl + Modul.hardAnzahl;
+                end = Modul.modulAnzahl;
                 break;
         }
         for (int i = begin; i < end; i++) {
@@ -796,29 +799,29 @@ public class ModulLobbyPlayerSession implements Listener {
                 color = 5;
                 difficultyName = "§aEASY";
                 title = "             " + difficultyName.substring(2);
-                gesamtAnzahl = JumpLeagueModule.easyAnzahl;
+                gesamtAnzahl = Modul.easyAnzahl;
                 ver = 0;
                 break;
             case 1:
                 color = 4;
                 difficultyName = "§eMEDIUM";
                 title = "           " + difficultyName.substring(2);
-                gesamtAnzahl = JumpLeagueModule.mediumAnzahl;
-                ver = JumpLeagueModule.easyAnzahl;
+                gesamtAnzahl = Modul.mediumAnzahl;
+                ver = Modul.easyAnzahl;
                 break;
             case 2:
                 color = 14;
                 difficultyName = "§cHARD";
                 title = "             " + difficultyName.substring(2);
-                gesamtAnzahl = JumpLeagueModule.hardAnzahl;
-                ver = JumpLeagueModule.easyAnzahl + JumpLeagueModule.mediumAnzahl;
+                gesamtAnzahl = Modul.hardAnzahl;
+                ver = Modul.easyAnzahl + Modul.mediumAnzahl;
                 break;
             case 3:
                 color = 10;
                 difficultyName = "§5ULTRA";
                 title = "            " + difficultyName.substring(2);
-                gesamtAnzahl = JumpLeagueModule.ultraAnzahl;
-                ver = JumpLeagueModule.easyAnzahl + JumpLeagueModule.mediumAnzahl + JumpLeagueModule.hardAnzahl;
+                gesamtAnzahl = Modul.ultraAnzahl;
+                ver = Modul.easyAnzahl + Modul.mediumAnzahl + Modul.hardAnzahl;
                 break;
             default:
                 throw new IllegalStateException("Unexpected value: " + difficulty);
@@ -1097,18 +1100,18 @@ public class ModulLobbyPlayerSession implements Listener {
         PlayerDataManager dataManager = JumpLeagueServer.getInstance().getPlayerDataManager();
         String diff;
         int ver = 0;
-        if (modul < JumpLeagueModule.easyAnzahl) {
+        if (modul < Modul.easyAnzahl) {
             diff = "§aEASY ";
-        } else if (modul < JumpLeagueModule.easyAnzahl + JumpLeagueModule.mediumAnzahl) {
+        } else if (modul < Modul.easyAnzahl + Modul.mediumAnzahl) {
             diff = "§eMEDIUM ";
-            ver = JumpLeagueModule.easyAnzahl;
-        } else if (modul < JumpLeagueModule.easyAnzahl + JumpLeagueModule.mediumAnzahl
-                + JumpLeagueModule.hardAnzahl) {
+            ver = Modul.easyAnzahl;
+        } else if (modul < Modul.easyAnzahl + Modul.mediumAnzahl
+                + Modul.hardAnzahl) {
             diff = "§cHARD ";
-            ver = JumpLeagueModule.easyAnzahl + JumpLeagueModule.mediumAnzahl;
+            ver = Modul.easyAnzahl + Modul.mediumAnzahl;
         } else {
             diff = "§5ULTRA ";
-            ver = JumpLeagueModule.easyAnzahl + JumpLeagueModule.mediumAnzahl + JumpLeagueModule.hardAnzahl;
+            ver = Modul.easyAnzahl + Modul.mediumAnzahl + Modul.hardAnzahl;
         }
         DecimalFormat format = new DecimalFormat("#0.000", new DecimalFormatSymbols(Locale.US));
         String beatennames = "";

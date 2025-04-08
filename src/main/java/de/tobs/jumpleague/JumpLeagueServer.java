@@ -71,8 +71,6 @@ public final class JumpLeagueServer extends JavaPlugin {
         // Init mainWorld
         if (WorldGen.weltIstGespeichert()) {
             this.serverWorld = WorldGen.loadWelt(true);
-
-            JumpLeagueModule.loadZielArray();
         } else {
             WorldGen.saveWorld();
 

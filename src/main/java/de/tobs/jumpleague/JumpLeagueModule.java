@@ -26,14 +26,8 @@ public final class JumpLeagueModule {
     private JumpLeagueModule() {
     }
 
-    public final static int easyAnzahl = 114;
-    public final static int mediumAnzahl = 400;
-    public final static int hardAnzahl = 187;
-    public final static int ultraAnzahl = 43;
+
     public final static int extraAnzahl=1;
-    public final static int modulAnzahl = easyAnzahl + mediumAnzahl + hardAnzahl + ultraAnzahl;
-    public static int[][] ziel = new int[modulAnzahl][3];
-    public final static File modulSaveFile = new File(Bukkit.getWorldContainer(), "plugins/WorldEdit/schematics");
 
     public static void generateAllModulesInOrder(Location pasteLocation, int xOffset) {
         for (Modul modul : Modul.values()) {
@@ -44,43 +38,7 @@ public final class JumpLeagueModule {
         }
     }
 
-    public static void saveZielArray() {
-        try (ObjectOutputStream out = new ObjectOutputStream(
-                new FileOutputStream(JumpLeagueModule.modulSaveFile + "/ziel.ser"))) {
-            out.writeObject(ziel);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public static void loadZielArray() {
-        try (ObjectInputStream in = new ObjectInputStream(
-                new FileInputStream(JumpLeagueModule.modulSaveFile + "/ziel.ser"))) {
-            ziel = (int[][]) in.readObject();
-        } catch (IOException | ClassNotFoundException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public static int[] bestimmeZiel(Clipboard clipboard, Location pasteLocation) {
-        assert clipboard != null;
-
-        int z = clipboard.getDimensions().getBlockZ();
-        com.sk89q.worldedit.Vector end = clipboard.getMinimumPoint().subtract(clipboard.getOrigin()).setZ(z)
-                .add(pasteLocation.getBlockX(), pasteLocation.getBlockY(), pasteLocation.getBlockZ());
-        for (int x = end.getBlockX(); x < end.getBlockX() + clipboard.getDimensions().getBlockX(); x++) {
-            for (int y = end.getBlockY(); y < end.getBlockY() + clipboard.getDimensions().getBlockY(); y++) {
-
-                if (pasteLocation.getWorld().getBlockAt(x, y, z).getType() == Material.GOLD_BLOCK
-                        || pasteLocation.getWorld().getBlockAt(x, y, z).getType() == Material.EMERALD_BLOCK) {
-                    return new int[] { x - pasteLocation.getBlockX(), y + 1 - pasteLocation.getBlockY(),
-                            z - pasteLocation.getBlockZ() };
-                }
-            }
-        }
-        return null;
-    }
-
+    /*
     public static void generateAllModulesInRow(Location pasteLocation) {
         for (int i = 0; i < modulAnzahl; i++) {
             String diffFile;
@@ -103,16 +61,19 @@ public final class JumpLeagueModule {
         }
     }
 
+     */
+
     public static void buildModules(JumpLeagueLobby lobby,Player player) {
+        /*
         int easy= lobby.getEasy();
         int medium = lobby.getMedium();
         int hard= lobby.getHard();
         int ultra= lobby.getUltra();
         int spielerAnzahl= lobby.getSpielerAnzahl();
-        Integer[] easyModulNummern = rdmNummern(easyAnzahl);
-        Integer[] mediumModulNummern = rdmNummern(mediumAnzahl);
-        Integer[] hardModulNummern = rdmNummern(hardAnzahl);
-        Integer[] ultraModulNummern = rdmNummern(ultraAnzahl);
+        Integer[] easyModulNummern = rdmNummern(Modul.easyAnzahl);
+        Integer[] mediumModulNummern = rdmNummern(Modul.mediumAnzahl);
+        Integer[] hardModulNummern = rdmNummern(Modul.hardAnzahl);
+        Integer[] ultraModulNummern = rdmNummern(Modul.ultraAnzahl);
         Location originLocation=JumpLeagueServer.getInstance().getWorld().getSpawnLocation();
         originLocation.add(10000000 + 1600 * lobby.getJnrId(), 0, 0);
         int maxX = 0;
@@ -192,6 +153,8 @@ public final class JumpLeagueModule {
         lobby.setFall(fall);
         lobby.setLootChests(ChestLoot.getChests(easy,medium,hard,ultra,spielerAnzahl));
         JumpLeagueServer.sendActionBarMessage(player,ChatColor.GREEN + "Module generiert");
+
+         */
     }
 
     public static void hologram(String text, Location pasteLocation, double ver, Collection<? extends Player> players) {
@@ -221,7 +184,7 @@ public final class JumpLeagueModule {
         List<Integer> intList = Arrays.asList(intArray);
         Collections.shuffle(intList);
     }
-
+    /*
     public static void generateShortestModules(Location pasteLocation,int easy,int normal,int hard,int ultra) {
         int[] easyModulNummern = new int[]{97,40,64};
         int[] mediumModulNummern = new int[]{268,181,396};
@@ -256,4 +219,6 @@ public final class JumpLeagueModule {
                 pasteLocation.add(ziel[ultraModulNummern[i - easy - normal - hard] - 1 + easyAnzahl + mediumAnzahl + hardAnzahl][0], ziel[ultraModulNummern[i - easy - normal - hard] - 1 + easyAnzahl + mediumAnzahl + hardAnzahl][1], ziel[ultraModulNummern[i - easy - normal - hard] - 1 + easyAnzahl + mediumAnzahl + hardAnzahl][2]);
             }
     }
+
+     */
 }

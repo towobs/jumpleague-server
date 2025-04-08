@@ -18,7 +18,7 @@ public class PlayerDataManager {
     @SuppressWarnings("unchecked")
     public PlayerDataManager() {
         playerDataMap = new HashMap<>();
-        rankedIdLists = new List[JumpLeagueModule.modulAnzahl];
+        rankedIdLists = new List[Modul.modulAnzahl];
         rankedExtraIdLists = new List[JumpLeagueModule.extraAnzahl];
         // Fill Map with saved data
         if (JumpLeagueServer.getInstance().getConfig().contains("name")) {
@@ -109,7 +109,7 @@ public class PlayerDataManager {
         updateRankedIdLists(modul);
         updateTimes(playerData);
         int play = 0;
-        for (int i = 0; i < JumpLeagueModule.modulAnzahl; i++) {
+        for (int i = 0; i < Modul.modulAnzahl; i++) {
             if (playerData.getHighscore(i) != 0)
                 play++;
         }
@@ -124,12 +124,12 @@ public class PlayerDataManager {
 
     public void updateModulLobbyData(String playerid) {
         PlayerData playerData = playerDataMap.get(playerid);
-        for (int i = 0; i < JumpLeagueModule.modulAnzahl; i++) {
+        for (int i = 0; i < Modul.modulAnzahl; i++) {
             updateRankedIdLists(i);
         }
         updateTimes(playerData);
         int play = 0;
-        for (int i = 0; i < JumpLeagueModule.modulAnzahl; i++) {
+        for (int i = 0; i < Modul.modulAnzahl; i++) {
             if (playerData.getHighscore(i) != 0)
                 play++;
         }
@@ -159,8 +159,8 @@ public class PlayerDataManager {
     private void updateTimes(PlayerData playerData) {
         boolean allemodule = true;
         int easytime = 0;
-        int[] easytimes = new int[JumpLeagueModule.easyAnzahl];
-        for (int i = 0; i < JumpLeagueModule.easyAnzahl; i++) {
+        int[] easytimes = new int[Modul.easyAnzahl];
+        for (int i = 0; i < Modul.easyAnzahl; i++) {
             easytimes[i] = playerData.getHighscore(i);
         }
         for (int sum : easytimes) {
@@ -174,9 +174,9 @@ public class PlayerDataManager {
         playerData.getModulLobbyData().times[0] = easytime;
 
         int mediumtime = 0;
-        int[] mediumtimes = new int[JumpLeagueModule.mediumAnzahl];
-        for (int i = 0; i < JumpLeagueModule.mediumAnzahl; i++) {
-            mediumtimes[i] = playerData.getHighscore(JumpLeagueModule.easyAnzahl + i);
+        int[] mediumtimes = new int[Modul.mediumAnzahl];
+        for (int i = 0; i < Modul.mediumAnzahl; i++) {
+            mediumtimes[i] = playerData.getHighscore(Modul.easyAnzahl + i);
         }
         for (int sum : mediumtimes) {
             mediumtime += sum;
@@ -189,9 +189,9 @@ public class PlayerDataManager {
         playerData.getModulLobbyData().times[1] = mediumtime;
 
         int hardtime = 0;
-        int[] hardtimes = new int[JumpLeagueModule.hardAnzahl];
-        for (int i = 0; i < JumpLeagueModule.hardAnzahl; i++) {
-            hardtimes[i] = playerData.getHighscore(JumpLeagueModule.easyAnzahl + JumpLeagueModule.mediumAnzahl + i);
+        int[] hardtimes = new int[Modul.hardAnzahl];
+        for (int i = 0; i < Modul.hardAnzahl; i++) {
+            hardtimes[i] = playerData.getHighscore(Modul.easyAnzahl + Modul.mediumAnzahl + i);
         }
         for (int sum : hardtimes) {
             hardtime += sum;
@@ -204,10 +204,10 @@ public class PlayerDataManager {
         playerData.getModulLobbyData().times[2] = hardtime;
 
         int ultratime = 0;
-        int[] ultratimes = new int[JumpLeagueModule.ultraAnzahl];
-        for (int i = 0; i < JumpLeagueModule.ultraAnzahl; i++) {
+        int[] ultratimes = new int[Modul.ultraAnzahl];
+        for (int i = 0; i < Modul.ultraAnzahl; i++) {
             ultratimes[i] = playerData.getHighscore(
-                    JumpLeagueModule.easyAnzahl + JumpLeagueModule.mediumAnzahl + JumpLeagueModule.hardAnzahl + i);
+                    Modul.easyAnzahl + Modul.mediumAnzahl + Modul.hardAnzahl + i);
         }
         for (int sum : ultratimes) {
             ultratime += sum;
@@ -233,16 +233,16 @@ public class PlayerDataManager {
         for (List<String> ids : this.rankedIdLists) {
             if (ids.isEmpty()) {
                 i++;
-                if (i == JumpLeagueModule.easyAnzahl) {
+                if (i == Modul.easyAnzahl) {
                     playerData.getModulLobbyData().records[0] = rekord;
                 }
-                if (i == JumpLeagueModule.easyAnzahl + JumpLeagueModule.mediumAnzahl) {
+                if (i == Modul.easyAnzahl + Modul.mediumAnzahl) {
                     playerData.getModulLobbyData().records[1] = rekord - playerData.getModulLobbyData().records[0];
                 }
-                if (i == JumpLeagueModule.easyAnzahl + JumpLeagueModule.mediumAnzahl + JumpLeagueModule.hardAnzahl)
+                if (i == Modul.easyAnzahl + Modul.mediumAnzahl + Modul.hardAnzahl)
                     playerData.getModulLobbyData().records[2] = rekord - playerData.getModulLobbyData().records[1]
                             - playerData.getModulLobbyData().records[0];
-                if (i == JumpLeagueModule.modulAnzahl) {
+                if (i == Modul.modulAnzahl) {
                     playerData.getModulLobbyData().records[3] = rekord - playerData.getModulLobbyData().records[2]
                             - playerData.getModulLobbyData().records[1] - playerData.getModulLobbyData().records[0];
                     playerData.getModulLobbyData().records[4] = rekord;
@@ -292,23 +292,23 @@ public class PlayerDataManager {
             playerData.getModulLobbyData().points[i] = point;
             playerData.getModulLobbyData().ranks[i] = rank;
             i++;
-            if (i == JumpLeagueModule.easyAnzahl) {
+            if (i == Modul.easyAnzahl) {
                 playerData.getModulLobbyData().records[0] = rekord;
                 playerData.getModulLobbyData().recordsSingle[0] = rekordsingle;
             }
-            if (i == JumpLeagueModule.easyAnzahl + JumpLeagueModule.mediumAnzahl) {
+            if (i == Modul.easyAnzahl + Modul.mediumAnzahl) {
                 playerData.getModulLobbyData().records[1] = rekord - playerData.getModulLobbyData().records[0];
                 playerData.getModulLobbyData().recordsSingle[1] = rekordsingle
                         - playerData.getModulLobbyData().recordsSingle[0];
             }
-            if (i == JumpLeagueModule.easyAnzahl + JumpLeagueModule.mediumAnzahl + JumpLeagueModule.hardAnzahl) {
+            if (i == Modul.easyAnzahl + Modul.mediumAnzahl + Modul.hardAnzahl) {
                 playerData.getModulLobbyData().records[2] = rekord - playerData.getModulLobbyData().records[1]
                         - playerData.getModulLobbyData().records[0];
                 playerData.getModulLobbyData().recordsSingle[2] = rekordsingle
                         - playerData.getModulLobbyData().recordsSingle[1]
                         - playerData.getModulLobbyData().recordsSingle[0];
             }
-            if (i == JumpLeagueModule.modulAnzahl) {
+            if (i == Modul.modulAnzahl) {
                 playerData.getModulLobbyData().records[3] = rekord - playerData.getModulLobbyData().records[2]
                         - playerData.getModulLobbyData().records[1] - playerData.getModulLobbyData().records[0];
                 playerData.getModulLobbyData().records[4] = rekord;

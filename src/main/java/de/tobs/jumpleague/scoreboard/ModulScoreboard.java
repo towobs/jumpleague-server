@@ -1,7 +1,7 @@
 package de.tobs.jumpleague.scoreboard;
 
-import de.tobs.jumpleague.JumpLeagueModule;
 import de.tobs.jumpleague.JumpLeagueServer;
+import de.tobs.jumpleague.data.Modul;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
@@ -36,17 +36,17 @@ public class ModulScoreboard extends ScoreboardBuilder {
     public void update() {
         String diff;
         int ver = 0;
-        if (modul < JumpLeagueModule.easyAnzahl) {
+        if (modul < Modul.easyAnzahl) {
             diff = "§aEASY ";
-        } else if (modul < JumpLeagueModule.easyAnzahl + JumpLeagueModule.mediumAnzahl) {
+        } else if (modul < Modul.easyAnzahl + Modul.mediumAnzahl) {
             diff = "§eMEDIUM ";
-            ver = JumpLeagueModule.easyAnzahl;
-        } else if (modul < JumpLeagueModule.easyAnzahl + JumpLeagueModule.mediumAnzahl + JumpLeagueModule.hardAnzahl) {
+            ver = Modul.easyAnzahl;
+        } else if (modul < Modul.easyAnzahl + Modul.mediumAnzahl + Modul.hardAnzahl) {
             diff = "§cHARD ";
-            ver = JumpLeagueModule.easyAnzahl + JumpLeagueModule.mediumAnzahl;
+            ver = Modul.easyAnzahl + Modul.mediumAnzahl;
         } else {
             diff = "§5ULTRA ";
-            ver = JumpLeagueModule.easyAnzahl + JumpLeagueModule.mediumAnzahl + JumpLeagueModule.hardAnzahl;
+            ver = Modul.easyAnzahl + Modul.mediumAnzahl + Modul.hardAnzahl;
         }
         setDisplayName(diff + (modul + 1 - ver));
 

@@ -14,8 +14,8 @@ public class ModulLobbyData {
 
     public ModulLobbyData() {
         this.times = new int[5];
-        this.ranks = new int[JumpLeagueModule.modulAnzahl];
-        this.points = new int[JumpLeagueModule.modulAnzahl];
+        this.ranks = new int[Modul.modulAnzahl];
+        this.points = new int[Modul.modulAnzahl];
         this.records = new int[5];
         this.recordsSingle = new int[5];
     }
