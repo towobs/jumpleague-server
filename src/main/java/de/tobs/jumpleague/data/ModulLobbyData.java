@@ -1,7 +1,5 @@
 package de.tobs.jumpleague.data;
 
-import de.tobs.jumpleague.JumpLeagueModule;
-
 public class ModulLobbyData {
     // spielerid / GesamtZeit Easy,M,H,U,insgesanmt
     public int[] times;
