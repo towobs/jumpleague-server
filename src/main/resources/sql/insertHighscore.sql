@@ -1,0 +1,1 @@
+REPLACE INTO highscore (UUID,MODULE,TIME) VALUES (?,?,?)

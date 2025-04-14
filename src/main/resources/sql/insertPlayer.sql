@@ -1,0 +1,1 @@
+REPLACE INTO player (UUID,NAME) VALUES (?,?)

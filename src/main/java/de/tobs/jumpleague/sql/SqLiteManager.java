@@ -1,11 +1,14 @@
 package de.tobs.jumpleague.sql;
 
-import de.tobs.jumpleague.JumpLeagueModule;
 import de.tobs.jumpleague.JumpLeagueServer;
-import de.tobs.jumpleague.data.Modul;
+import org.apache.commons.io.IOUtils;
 import org.bukkit.Bukkit;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.sql.*;
+import java.util.Objects;
 import java.util.logging.Level;
 /**
  * Die Klasse {@code SqLiteManager} ist für die Verwaltung der SQLite-Datenbankverbindung
@@ -15,11 +18,19 @@ import java.util.logging.Level;
 */
 public class SqLiteManager {
     private Connection connection;
+    private final String createTablePlayerSQL = sqlFromFile("createTablePlayer");
+    private final String createTableHighscoreSQL = sqlFromFile("createTableHighscore");
+    private final String insertPlayerSQL = sqlFromFile("insertPlayer");
+    private final String insertHighscoreSQL = sqlFromFile("insertHighscore");
+    private final String createViewPlayedSQL = sqlFromFile("createViewPlayed");
+    private final String createViewRankSQL = sqlFromFile("createViewRank");
 
-    /**
+        /**
      * Stellt eine Verbindung zur Datenbank her
      */
     public SqLiteManager() {
+        boolean isNew = !(new File("plugins/JumpLeagueServer/database.db").exists());
+
         connection=null;
         try {
             Class.forName("org.sqlite.JDBC");
@@ -32,6 +43,9 @@ public class SqLiteManager {
         } catch (SQLException e) {
             Bukkit.getLogger().log(Level.SEVERE,e.toString());
         }
+        if(isNew) {
+            Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),this::initialize);
+        }
     }
 
     /**
@@ -39,17 +53,21 @@ public class SqLiteManager {
      */
     private void createTables() {
         try (Statement stmt = connection.createStatement()) {
-            stmt.executeUpdate("CREATE TABLE IF NOT EXISTS player (" +
-                    "UUID CHAR(36)," +
-                    "NAME VARCHAR(16) NOT NULL," +
-                    "PRIMARY KEY (UUID))");
-            stmt.executeUpdate("CREATE TABLE IF NOT EXISTS highscore (" +
-                    "UUID VARCHAR(36)," +
-                    "MODULE INT(1)," +
-                    "TIME INT(1) NOT NULL," +
-                    "PRIMARY KEY (UUID,MODULE)," +
-                    "FOREIGN KEY (UUID) REFERENCES player(UUID))");
+            stmt.executeUpdate(createTablePlayerSQL);
+            stmt.executeUpdate(createTableHighscoreSQL);
             //stmt.executeUpdate("CREATE TABLE IF NOT EXISTS messages (UUID VARCHAR(100),MODULE INT(100),TIME INT(100),PRIMARY KEY (UUID,MODULE))");
+        } catch (SQLException e) {
+            Bukkit.getLogger().log(Level.SEVERE,e.toString());
+        }
+    }
+
+    /**
+     * Erstellt die Tabellen der Datenbank
+     */
+    private void createViews() {
+        try (Statement stmt = connection.createStatement()) {
+            stmt.executeUpdate(createViewPlayedSQL);
+            stmt.executeUpdate(createViewRankSQL);
         } catch (SQLException e) {
             Bukkit.getLogger().log(Level.SEVERE,e.toString());
         }
@@ -61,9 +79,7 @@ public class SqLiteManager {
      * @param name des Spielers
      */
     private void insertPlayer(String uuid, String name) {
-        try (PreparedStatement ps = connection.prepareStatement(
-                     "REPLACE INTO player (UUID,NAME) " +
-                             "VALUES (?,?)")) {
+        try (PreparedStatement ps = connection.prepareStatement(insertPlayerSQL)) {
             ps.setString(1,uuid);
             ps.setString(2,name);
             ps.executeUpdate();
@@ -79,9 +95,7 @@ public class SqLiteManager {
      * @param highscore Zeit in ms
      */
     private void insertHighscore(String uuid, int modulId, int highscore) {
-        try (PreparedStatement ps = connection.prepareStatement(
-                     "REPLACE INTO highscore (UUID,MODULE,TIME) " +
-                             "VALUES (?,?,?)")) {
+        try (PreparedStatement ps = connection.prepareStatement(insertHighscoreSQL)) {
             ps.setString(1,uuid);
             ps.setInt(2,modulId);
             ps.setInt(3,highscore);
@@ -91,19 +105,29 @@ public class SqLiteManager {
         }
     }
 
+    private String sqlFromFile(String fileName) {
+        try {
+            return IOUtils.toString(Objects.requireNonNull(getClass().getClassLoader().getResourceAsStream("sql/" + fileName + ".sql")), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            Bukkit.getLogger().log(Level.SEVERE,e.toString());
+            return null;
+        }
+    }
+
     /**
      * Initialisiert die Datenbank mit den Werten des PlayerDataManagers
      */
-    public void initialize(){
+    private void initialize(){
+        Bukkit.getLogger().log(Level.INFO,"Datenbank wird initialisiert...");
         createTables();
-        for (String id: JumpLeagueServer.getInstance().getPlayerDataManager().getIds()) {
-            insertPlayer(id, JumpLeagueServer.getInstance().getPlayerDataManager().getUsername(id));
-            for (int i = 0; i < Modul.modulAnzahl; i++) {
-                if(JumpLeagueServer.getInstance().getPlayerDataManager().getHighscore(id,i)!=0) {
-                    insertHighscore(id, i, JumpLeagueServer.getInstance().getPlayerDataManager().getHighscore(id,i));
-                }
-            }
+        createViews();
+
+        try (Statement stmt = connection.createStatement()) {
+            stmt.executeUpdate(sqlFromFile("defaultInsertPlayer"));
+            stmt.executeUpdate(sqlFromFile("defaultInsertHighscore"));
+        } catch (SQLException e) {
+            Bukkit.getLogger().log(Level.SEVERE,e.toString());
         }
-        Bukkit.getLogger().log(Level.INFO,"Database initialized with player data");
+        Bukkit.getLogger().log(Level.INFO,"Datenbank wurde initialisiert");
     }
 }

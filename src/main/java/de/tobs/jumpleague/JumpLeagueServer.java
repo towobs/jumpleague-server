@@ -67,7 +67,6 @@ public final class JumpLeagueServer extends JavaPlugin {
     }
 
     private void enable() {
-        this.sqLiteManager = new SqLiteManager();
         // Init mainWorld
         if (WorldGen.weltIstGespeichert()) {
             this.serverWorld = WorldGen.loadWelt(true);
@@ -89,6 +88,8 @@ public final class JumpLeagueServer extends JavaPlugin {
             return;
         }
 
+        this.sqLiteManager = new SqLiteManager();
+
         this.lobbyManager = new LobbyManager();
         Bukkit.getPluginManager().registerEvents(lobbyManager, JumpLeagueServer.getInstance());
         this.chunkManager=new ChunkManager();
@@ -97,7 +98,6 @@ public final class JumpLeagueServer extends JavaPlugin {
         // Werte laden
         this.playerDataManager = new PlayerDataManager();
         printRam();
-        Bukkit.getScheduler().runTaskAsynchronously(this, sqLiteManager::initialize);
 
         this.lobbyManager.createLobby(0);
         this.lobbyManager.createLobby(1);
