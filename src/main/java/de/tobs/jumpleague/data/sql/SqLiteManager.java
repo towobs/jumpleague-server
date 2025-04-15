@@ -1,9 +1,12 @@
-package de.tobs.jumpleague.sql;
+package de.tobs.jumpleague.data.sql;
 
+import com.sun.rowset.CachedRowSetImpl;
 import de.tobs.jumpleague.JumpLeagueServer;
+import de.tobs.jumpleague.data.PlayerDataManager;
 import org.apache.commons.io.IOUtils;
 import org.bukkit.Bukkit;
 
+import javax.sql.rowset.CachedRowSet;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -24,8 +27,11 @@ public class SqLiteManager {
     private final String insertHighscoreSQL = sqlFromFile("insertHighscore");
     private final String createViewPlayedSQL = sqlFromFile("createViewPlayed");
     private final String createViewRankSQL = sqlFromFile("createViewRank");
+    private final String getTablePlayerSQL = sqlFromFile("getTablePlayer");
+    private final String getTableHighscoreSQL= sqlFromFile("getTableHighscore");
+    private final String getPlayedSQL=sqlFromFile("getPlayed");
 
-        /**
+    /**
      * Stellt eine Verbindung zur Datenbank her
      */
     public SqLiteManager() {
@@ -43,8 +49,10 @@ public class SqLiteManager {
         } catch (SQLException e) {
             Bukkit.getLogger().log(Level.SEVERE,e.toString());
         }
+        createTables();
+        createViews();
         if(isNew) {
-            Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),this::initialize);
+            insertDefaultData();
         }
     }
 
@@ -78,7 +86,7 @@ public class SqLiteManager {
      * @param uuid des Spielers
      * @param name des Spielers
      */
-    private void insertPlayer(String uuid, String name) {
+    public void insertPlayer(String uuid, String name) {
         try (PreparedStatement ps = connection.prepareStatement(insertPlayerSQL)) {
             ps.setString(1,uuid);
             ps.setString(2,name);
@@ -94,7 +102,7 @@ public class SqLiteManager {
      * @param modulId des Moduls bei dem der Highscore aufgestellt wurde
      * @param highscore Zeit in ms
      */
-    private void insertHighscore(String uuid, int modulId, int highscore) {
+    public void insertHighscore(String uuid, int modulId, int highscore) {
         try (PreparedStatement ps = connection.prepareStatement(insertHighscoreSQL)) {
             ps.setString(1,uuid);
             ps.setInt(2,modulId);
@@ -103,6 +111,48 @@ public class SqLiteManager {
         } catch (SQLException e) {
             Bukkit.getLogger().log(Level.SEVERE,e.toString());
         }
+    }
+
+    public CachedRowSet loadPlayerDataFromDB() throws SQLException {
+        CachedRowSet crs= new CachedRowSetImpl();
+        try (Statement stmt = connection.createStatement()) {
+            ResultSet resultSet= stmt.executeQuery(getTablePlayerSQL);
+            crs.populate(resultSet);
+
+        }
+        return crs;
+    }
+
+    public CachedRowSet loadHighscoreDataFromDB() throws SQLException {
+        CachedRowSet crs= new CachedRowSetImpl();
+        try (Statement stmt = connection.createStatement()) {
+            ResultSet resultSet= stmt.executeQuery(getTableHighscoreSQL);
+            crs.populate(resultSet);
+
+        }
+        return crs;
+    }
+
+    public CachedRowSet getTop10Highscores(String playerId,int modulId) throws SQLException {
+        CachedRowSet crs= new CachedRowSetImpl();
+        try (Statement stmt = connection.createStatement()) {
+            ResultSet resultSet= stmt.executeQuery(getTablePlayerSQL);
+            crs.populate(resultSet);
+        }
+        return crs;
+    }
+
+    public int getPlayed(String playerId) {
+        int played;
+        try (PreparedStatement ps = connection.prepareStatement(getPlayedSQL)) {
+            ps.setString(1,playerId);
+            ResultSet resultSet= ps.executeQuery();
+            resultSet.next();
+            played= resultSet.getInt("PLAYED");
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return played;
     }
 
     private String sqlFromFile(String fileName) {
@@ -117,10 +167,8 @@ public class SqLiteManager {
     /**
      * Initialisiert die Datenbank mit den Werten des PlayerDataManagers
      */
-    private void initialize(){
+    private void insertDefaultData(){
         Bukkit.getLogger().log(Level.INFO,"Datenbank wird initialisiert...");
-        createTables();
-        createViews();
 
         try (Statement stmt = connection.createStatement()) {
             stmt.executeUpdate(sqlFromFile("defaultInsertPlayer"));

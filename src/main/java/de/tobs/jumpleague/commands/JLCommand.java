@@ -217,7 +217,7 @@ public class JLCommand implements CommandExecutor {
                     JumpLeagueServer.getInstance().getPlayerDataManager().setHighscore(spielerid, modulnummer,
                             highscore);
                     for (String id : JumpLeagueServer.getInstance().getPlayerDataManager().getIds()) {
-                        JumpLeagueServer.getInstance().getPlayerDataManager().updateModulLobbyData(id, modulnummer);
+                        //JumpLeagueServer.getInstance().getPlayerDataManager().updateModulLobbyData(id, modulnummer);
                     }
                     ModulLobby modulLobby = (ModulLobby) JumpLeagueServer.getInstance().getLobbyManager().getLobby(1);
                     for (ModulLobbyPlayerSession session : modulLobby.getSessions()) {

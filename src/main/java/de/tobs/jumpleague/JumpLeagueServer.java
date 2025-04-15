@@ -5,7 +5,7 @@ import de.tobs.jumpleague.commands.ServerCommands;
 import de.tobs.jumpleague.commands.TestCommand;
 import de.tobs.jumpleague.data.PlayerDataManager;
 import de.tobs.jumpleague.lobbys.LobbyManager;
-import de.tobs.jumpleague.sql.SqLiteManager;
+import de.tobs.jumpleague.data.sql.SqLiteManager;
 import net.minecraft.server.v1_8_R3.ChatComponentText;
 import net.minecraft.server.v1_8_R3.PacketPlayOutChat;
 import org.bukkit.Bukkit;
@@ -29,7 +29,6 @@ public final class JumpLeagueServer extends JavaPlugin {
     private LobbyManager lobbyManager;
     private PlayerDataManager playerDataManager;
     private World serverWorld;
-    private SqLiteManager sqLiteManager;
     public final static int START_LOBBY_ID = 1;
     public final static int Spielanzahl_pro_Runde = 12;
     public final static int Anzahl_Runden = 100;
@@ -87,8 +86,6 @@ public final class JumpLeagueServer extends JavaPlugin {
             Bukkit.shutdown();
             return;
         }
-
-        this.sqLiteManager = new SqLiteManager();
 
         this.lobbyManager = new LobbyManager();
         Bukkit.getPluginManager().registerEvents(lobbyManager, JumpLeagueServer.getInstance());

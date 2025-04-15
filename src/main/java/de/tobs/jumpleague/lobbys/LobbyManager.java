@@ -170,7 +170,7 @@ public class LobbyManager implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        JumpLeagueServer.getInstance().getPlayerDataManager().addNewPlayer(player);
+        JumpLeagueServer.getInstance().getPlayerDataManager().addNewPlayer(player.getUniqueId().toString(),player.getName());
         if(getJLLobby(player.getUniqueId().toString()) ==null) {
             JumpLeagueServer.getInstance().getLobbyManager().createLobby(jlLobbyId++, player.getUniqueId().toString());
         }

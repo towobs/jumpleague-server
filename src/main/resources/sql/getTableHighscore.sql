@@ -1,0 +1,1 @@
+SELECT UUID,MODULE,TIME FROM highscore

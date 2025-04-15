@@ -1,62 +1,105 @@
 package de.tobs.jumpleague.data;
 
-import de.tobs.jumpleague.JumpLeagueModule;
 import de.tobs.jumpleague.JumpLeagueServer;
+import de.tobs.jumpleague.data.sql.SqLiteManager;
 import org.bukkit.Bukkit;
+import org.bukkit.craftbukkit.v1_8_R3.util.MojangNameLookup;
 import org.bukkit.entity.Player;
 
+import javax.sql.rowset.CachedRowSet;
+import java.sql.SQLException;
 import java.util.*;
 import java.util.logging.Level;
 
 public class PlayerDataManager {
+    private final SqLiteManager sqLiteManager;
     private final Map<String, PlayerData> playerDataMap;
     // Sortierte Ids nach Zeit pro Modul
     private final List<String>[] rankedIdLists;
-    private final List<String>[] rankedExtraIdLists;
 
 
     @SuppressWarnings("unchecked")
     public PlayerDataManager() {
-        playerDataMap = new HashMap<>();
-        rankedIdLists = new List[Modul.modulAnzahl];
-        rankedExtraIdLists = new List[JumpLeagueModule.extraAnzahl];
-        // Fill Map with saved data
-        if (JumpLeagueServer.getInstance().getConfig().contains("name")) {
-            JumpLeagueServer.getInstance().getConfig().getConfigurationSection("name").getKeys(false).forEach(key -> {
-                String username = (String) JumpLeagueServer.getInstance().getConfig().get("name." + key);
-                List<Integer> highscoresList = ((List<Integer>) (JumpLeagueServer.getInstance().getConfig()
-                        .get("data." + key)));
-                int[] highscores = highscoresList.stream().mapToInt(Integer::intValue).toArray();
-                List<Integer> extraHighscoresList = ((List<Integer>) (JumpLeagueServer.getInstance().getConfig()
-                        .get("extra." + key)));
-                int[] extraHighscores=new int[JumpLeagueModule.extraAnzahl];
-                if(extraHighscoresList!=null){
-                    int i=0;
-                    for (Integer extraHighscore : extraHighscoresList) {
-                        if (extraHighscore != null) {
-                            extraHighscores[i] = extraHighscore;
-                        } else {
-                            extraHighscores[i] = 0;
-                        }
-                        i++;
-                    }
-                }
-                playerDataMap.put(key, new PlayerData(key, username, highscores,extraHighscores));
-            });
-        }
+        this.sqLiteManager = new SqLiteManager();
+        this.playerDataMap = new HashMap<>();
+        this.rankedIdLists = new List[Modul.modulAnzahl];
 
-        for (String playerid : playerDataMap.keySet()) {
-            updateModulLobbyData(playerid);
+        try (CachedRowSet cachedRowSet=sqLiteManager.loadPlayerDataFromDB()){
+            while (cachedRowSet.next()) {
+                addNewPlayer(cachedRowSet.getString("UUID"),cachedRowSet.getString("NAME"));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
         }
-        updateExtraRankedIdLists(0);
+        try (CachedRowSet cachedRowSet=sqLiteManager.loadHighscoreDataFromDB()){
+            while (cachedRowSet.next()) {
+                setHighscore(cachedRowSet.getString("UUID"),cachedRowSet.getInt("MODULE"),cachedRowSet.getInt("TIME"));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        createRefreshScheduler();
+        update();
+    }
+    private void update() {
+        for (Map.Entry<String, PlayerData> dataEntry : playerDataMap.entrySet()) {
+            PlayerData playerData = dataEntry.getValue();
+            String playerId = dataEntry.getKey();
+            playerData.setModulLobbyData(newTimes(),sqLiteManager.getPlayed(playerId), newRanks(), newPunkte(), newRecords(), newRecordsSingle());
+        }
     }
 
-    public void addNewPlayer(Player player) {
-        if (!playerDataMap.containsKey(player.getUniqueId().toString())) {
-            playerDataMap.put(player.getUniqueId().toString(), new PlayerData(player));
-            updateExtraRankedIdLists(0);
-            updateModulLobbyData(player.getUniqueId().toString());
+    private int[] newRecordsSingle() {
+        int[] recordsSingle=new int[5];
+        return recordsSingle;
+    }
+
+    private int[] newRecords() {
+        int[] records=new int[5];
+        return records;
+    }
+
+    private int newPunkte() {
+        int punkte= 0;
+        return punkte;
+    }
+
+    private Map<Integer, Integer> newRanks() {
+        Map<Integer,Integer> ranks=new HashMap<>();
+        return ranks;
+    }
+
+    private int[] newTimes() {
+        int[] times=new int[5];
+        return times;
+    }
+
+    public void addNewPlayer(String playerId, String username) {
+        if (!playerDataMap.containsKey(playerId)) {
+            PlayerData playerData = new PlayerData(playerId, username);
+            playerDataMap.put(playerId, playerData);
+            Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),() -> sqLiteManager.insertPlayer(playerId,username));
+            Bukkit.getLogger().log(Level.INFO,"Player " + username + " has been added");
+        } else {
+            PlayerData playerData=playerDataMap.get(playerId);
+            playerData.updateUsernameAndHead(username);
         }
+    }
+
+    private void createRefreshScheduler() {
+        Bukkit.getScheduler().runTaskTimerAsynchronously(JumpLeagueServer.getInstance(),() -> {
+            for (Map.Entry<String, PlayerData> entry : playerDataMap.entrySet()) {
+                PlayerData playerData = entry.getValue();
+                String newName = MojangNameLookup.lookupName(UUID.fromString(playerData.getPlayerId()));
+                if(newName!=null) {
+                    playerData.updateUsernameAndHead(newName);
+                } else {
+                        Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> Bukkit.getLogger().log(Level.INFO, "Player " + playerData.getPlayerId() + ": Name is null"));
+                }
+                sqLiteManager.insertPlayer(playerData.getPlayerId(), playerData.getUsername());
+                Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> Bukkit.getLogger().log(Level.INFO, "Player " + playerData.getPlayerId() + " has updated head"));
+            }
+        },0L,60L*60L*20L);
     }
 
     public String getUsername(Player player) {
@@ -68,14 +111,120 @@ public class PlayerDataManager {
         return playerData.getUsername();
     }
 
-    public void setUsername(Player player, String username) {
-        PlayerData playerData = playerDataMap.get(player.getUniqueId().toString());
-        playerData.setUsername(username);
+    public int getLobbyId(Player player) {
+        return getLobbyId(player.getUniqueId().toString());
+    }
+    public int getLobbyId(String playerId) {
+        PlayerData playerData = playerDataMap.get(playerId);
+        return playerData.getLobbyId();
     }
 
-    public int getLobbyId(Player player) {
-        PlayerData playerData = playerDataMap.get(player.getUniqueId().toString());
-        return playerData.getLobbyId();
+    public int getHighscore(Player player, int modul) {
+        return getHighscore(player.getUniqueId().toString(),modul);
+    }
+    public int getHighscore(String playerId, int modul) {
+        PlayerData playerData = playerDataMap.get(playerId);
+        return playerData.getHighscore(modul);
+    }
+
+    public int getTimesEasy(String playerId) {
+        PlayerData playerData = playerDataMap.get(playerId);
+        return playerData.getTimes()[0];
+    }
+
+    public int getTimesMedium(String playerId) {
+        PlayerData playerData = playerDataMap.get(playerId);
+        return playerData.getTimes()[1];
+    }
+
+    public int getTimesHard(String playerId) {
+        PlayerData playerData = playerDataMap.get(playerId);
+        return playerData.getTimes()[2];
+    }
+
+    public int getTimesUltra(String playerId) {
+        PlayerData playerData = playerDataMap.get(playerId);
+        return playerData.getTimes()[3];
+    }
+
+    public int getTimesAll(String playerId) {
+        PlayerData playerData = playerDataMap.get(playerId);
+        return playerData.getTimes()[4];
+    }
+
+    public int getPlayed(String playerId) {
+        PlayerData playerData = playerDataMap.get(playerId);
+        return playerData.getPlayed();
+    }
+
+    public int getRank(String playerId,int modul) {
+        PlayerData playerData = playerDataMap.get(playerId);
+        return playerData.getRank(modul);
+    }
+
+    public int getRecordsEasy(String playerId) {
+        PlayerData playerData = playerDataMap.get(playerId);
+        return playerData.getRecords()[0];
+    }
+
+    public int getRecordsMedium(String playerId) {
+        PlayerData playerData = playerDataMap.get(playerId);
+        return playerData.getRecords()[1];
+    }
+
+    public int getRecordsHard(String playerId) {
+        PlayerData playerData = playerDataMap.get(playerId);
+        return playerData.getRecords()[2];
+    }
+
+    public int getRecordsUltra(String playerId) {
+        PlayerData playerData = playerDataMap.get(playerId);
+        return playerData.getRecords()[3];
+    }
+
+    public int getRecordsAll(String playerId) {
+        PlayerData playerData = playerDataMap.get(playerId);
+        return playerData.getRecords()[4];
+    }
+
+    public int getPunkte(String playerId) {
+        PlayerData playerData = playerDataMap.get(playerId);
+        return playerData.getPunkte();
+    }
+
+    public int getRecordsSingleEasy(String playerId) {
+        PlayerData playerData = playerDataMap.get(playerId);
+        return playerData.getRecordsSingle()[0];
+    }
+
+    public int getRecordsSingleMedium(String playerId) {
+        PlayerData playerData = playerDataMap.get(playerId);
+        return playerData.getRecordsSingle()[1];
+    }
+
+    public int getRecordsSingleHard(String playerId) {
+        PlayerData playerData = playerDataMap.get(playerId);
+        return playerData.getRecordsSingle()[2];
+    }
+
+    public int getRecordsSingleUltra(String playerId) {
+        PlayerData playerData = playerDataMap.get(playerId);
+        return playerData.getRecordsSingle()[3];
+    }
+
+    public int getRecordsSingleAll(String playerId) {
+        PlayerData playerData = playerDataMap.get(playerId);
+        return playerData.getRecordsSingle()[4];
+    }
+
+    public int getRecords(String playerId, int difficulty) {
+        PlayerData playerData = playerDataMap.get(playerId);
+        return playerData.getRecords()[difficulty];
+    }
+
+    public int getTimes(String playerId, int difficulty) {
+        PlayerData playerData = playerDataMap.get(playerId);
+        return playerData.getTimes()[difficulty];
     }
 
     public void setLobby(Player player, int lobby) {
@@ -83,27 +232,17 @@ public class PlayerDataManager {
         playerData.setLobbyId(lobby);
     }
 
-    public void setHighscore(Player player, int modul, int highscore) {
-        PlayerData playerData = playerDataMap.get(player.getUniqueId().toString());
-        playerData.setHighscore(highscore, modul);
-        Bukkit.getLogger().log(Level.INFO,"Spieler: "+player.getName()+" Modul: "+ modul + " Highscore: " + highscore);
+    public void setHighscore(Player player,int modul, int highscore) {
+        setHighscore(player.getUniqueId().toString(),modul,highscore);
     }
 
     public void setHighscore(String playerId, int modul, int highscore) {
         PlayerData playerData = playerDataMap.get(playerId);
-        playerData.setHighscore(highscore, modul);
+        playerData.setHighscore(modul, highscore);
         Bukkit.getLogger().log(Level.INFO,"Spieler: "+playerId+" Modul: "+ modul + " Highscore: " + highscore);
     }
 
-    public int getHighscore(Player player, int modul) {
-        return getHighscore(player.getUniqueId().toString(), modul);
-    }
-
-    public int getHighscore(String playerId, int modul) {
-        PlayerData playerData = playerDataMap.get(playerId);
-        return playerData.getHighscore(modul);
-    }
-
+    /*
     public void updateModulLobbyData(String playerid, int modul) {
         PlayerData playerData = playerDataMap.get(playerid);
         updateRankedIdLists(modul);
@@ -329,13 +468,10 @@ public class PlayerDataManager {
         return rankedIdList;
     }
 
+     */
+
     public List<String> getIds() {
         return new ArrayList<>(playerDataMap.keySet());
-    }
-
-    public ModulLobbyData getModulLobbyData(String playerId) {
-        PlayerData playerData = playerDataMap.get(playerId);
-        return playerData.getModulLobbyData();
     }
 
     public void printPlayersData(String playerId) {
@@ -346,17 +482,14 @@ public class PlayerDataManager {
         System.out.println("    Highscores: ");
         // Hishscores fehlen noch
         System.out.println("    Gespielt: ");
-        System.out.println(playerData.getModulLobbyData().played);
-        System.out.println("    Punkte pro Modul: ");
-        System.out.println(Arrays.toString(playerData.getModulLobbyData().points));
+        System.out.println(playerData.getPlayed());
         System.out.println("    Punkte: ");
-        System.out.println(playerData.getModulLobbyData().punkte);
+        System.out.println(playerData.getPunkte());
         System.out.println("    Platz pro Modul: ");
-        System.out.println(Arrays.toString(playerData.getModulLobbyData().ranks));
         System.out.println("    Rekorde[E,M,H,U,Insg]: ");
-        System.out.println(Arrays.toString(playerData.getModulLobbyData().records));
+        System.out.println(Arrays.toString(playerData.getRecords()));
         System.out.println("    Bestzeit[E,M,H,U,Insg]: ");
-        System.out.println(Arrays.toString(playerData.getModulLobbyData().times));
+        System.out.println(Arrays.toString(playerData.getTimes()));
 
     }
 
@@ -368,34 +501,11 @@ public class PlayerDataManager {
             return Integer.MAX_VALUE;
     }
 
-    public int getExtraHighscore(Player player, int extraNr) {
-        return getExtraHighscore(player.getUniqueId().toString(), extraNr);
-    }
-
-    public int getExtraHighscore(String playerId, int extraNr) {
-        PlayerData playerData = playerDataMap.get(playerId);
-        return playerData.getExtraHighscore(extraNr);
-    }
-
-    public void setExtraHighscore(Player player, int extraNr, int highscore) {
-        PlayerData playerData = playerDataMap.get(player.getUniqueId().toString());
-        playerData.setExtraHighscore(highscore, extraNr);
-        Bukkit.getLogger().log(Level.INFO,"Spieler: "+player.getName()+" ExtraNr: "+ extraNr + " Highscore: " + highscore);
-    }
-
-    public int getSecondBestExtraHighscore(int extraNr) {
-        if (rankedExtraIdLists[extraNr].size() > 1) {
-            PlayerData playerData = playerDataMap.get(rankedIdLists[extraNr].get(1));
-            return playerData.getHighscore(extraNr);
-        } else
-            return Integer.MAX_VALUE;
-    }
-
-    public List<String> getRankedExtraIds(Player player, int extraNr) {
-        List<String> rankedExtraIdList = new ArrayList<>(playerDataMap.keySet());
-        Collections.swap(rankedExtraIdList, 0, rankedExtraIdList.indexOf(player.getUniqueId().toString()));
-        rankedExtraIdList.removeIf(id -> playerDataMap.get(id).getExtraHighscore(extraNr) == 0);
-        rankedExtraIdList.sort(Comparator.comparingInt(id -> playerDataMap.get(id).getExtraHighscore(extraNr)));
-        return rankedExtraIdList;
+    public List<String> getRankedIds(Player player, int modul) {
+        List<String> rankedIdList = new ArrayList<>(playerDataMap.keySet());
+        Collections.swap(rankedIdList, 0, rankedIdList.indexOf(player.getUniqueId().toString()));
+        rankedIdList.removeIf(id -> playerDataMap.get(id).getHighscore(modul) == 0);
+        rankedIdList.sort(Comparator.comparingInt(id -> playerDataMap.get(id).getHighscore(modul)));
+        return rankedIdList;
     }
 }

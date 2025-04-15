@@ -490,9 +490,9 @@ public class ModulLobbyPlayerSession implements Listener {
         PlayerDataManager manager = JumpLeagueServer.getInstance().getPlayerDataManager();
         List<String> ids = manager.getIds();
         Collections.swap(ids, 0, ids.indexOf(player.getUniqueId().toString()));
-        for (String id : ids.stream().sorted(Comparator.comparingInt(id -> manager.getModulLobbyData(id).records[4]))
+        for (String id : ids.stream().sorted(Comparator.comparingInt(manager::getRecordsAll))
                 .collect(Collectors.toList())) {
-            lore.add("§r§6" + manager.getModulLobbyData(id).records[4] + " " + ChatColor.WHITE
+            lore.add("§r§6" + manager.getRecordsAll(id) + " " + ChatColor.WHITE
                     + manager.getUsername(id));
         }
 
@@ -501,7 +501,7 @@ public class ModulLobbyPlayerSession implements Listener {
             lore.subList(10, lore.size()).clear();
         }
         lore.add("");
-        lore.add(ChatColor.GRAY + "Deine Rekorde: " + ChatColor.GOLD + manager.getModulLobbyData(playerId).records[4]);
+        lore.add(ChatColor.GRAY + "Deine Rekorde: " + ChatColor.GOLD + manager.getRecordsAll(playerId));
         meta.setLore(lore);
         item.setItemMeta(meta);
         return item;
@@ -515,9 +515,9 @@ public class ModulLobbyPlayerSession implements Listener {
         PlayerDataManager manager = JumpLeagueServer.getInstance().getPlayerDataManager();
         List<String> ids = manager.getIds();
         Collections.swap(ids, 0, ids.indexOf(player.getUniqueId().toString()));
-        for (String id : ids.stream().sorted(Comparator.comparingInt(id -> manager.getModulLobbyData(id).punkte))
+        for (String id : ids.stream().sorted(Comparator.comparingInt(id -> manager.getPunkte(id)))
                 .collect(Collectors.toList())) {
-            int playerpoints=manager.getModulLobbyData(id).punkte;
+            int playerpoints=manager.getPunkte(id);
             String color="  ";
             if(playerpoints < 2000){
                 color="§a";
@@ -539,7 +539,7 @@ public class ModulLobbyPlayerSession implements Listener {
             lore.subList(10, lore.size()).clear();
         }
         lore.add("");
-        lore.add(ChatColor.GRAY + "Deine Punkte: " + ChatColor.GOLD + manager.getModulLobbyData(playerId).punkte);
+        lore.add(ChatColor.GRAY + "Deine Punkte: " + ChatColor.GOLD + manager.getPunkte(playerId));
         meta.setLore(lore);
         item.setItemMeta(meta);
         return item;
@@ -550,20 +550,23 @@ public class ModulLobbyPlayerSession implements Listener {
         int[] gesamtsingles = new int[5];
         PlayerDataManager manager = JumpLeagueServer.getInstance().getPlayerDataManager();
         List<String> ids = manager.getIds();
-        ids.removeIf(id -> manager.getModulLobbyData(id).recordsSingle[4] == 0);
+        ids.removeIf(id -> manager.getRecordsSingleAll(id) == 0);
         Collections.swap(ids, 0, ids.indexOf(player.getUniqueId().toString()));
         for (String id : ids.stream()
-                .sorted(Comparator.comparingInt(id -> manager.getModulLobbyData(id).recordsSingle[4]))
+                .sorted(Comparator.comparingInt(manager::getRecordsSingleAll))
                 .collect(Collectors.toList())) {
-            lore.add("§r" + "§6" + manager.getModulLobbyData(id).recordsSingle[4] + " §7[§a"
-                    + manager.getModulLobbyData(id).recordsSingle[0] + "§7|§e"
-                    + manager.getModulLobbyData(id).recordsSingle[1] + "§7|§c"
-                    + manager.getModulLobbyData(id).recordsSingle[2] + "§7|§5"
-                    + manager.getModulLobbyData(id).recordsSingle[3] + "§7] " + ChatColor.WHITE
+            lore.add("§r" + "§6" + manager.getRecordsSingleAll(id) + " §7[§a"
+                    + manager.getRecordsSingleEasy(id) + "§7|§e"
+                    + manager.getRecordsSingleMedium(id) + "§7|§c"
+                    + manager.getRecordsSingleHard(id) + "§7|§5"
+                    + manager.getRecordsSingleUltra(id) + "§7] " + ChatColor.WHITE
                     + manager.getUsername(id));
-            for (int i = 0; i < 5; i++) {
-                gesamtsingles[i] += manager.getModulLobbyData(id).recordsSingle[i];
-            }
+
+            gesamtsingles[0] += manager.getRecordsSingleEasy(id);
+            gesamtsingles[1] += manager.getRecordsSingleMedium(id);
+            gesamtsingles[2] += manager.getRecordsSingleHard(id);
+            gesamtsingles[3] += manager.getRecordsSingleUltra(id);
+            gesamtsingles[4] += manager.getRecordsSingleAll(id);
         }
 
         Collections.reverse(lore);
@@ -579,12 +582,12 @@ public class ModulLobbyPlayerSession implements Listener {
         PlayerDataManager manager = JumpLeagueServer.getInstance().getPlayerDataManager();
         List<String> ids = manager.getIds();
         Collections.swap(ids, 0, ids.indexOf(player.getUniqueId().toString()));
-        ids.removeIf(id -> manager.getModulLobbyData(id).times[4] == 0);
-        ids.removeIf(id -> manager.getModulLobbyData(id).times[4] >= 10800000);
-        for (String id : ids.stream().sorted(Comparator.comparingInt(id -> manager.getModulLobbyData(id).times[4]))
+        ids.removeIf(id -> manager.getTimesAll(id) == 0);
+        ids.removeIf(id -> manager.getTimesAll(id) >= 10800000);
+        for (String id : ids.stream().sorted(Comparator.comparingInt(id -> manager.getTimesAll(id)))
                 .collect(Collectors.toList())) {
             DecimalFormat format = new DecimalFormat("#0.000", new DecimalFormatSymbols(Locale.US));
-            String timeString = format.format(manager.getModulLobbyData(id).times[4] / 1000d);
+            String timeString = format.format(manager.getTimesAll(id) / 1000d);
             String bestzeit = "";
             if (Integer.parseInt(timeString.split("\\.")[0]) / 3600 != 0) {
                 bestzeit += Integer.parseInt(timeString.split("\\.")[0]) / 3600 + ":";
@@ -605,11 +608,11 @@ public class ModulLobbyPlayerSession implements Listener {
         lore.add("");
         ids = manager.getIds();
         List<String> timelist = ids.stream()
-                .sorted(Comparator.comparingInt(id -> manager.getModulLobbyData(id).times[4]))
+                .sorted(Comparator.comparingInt(id -> manager.getTimesAll(id)))
                 .collect(Collectors.toList());
-        timelist.removeIf(id -> manager.getModulLobbyData(id).times[4] == 0);
+        timelist.removeIf(id -> manager.getTimesAll(id)== 0);
 
-        int time = manager.getModulLobbyData(playerId).times[4];
+        int time = manager.getTimesAll(playerId);
 
         int tbesttime = 0;
         for (int i = 0; i < Modul.modulAnzahl; i++) {
@@ -668,9 +671,9 @@ public class ModulLobbyPlayerSession implements Listener {
         PlayerDataManager manager = JumpLeagueServer.getInstance().getPlayerDataManager();
         List<String> ids = manager.getIds();
         Collections.swap(ids, 0, ids.indexOf(player.getUniqueId().toString()));
-        for (String id : ids.stream().sorted(Comparator.comparingInt(id -> manager.getModulLobbyData(id).records[d]))
+        for (String id : ids.stream().sorted(Comparator.comparingInt(id -> manager.getRecords(id,d)))
                 .collect(Collectors.toList())) {
-            lore.add("§r§6" + manager.getModulLobbyData(id).records[d] + " " + ChatColor.WHITE
+            lore.add("§r§6" + manager.getRecords(id,d) + " " + ChatColor.WHITE
                     + manager.getUsername(id));
         }
 
@@ -681,15 +684,15 @@ public class ModulLobbyPlayerSession implements Listener {
         lore.add("");
 
         List<String> timelist = ids.stream()
-                .sorted(Comparator.comparingInt(id -> manager.getModulLobbyData(id).times[d]))
+                .sorted(Comparator.comparingInt(id -> manager.getTimes(id,d)))
                 .collect(Collectors.toList());
-        timelist.removeIf(id -> manager.getModulLobbyData(id).times[d] == 0);
+        timelist.removeIf(id -> manager.getTimes(id,d) == 0);
         int besttime = 0;
 
         if (!timelist.isEmpty()) {
-            besttime = manager.getModulLobbyData(timelist.get(0)).times[d];
+            besttime = manager.getTimes(timelist.get(0),d);
         }
-        int time = manager.getModulLobbyData(playerId).times[d];
+        int time = manager.getTimes(playerId,d);
 
         int tbesttime = 0;
         int begin = 0;
@@ -781,7 +784,7 @@ public class ModulLobbyPlayerSession implements Listener {
             bestzeit += timeString.split("\\.")[1];
             lore.add(bestzeit);
         }
-        lore.add(ChatColor.GRAY + "Deine Rekorde: " + ChatColor.GOLD + manager.getModulLobbyData(playerId).records[d]);
+        lore.add(ChatColor.GRAY + "Deine Rekorde: " + ChatColor.GOLD + manager.getRecords(playerId,d));
 
         return lore;
     }
@@ -847,7 +850,7 @@ public class ModulLobbyPlayerSession implements Listener {
             if (manager.getHighscore(player, modulNr) == 0) {
                 lore.add("§r§c---");
             } else {
-                lore.add("§r§7[§6" + manager.getModulLobbyData(playerId).ranks[modulNr] + ".§7] §6"
+                lore.add("§r§7[§6" + manager.getRank(playerId,modulNr) + ".§7] §6"
                         + format.format(manager.getHighscore(player, modulNr) / 1000d));
             }
             lore.add("");
@@ -859,7 +862,7 @@ public class ModulLobbyPlayerSession implements Listener {
                         .format(manager.getHighscore(manager.getRankedIds(player, modulNr).get(0), modulNr) / 1000d));
                 lore.add("§r§7Von:");
                 List<String> firsts = manager.getRankedIds(player, modulNr);
-                firsts.removeIf(id -> manager.getModulLobbyData(id).ranks[modulNr] != 1);
+                firsts.removeIf(id -> manager.getRank(id,modulNr) != 1);
                 if (!Objects.equals(playerId, firsts.get(0))) {
                     Collections.shuffle(firsts);
                     for (int j = 0; j < firsts.size(); j++) {
@@ -890,7 +893,7 @@ public class ModulLobbyPlayerSession implements Listener {
 
             if (JumpLeagueServer.getInstance().getPlayerDataManager().getHighscore(player, modulNr) != 0) {
                 if (JumpLeagueServer.getInstance().getPlayerDataManager()
-                        .getModulLobbyData(playerId).ranks[modulNr] == 1) {
+                        .getRank(playerId,modulNr) == 1) {
                     inv.setItem(i, getWool(color, name, lore, true));
                 } else {
                     inv.setItem(i, getWool(color, name, lore, false));
@@ -988,7 +991,7 @@ public class ModulLobbyPlayerSession implements Listener {
             }
         }
         LastLoc = event.getTo();
-
+        /*
         if(extra1) {
             if (Math.abs(event.getTo().getX() - zielLocation.getX() - 0.5) <= 0.675
                     && Math.abs(event.getTo().getY() - zielLocation.getY()) <= 0.25
@@ -1058,6 +1061,8 @@ public class ModulLobbyPlayerSession implements Listener {
             }
             return;
         }
+
+         */
         //Checkpoint
         if (Math.abs(event.getTo().getX() - zielLocation.getX() - 0.5) <= 0.675
                 && Math.abs(event.getTo().getY() - zielLocation.getY()) <= 0.25
@@ -1082,7 +1087,7 @@ public class ModulLobbyPlayerSession implements Listener {
     private void newHighscore(Player player, int highscore) {
         JumpLeagueServer.getInstance().getPlayerDataManager().setHighscore(player, modul, highscore);
         for (String id : JumpLeagueServer.getInstance().getPlayerDataManager().getIds()) {
-            JumpLeagueServer.getInstance().getPlayerDataManager().updateModulLobbyData(id, modul);
+            //JumpLeagueServer.getInstance().getPlayerDataManager().updateModulLobbyData(id, modul);
         }
 
         for (ModulLobbyPlayerSession session : modulLobby.getSessions()) {
