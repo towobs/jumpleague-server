@@ -1,7 +1,7 @@
 package de.tobs.jumpleague.lobbys.jumpleagueLobby;
 
 import de.tobs.jumpleague.JumpLeagueServer;
-import de.tobs.jumpleague.data.PvPArena;
+import de.tobs.jumpleague.data.enums.PvPArena;
 import de.tobs.jumpleague.lobbys.Lobby;
 import de.tobs.jumpleague.lobbys.LobbyType;
 import org.bukkit.Bukkit;

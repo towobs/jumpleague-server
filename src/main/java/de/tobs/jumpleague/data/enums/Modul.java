@@ -1,4 +1,4 @@
-package de.tobs.jumpleague.data;
+package de.tobs.jumpleague.data.enums;
 
 import org.bukkit.util.BlockVector;
 
@@ -8,7 +8,7 @@ import java.util.Arrays;
  * Ein JumpLeague Modul
  */
 public enum Modul {
-    EASY1(0, 0,ModulDifficulty.EASY, new BlockVector(7, 2, 50), "Easy/1.schematic"),
+    EASY1(0, 0, ModulDifficulty.EASY, new BlockVector(7, 2, 50), "Easy/1.schematic"),
     EASY2(1, 1,ModulDifficulty.EASY, new BlockVector(4, 9, 73), "Easy/2.schematic"),
     EASY3(2, 2,ModulDifficulty.EASY, new BlockVector(0, 1, 56), "Easy/3.schematic"),
     EASY4(3, 3,ModulDifficulty.EASY, new BlockVector(-9, 5, 79), "Easy/4.schematic"),

@@ -32,7 +32,7 @@ public class PlayerData {
     }
 
     public void setHighscore(int modul, int highscore) {
-        this.highscores.put(highscore, modul);
+        this.highscores.put(modul, highscore);
     }
 
     private void refreshHead() {
@@ -60,7 +60,7 @@ public class PlayerData {
     }
 
     public int getHighscore(int modul) {
-        return highscores.get(modul);
+        return highscores.getOrDefault(modul, 0);
     }
 
     public ItemStack getHead() {
@@ -72,7 +72,7 @@ public class PlayerData {
     }
 
     public int getRank(int modul) {
-        return modulLobbyData.ranks.get(modul);
+        return modulLobbyData.ranks.getOrDefault(modul, 0);
     }
 
     public int getPunkte() {

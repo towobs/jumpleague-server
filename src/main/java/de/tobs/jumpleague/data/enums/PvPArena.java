@@ -1,4 +1,4 @@
-package de.tobs.jumpleague.data;
+package de.tobs.jumpleague.data.enums;
 
 import org.bukkit.util.Vector;
 

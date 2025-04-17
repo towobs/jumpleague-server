@@ -1,12 +1,10 @@
 package de.tobs.jumpleague.commands;
 
 
-import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import de.tobs.jumpleague.ChestLoot;
 import de.tobs.jumpleague.JumpLeagueServer;
-import de.tobs.jumpleague.data.Modul;
+import de.tobs.jumpleague.data.enums.Modul;
 import de.tobs.jumpleague.data.PlayerDataManager;
-import de.tobs.jumpleague.fawe.FaweUtil;
 import de.tobs.jumpleague.lobbys.Lobby;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.JnrPhase;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.JumpLeagueLobby;
@@ -25,7 +23,6 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scoreboard.DisplaySlot;
 
-import java.io.File;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.time.Duration;
@@ -92,8 +89,7 @@ public class JLCommand implements CommandExecutor {
                     JumpLeagueServer.getInstance().getLobbyManager().createLobby(2);
                     JumpLeagueServer.getInstance().getLobbyManager().changeLobby(player, 2);
                 } else if (Objects.equals(args[0], "playerdata")) {
-                    JumpLeagueServer.getInstance().getPlayerDataManager()
-                            .printPlayersData(player.getUniqueId().toString());
+
                 } else if (Objects.equals(args[0], "highscoresound")) {
                     player.playSound(player.getLocation(), Sound.LEVEL_UP, 1000, 1);
                     player.playSound(player.getLocation(), Sound.FIREWORK_BLAST, 1000, 1);
@@ -249,7 +245,7 @@ public class JLCommand implements CommandExecutor {
                         String beatennames = "";
                         List<String> beatenIdList = new ArrayList<>();
                         int j = 0;
-                        for (String id : dataManager.getRankedIds(player, modulnummer)) {
+                        for (String id : dataManager.getRankedIds(player.getUniqueId().toString(), modulnummer)) {
                             if (dataManager.getHighscore(id, modulnummer) == dataManager
                                     .getSecondBestHighscore(modulnummer)) {
                                 if (j > 0) {

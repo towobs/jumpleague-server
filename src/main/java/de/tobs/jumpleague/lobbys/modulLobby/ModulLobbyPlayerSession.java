@@ -1,8 +1,7 @@
 package de.tobs.jumpleague.lobbys.modulLobby;
 
-import de.tobs.jumpleague.JumpLeagueModule;
 import de.tobs.jumpleague.JumpLeagueServer;
-import de.tobs.jumpleague.data.Modul;
+import de.tobs.jumpleague.data.enums.Modul;
 import de.tobs.jumpleague.data.PlayerDataManager;
 import de.tobs.jumpleague.lobbys.mainLobby.MainLobbyGUI;
 import de.tobs.jumpleague.scoreboard.ModulScoreboard;
@@ -616,11 +615,11 @@ public class ModulLobbyPlayerSession implements Listener {
 
         int tbesttime = 0;
         for (int i = 0; i < Modul.modulAnzahl; i++) {
-            if (manager.getRankedIds(player, i).isEmpty()) {
+            if (manager.getRankedIds(player.getUniqueId().toString(), i).isEmpty()) {
                 tbesttime = 0;
                 break;
             }
-            String id = manager.getRankedIds(player, i).get(0);
+            String id = manager.getRankedIds(player.getUniqueId().toString(), i).get(0);
             tbesttime += manager.getHighscore(id, i);
         }
 
@@ -716,11 +715,11 @@ public class ModulLobbyPlayerSession implements Listener {
                 break;
         }
         for (int i = begin; i < end; i++) {
-            if (manager.getRankedIds(player, i).isEmpty()) {
+            if (manager.getRankedIds(player.getUniqueId().toString(), i).isEmpty()) {
                 tbesttime = 0;
                 break;
             }
-            String id = manager.getRankedIds(player, i).get(0);
+            String id = manager.getRankedIds(player.getUniqueId().toString(), i).get(0);
             tbesttime += manager.getHighscore(id, i);
         }
 
@@ -855,13 +854,13 @@ public class ModulLobbyPlayerSession implements Listener {
             }
             lore.add("");
             lore.add("§r§7Bestzeit:");
-            if (manager.getRankedIds(player, modulNr).isEmpty()) {
+            if (manager.getRankedIds(player.getUniqueId().toString(), modulNr).isEmpty()) {
                 lore.add("§r§c---");
             } else {
                 lore.add("§r§6" + format
-                        .format(manager.getHighscore(manager.getRankedIds(player, modulNr).get(0), modulNr) / 1000d));
+                        .format(manager.getHighscore(manager.getRankedIds(player.getUniqueId().toString(), modulNr).get(0), modulNr) / 1000d));
                 lore.add("§r§7Von:");
-                List<String> firsts = manager.getRankedIds(player, modulNr);
+                List<String> firsts = manager.getRankedIds(player.getUniqueId().toString(), modulNr);
                 firsts.removeIf(id -> manager.getRank(id,modulNr) != 1);
                 if (!Objects.equals(playerId, firsts.get(0))) {
                     Collections.shuffle(firsts);
@@ -1122,7 +1121,7 @@ public class ModulLobbyPlayerSession implements Listener {
         String beatennames = "";
         List<String> beatenIdList = new ArrayList<>();
         int j = 0;
-        for (String id : dataManager.getRankedIds(player, modul)) {
+        for (String id : dataManager.getRankedIds(player.getUniqueId().toString(), modul)) {
             if (dataManager.getHighscore(id, modul) == dataManager.getSecondBestHighscore(modul)) {
                 if (j > 0) {
                     beatennames += "§a,";

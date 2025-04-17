@@ -1,21 +1,17 @@
 package de.tobs.jumpleague;
 
-import com.sk89q.worldedit.extent.clipboard.Clipboard;
-import de.tobs.jumpleague.data.Modul;
+import de.tobs.jumpleague.data.enums.Modul;
 import de.tobs.jumpleague.fawe.FaweUtil;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.JumpLeagueLobby;
 import net.minecraft.server.v1_8_R3.EntityArmorStand;
 import net.minecraft.server.v1_8_R3.PacketPlayOutSpawnEntityLiving;
 import net.minecraft.server.v1_8_R3.WorldServer;
-import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 
-import java.io.*;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;

@@ -1,7 +1,7 @@
 package de.tobs.jumpleague.scoreboard;
 
 import de.tobs.jumpleague.JumpLeagueServer;
-import de.tobs.jumpleague.data.Modul;
+import de.tobs.jumpleague.data.enums.Modul;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
@@ -58,7 +58,7 @@ public class ModulScoreboard extends ScoreboardBuilder {
             setScorepre("§6" + format.format(highscore / 1000d), 13);
         }
         int i = 10;
-        for (String id : JumpLeagueServer.getInstance().getPlayerDataManager().getRankedIds(player, modul)) {
+        for (String id : JumpLeagueServer.getInstance().getPlayerDataManager().getRankedIds(player.getUniqueId().toString(), modul)) {
             String zeit = format
                     .format(JumpLeagueServer.getInstance().getPlayerDataManager().getHighscore(id, modul) / 1000d);
             setScorepre("§6" + zeit + " ", i);

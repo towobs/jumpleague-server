@@ -5,7 +5,7 @@ import com.sk89q.jnbt.CompoundTag;
 import com.sk89q.jnbt.StringTag;
 import com.sk89q.worldedit.Vector;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
-import de.tobs.jumpleague.data.Modul;
+import de.tobs.jumpleague.data.enums.Modul;
 import de.tobs.jumpleague.fawe.FaweUtil;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
