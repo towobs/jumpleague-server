@@ -43,7 +43,7 @@ public final class JumpLeagueServer extends JavaPlugin {
             return;
         }
 
-        JLWorld.loadWelt(false);
+        JLWorld.loadWelt();
 
         DataManager.getInstance();
 

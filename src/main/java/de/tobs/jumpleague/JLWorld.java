@@ -29,14 +29,11 @@ public final class JLWorld {
         }
     }
 
-    public static void loadWelt(boolean delete) {
+    public static void loadWelt() {
         World preGenWorld = Bukkit.getWorlds().get(0);
         try {
             FileUtils.deleteDirectory(new File(Bukkit.getWorldContainer(), "JumpLeagueWorld"));
             FileUtils.copyDirectory(new File(Bukkit.getWorldContainer(), "Welten"), Bukkit.getWorldContainer());
-            if (delete) {
-                FileUtils.deleteDirectory(new File(Bukkit.getWorldContainer(), "Welten/JumpLeagueWorld"));
-            }
         } catch (IOException e) {
             e.printStackTrace();
         }
