@@ -46,7 +46,7 @@ public abstract class Timer {
 
     @SuppressWarnings("deprecation")
     private void countdownTitle() {
-        LobbyManager lobbyManager = JumpLeagueServer.getInstance().getLobbyManager();
+        LobbyManager lobbyManager = LobbyManager.getInstance();
         Collection<? extends Player> allPlayers = lobbyManager.getLobby(lobbyId).getAllPlayers();
         switch (sec) {
             case 10:

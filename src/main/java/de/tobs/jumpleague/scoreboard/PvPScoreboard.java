@@ -1,6 +1,7 @@
 package de.tobs.jumpleague.scoreboard;
 
 import de.tobs.jumpleague.JumpLeagueServer;
+import de.tobs.jumpleague.lobbys.LobbyManager;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.JumpLeagueLobby;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -22,7 +23,7 @@ public class PvPScoreboard extends ScoreboardBuilder {
 
     @Override
     public void update() {
-        JumpLeagueLobby lobby = (JumpLeagueLobby) JumpLeagueServer.getInstance().getLobbyManager().getLobby(this.lobbyId);
+        JumpLeagueLobby lobby = (JumpLeagueLobby) LobbyManager.getInstance().getLobby(this.lobbyId);
         if(lobby.isJoiningAllowed()) {
             setDisplayName("§r§bJumpLeague");
         } else {

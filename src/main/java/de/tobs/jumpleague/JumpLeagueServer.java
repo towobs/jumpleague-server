@@ -3,16 +3,14 @@ package de.tobs.jumpleague;
 import de.tobs.jumpleague.commands.JLCommand;
 import de.tobs.jumpleague.commands.ServerCommands;
 import de.tobs.jumpleague.commands.TestCommand;
-import de.tobs.jumpleague.data.PlayerDataManager;
+import de.tobs.jumpleague.data.DataManager;
 import de.tobs.jumpleague.lobbys.LobbyManager;
-import de.tobs.jumpleague.data.sql.SqLiteManager;
 import net.minecraft.server.v1_8_R3.ChatComponentText;
 import net.minecraft.server.v1_8_R3.PacketPlayOutChat;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
-import org.bukkit.craftbukkit.v1_8_R3.util.MojangNameLookup;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.Recipe;
@@ -22,18 +20,9 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public final class JumpLeagueServer extends JavaPlugin {
     private static JumpLeagueServer instance;
-    private LobbyManager lobbyManager;
-    private PlayerDataManager playerDataManager;
-    private World serverWorld;
-    public final static int START_LOBBY_ID = 1;
-    public final static int Spielanzahl_pro_Runde = 12;
-    public final static int Anzahl_Runden = 100;
-    private AtomicInteger jnrId;
-    private ChunkManager chunkManager;
 
     @Override
     public void onLoad() {
@@ -42,11 +31,33 @@ public final class JumpLeagueServer extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        jnrId = new AtomicInteger();
-        jnrId.set(0);
         // Config save
         JumpLeagueServer.getInstance().saveDefaultConfig();
         // Commands
+        addCommands();
+        // Rezepte
+        addCustomRezepte();
+        // Generate World and stop Server if not exists
+        if (!JLWorld.weltIstGespeichert()) {
+            JLWorld.saveWorld();
+            Bukkit.shutdown();
+            return;
+        }
+
+        JLWorld.loadWelt(false);
+
+        DataManager.getInstance();
+
+        //Lobbymanager
+        LobbyManager lobbyManager = LobbyManager.getInstance();
+        Bukkit.getPluginManager().registerEvents(lobbyManager, JumpLeagueServer.getInstance());
+
+        lobbyManager.createLobby(0);
+        lobbyManager.createLobby(1);
+        printRam();
+    }
+
+    private void addCommands() {
         getCommand("jl").setExecutor(new JLCommand());
         getCommand("ping").setExecutor(new ServerCommands());
         getCommand("hub").setExecutor(new ServerCommands());
@@ -59,54 +70,9 @@ public final class JumpLeagueServer extends JavaPlugin {
         getCommand("kickall").setExecutor(new ServerCommands());
         getCommand("promote").setExecutor(new ServerCommands());
         getCommand("test").setExecutor(new TestCommand());
-        // Rezepte
-        customRezepte();
-        printRam();
-        enable();
     }
 
-    private void enable() {
-        // Init mainWorld
-        if (WorldGen.weltIstGespeichert()) {
-            this.serverWorld = WorldGen.loadWelt(true);
-        } else {
-            WorldGen.saveWorld();
-
-            if (getConfig().contains("name")) {
-                getConfig().getConfigurationSection("name").getKeys(false)
-                        .forEach(key -> {
-                            String name = MojangNameLookup.lookupName(UUID.fromString(key));
-                            if (name != null) {
-                                getConfig().set("name." + key, name);
-                            }
-                        });
-            }
-
-            saveConfig();
-            Bukkit.shutdown();
-            return;
-        }
-
-        this.lobbyManager = new LobbyManager();
-        Bukkit.getPluginManager().registerEvents(lobbyManager, JumpLeagueServer.getInstance());
-        this.chunkManager=new ChunkManager();
-        Bukkit.getPluginManager().registerEvents(chunkManager, JumpLeagueServer.getInstance());
-        printRam();
-        // Werte laden
-        this.playerDataManager = new PlayerDataManager();
-        printRam();
-
-        this.lobbyManager.createLobby(0);
-        this.lobbyManager.createLobby(1);
-    }
-
-    @Override
-    public void onDisable() {
-        // Config save
-        JumpLeagueServer.getInstance().saveConfig();
-    }
-
-    private void customRezepte() {
+    private void addCustomRezepte() {
         ItemStack item = new ItemStack(Material.FLINT_AND_STEEL);
         item.setDurability((short) 61);
         ShapelessRecipe recipe1 = new ShapelessRecipe(item);
@@ -152,24 +118,8 @@ public final class JumpLeagueServer extends JavaPlugin {
         Bukkit.addRecipe(recipe4);
     }
 
-    public World getWorld() {
-        return serverWorld;
-    }
-
-    public LobbyManager getLobbyManager() {
-        return lobbyManager;
-    }
-
-    public PlayerDataManager getPlayerDataManager() {
-        return playerDataManager;
-    }
-
-    public int getJnrId() {
-        return jnrId.getAndIncrement();
-    }
-
-    public ChunkManager getChunkManager() {
-        return chunkManager;
+    @Override
+    public void onDisable() {
     }
 
     public static JumpLeagueServer getInstance() {

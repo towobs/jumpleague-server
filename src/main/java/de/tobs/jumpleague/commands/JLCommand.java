@@ -3,9 +3,11 @@ package de.tobs.jumpleague.commands;
 
 import de.tobs.jumpleague.ChestLoot;
 import de.tobs.jumpleague.JumpLeagueServer;
+import de.tobs.jumpleague.JLWorld;
 import de.tobs.jumpleague.data.enums.Modul;
-import de.tobs.jumpleague.data.PlayerDataManager;
+import de.tobs.jumpleague.data.DataManager;
 import de.tobs.jumpleague.lobbys.Lobby;
+import de.tobs.jumpleague.lobbys.LobbyManager;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.JnrPhase;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.JumpLeagueLobby;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.PreGamePhase;
@@ -56,10 +58,10 @@ public class JLCommand implements CommandExecutor {
         switch (args.length) {
             case 1:
                 if (Objects.equals(args[0], "hub")) {
-                    JumpLeagueServer.getInstance().getLobbyManager().changeLobby(player, 0);
+                    LobbyManager.getInstance().changeLobby(player, 0);
                 } else if (Objects.equals(args[0], "chunk")) {
-                    JumpLeagueServer.getInstance().getWorld().save();
-                JumpLeagueServer.getInstance().getWorld().loadChunk(-100,-100);
+                    JLWorld.getWorld().save();
+                JLWorld.getWorld().loadChunk(-100,-100);
             } else if (Objects.equals(args[0], "ram")) {
                 JumpLeagueServer.printRam();
             } else if (Objects.equals(args[0], "tps")) {
@@ -77,17 +79,17 @@ public class JLCommand implements CommandExecutor {
                 } else if (Objects.equals(args[0], "test")) {
                     Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),() ->{
                         Instant start = Instant.now();
-                        //Modul.buildModules(JumpLeagueServer.getInstance().getWorld().getSpawnLocation(), 3,3,3,1,1,200,player);
+                        //Modul.buildModules(WorldGen.getWorld().getSpawnLocation(), 3,3,3,1,1,200,player);
                         Instant end = Instant.now();
                         System.out.println(Duration.between(start, end));
                             });
                 } else if (Objects.equals(args[0], "modul")) {
-                    JumpLeagueServer.getInstance().getLobbyManager().changeLobby(player, 1);
+                    LobbyManager.getInstance().changeLobby(player, 1);
                 }else if (Objects.equals(args[0], "paste")) {
                     //FaweUtil.loadAndPaste(new File(Modul.modulSaveFile, "27.schematic"),player.getLocation());
                 }  else if (Objects.equals(args[0], "jl")) {
-                    JumpLeagueServer.getInstance().getLobbyManager().createLobby(2);
-                    JumpLeagueServer.getInstance().getLobbyManager().changeLobby(player, 2);
+                    LobbyManager.getInstance().createLobby(2);
+                    LobbyManager.getInstance().changeLobby(player, 2);
                 } else if (Objects.equals(args[0], "playerdata")) {
 
                 } else if (Objects.equals(args[0], "highscoresound")) {
@@ -97,8 +99,8 @@ public class JLCommand implements CommandExecutor {
                     player.playSound(player.getLocation(), Sound.LEVEL_UP, 1000, 1);
                     player.playSound(player.getLocation(), Sound.FIREWORK_LARGE_BLAST2, 1000, 1);
                 } else if (Objects.equals(args[0], "start")) {
-                    Lobby lobby = JumpLeagueServer.getInstance().getLobbyManager()
-                            .getLobby(JumpLeagueServer.getInstance().getPlayerDataManager().getLobbyId(player));
+                    Lobby lobby = LobbyManager.getInstance()
+                            .getLobby(DataManager.getInstance().getLobbyId(player));
                     switch (lobby.getLobbyType()) {
                         case MAIN:
                         case MODUL:
@@ -111,8 +113,8 @@ public class JLCommand implements CommandExecutor {
                             return true;
                     }
                 } else if (Objects.equals(args[0], "stop")) {
-                    Lobby lobby = JumpLeagueServer.getInstance().getLobbyManager()
-                            .getLobby(JumpLeagueServer.getInstance().getPlayerDataManager().getLobbyId(player));
+                    Lobby lobby = LobbyManager.getInstance()
+                            .getLobby(DataManager.getInstance().getLobbyId(player));
                     switch (lobby.getLobbyType()) {
                         case MAIN:
                         case MODUL:
@@ -143,15 +145,15 @@ public class JLCommand implements CommandExecutor {
 
                         Clipboard clipboard= FaweUtil.loadSchematic( diffFile + ".schematic").getClipboard();
 
-                        com.sk89q.worldedit.BlockVector origin = new com.sk89q.worldedit.BlockVector(JumpLeagueServer.getInstance().getWorld().getSpawnLocation().getBlockX()+100*modulNummer,
-                                JumpLeagueServer.getInstance().getWorld().getSpawnLocation().getBlockY(),
-                                JumpLeagueServer.getInstance().getWorld().getSpawnLocation().getBlockZ()).toBlockVector();
+                        com.sk89q.worldedit.BlockVector origin = new com.sk89q.worldedit.BlockVector(WorldGen.getWorld().getSpawnLocation().getBlockX()+100*modulNummer,
+                                WorldGen.getWorld().getSpawnLocation().getBlockY(),
+                                WorldGen.getWorld().getSpawnLocation().getBlockZ()).toBlockVector();
 
                         com.sk89q.worldedit.BlockVector offset =origin.subtract(clipboard.getOrigin()).toBlockVector();
 
                         com.sk89q.worldedit.BlockVector min = clipboard.getMinimumPoint().add(offset).toBlockVector();
                         com.sk89q.worldedit.BlockVector max = clipboard.getMaximumPoint().add(offset).toBlockVector();
-                        //FaweUtil.saveSchematic(min,max,modulFile,JumpLeagueServer.getInstance().getWorld(),origin);
+                        //FaweUtil.saveSchematic(min,max,modulFile,WorldGen.getWorld(),origin);
                     }
 
                      */
@@ -195,8 +197,8 @@ public class JLCommand implements CommandExecutor {
 
                     modulnummer--;
 
-                    for (String id : JumpLeagueServer.getInstance().getPlayerDataManager().getIds()) {
-                        if (Objects.equals(JumpLeagueServer.getInstance().getPlayerDataManager().getUsername(id),
+                    for (String id : DataManager.getInstance().getIds()) {
+                        if (Objects.equals(DataManager.getInstance().getUsername(id),
                                 args[1])) {
                             spielerid = id;
                             break;
@@ -207,24 +209,24 @@ public class JLCommand implements CommandExecutor {
                         return false;
                     }
                     player.sendMessage("§b"
-                            + JumpLeagueServer.getInstance().getPlayerDataManager().getHighscore(spielerid, modulnummer)
+                            + DataManager.getInstance().getHighscore(spielerid, modulnummer)
                             + " bei " + modulname + "§b von " + args[1] + " zu " + args[2] + " geändert");
                     int highscore = Integer.parseInt(args[2]);
-                    JumpLeagueServer.getInstance().getPlayerDataManager().setHighscore(spielerid, modulnummer,
+                    DataManager.getInstance().setHighscore(spielerid, modulnummer,
                             highscore);
-                    for (String id : JumpLeagueServer.getInstance().getPlayerDataManager().getIds()) {
-                        //JumpLeagueServer.getInstance().getPlayerDataManager().updateModulLobbyData(id, modulnummer);
+                    for (String id : DataManager.getInstance().getIds()) {
+                        //DataManager.getInstance().updateModulLobbyData(id, modulnummer);
                     }
-                    ModulLobby modulLobby = (ModulLobby) JumpLeagueServer.getInstance().getLobbyManager().getLobby(1);
+                    ModulLobby modulLobby = (ModulLobby) LobbyManager.getInstance().getLobby(1);
                     for (ModulLobbyPlayerSession session : modulLobby.getSessions()) {
                         session.getScoreboard().update();
                     }
                     player.sendMessage("§aDu hast einen neuen §eHighscore §aaufgestellt!");
                     player.playSound(player.getLocation(), Sound.FIREWORK_BLAST, 1000, 1);
                     // Wenn 1.
-                    if (highscore != 0 && highscore < JumpLeagueServer.getInstance().getPlayerDataManager()
+                    if (highscore != 0 && highscore < DataManager.getInstance()
                             .getSecondBestHighscore(modulnummer)) {
-                        PlayerDataManager dataManager = JumpLeagueServer.getInstance().getPlayerDataManager();
+                        DataManager dataManager = DataManager.getInstance();
                         String diff1;
                         int ver = 0;
                         if (modulnummer < Modul.easyAnzahl) {
@@ -257,7 +259,7 @@ public class JLCommand implements CommandExecutor {
                                 j++;
                             }
                         }
-                        for (Player players : JumpLeagueServer.getInstance().getLobbyManager().getLobby(1).getAllPlayers()) {
+                        for (Player players : LobbyManager.getInstance().getLobby(1).getAllPlayers()) {
                             players.sendMessage("§b" + dataManager.getUsername(player) +
                                     " §ahat den Rekord bei "
                                     + diff1 + (modulnummer + 1 - ver) +
@@ -271,7 +273,7 @@ public class JLCommand implements CommandExecutor {
                         for (String id : beatenIdList) {
                             Player players = Bukkit.getPlayer(UUID.fromString(id));
                             if (players != null) {
-                                if (JumpLeagueServer.getInstance().getLobbyManager().playerIsInLobby(players, 1)) {
+                                if (LobbyManager.getInstance().playerIsInLobby(players, 1)) {
                                     String breakmsg = "§b" + dataManager.getUsername(player) +
                                             " §chat deinen Rekord bei "
                                             + diff + (modulnummer + 1 - ver) +

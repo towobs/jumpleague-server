@@ -1,6 +1,7 @@
 package de.tobs.jumpleague.lobbys.modulLobby;
 
 import de.tobs.jumpleague.JumpLeagueServer;
+import de.tobs.jumpleague.JLWorld;
 import de.tobs.jumpleague.lobbys.Lobby;
 import de.tobs.jumpleague.lobbys.LobbyType;
 import org.bukkit.Bukkit;
@@ -15,7 +16,7 @@ import java.util.*;
 
 public class ModulLobby extends Lobby {
 
-    private final Location modulLobbySpawn = JumpLeagueServer.getInstance().getWorld().getSpawnLocation().add(0.5, 0,
+    private final Location modulLobbySpawn = JLWorld.getWorld().getSpawnLocation().add(0.5, 0,
             0.5);
     private final List<ModulLobbyPlayerSession> sessions;
 

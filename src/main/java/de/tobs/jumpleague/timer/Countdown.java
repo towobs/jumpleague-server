@@ -17,7 +17,7 @@ public abstract class Countdown {
     public Countdown(int startSec,long delay, String beforeSec, String afterSec, String finaltext, int lobbyId) {
         this.sec = startSec;
         running =true;
-        LobbyManager lobbyManager = JumpLeagueServer.getInstance().getLobbyManager();
+        LobbyManager lobbyManager = LobbyManager.getInstance();
         new BukkitRunnable() {
             @SuppressWarnings("deprecation")
             @Override

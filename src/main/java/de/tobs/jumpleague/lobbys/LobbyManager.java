@@ -1,6 +1,7 @@
 package de.tobs.jumpleague.lobbys;
 
 import de.tobs.jumpleague.JumpLeagueServer;
+import de.tobs.jumpleague.data.DataManager;
 import de.tobs.jumpleague.data.PlayerData;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.JnrPhase;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.JumpLeagueLobby;
@@ -39,7 +40,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 public class LobbyManager implements Listener {
-
+    private static LobbyManager instance;
     private final List<Lobby> lobbys;
     private int jlLobbyId;
     private AtomicInteger anfrageId;
@@ -54,6 +55,13 @@ public class LobbyManager implements Listener {
         anfrageId.set(0);
         valideAnfragen= new LinkedList<>();
         openAnfragePlayers= new LinkedList<>();
+    }
+
+    public static LobbyManager getInstance() {
+        if(instance == null) {
+            instance = new LobbyManager();
+        }
+        return instance;
     }
 
     public void createLobby(int lobbyId) {
@@ -77,7 +85,7 @@ public class LobbyManager implements Listener {
     public void closeLobby(int lobbyId) {
         for (Lobby lobby : lobbys) {
             if (lobby.getLobbyId() == lobbyId) {
-                lobby.getAllPlayers().forEach(player -> changeLobby(player, JumpLeagueServer.START_LOBBY_ID));
+                lobby.getAllPlayers().forEach(player -> changeLobby(player, 1));
                 lobby.closeLobby();
                 this.lobbys.remove(lobby);
             }
@@ -85,7 +93,7 @@ public class LobbyManager implements Listener {
     }
 
     private void leavePreviousLobby(Player player) {
-        int lobbyId = JumpLeagueServer.getInstance().getPlayerDataManager().getLobbyId(player);
+        int lobbyId = DataManager.getInstance().getLobbyId(player);
         for (Lobby lobby : lobbys) {
             if (lobby.getLobbyId() == lobbyId) {
                 lobby.leaveLobby(player);
@@ -96,7 +104,7 @@ public class LobbyManager implements Listener {
     private boolean joinNewLobby(Player player, int lobbyId) {
         for (Lobby lobby : lobbys) {
             if (lobby.getLobbyId() == lobbyId) {
-                JumpLeagueServer.getInstance().getPlayerDataManager().setLobby(player, lobbyId);
+                DataManager.getInstance().setLobby(player, lobbyId);
                 lobby.joinLobby(player);
                 return true;
             }
@@ -112,12 +120,12 @@ public class LobbyManager implements Listener {
         leavePreviousLobby(player);
         boolean newLobbyExists = joinNewLobby(player, lobbyId);
         if(!newLobbyExists){
-            joinNewLobby(player, JumpLeagueServer.START_LOBBY_ID);
+            joinNewLobby(player, 1);
         }
     }
 
     public boolean playerIsInLobby(Player player, int lobbyId) {
-        return JumpLeagueServer.getInstance().getPlayerDataManager().getLobbyId(player) == lobbyId;
+        return DataManager.getInstance().getLobbyId(player) == lobbyId;
 
     }
 
@@ -170,11 +178,11 @@ public class LobbyManager implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        JumpLeagueServer.getInstance().getPlayerDataManager().addPlayerIfNew(player);
+        DataManager.getInstance().addPlayerIfNew(player);
         if(getJLLobby(player.getUniqueId().toString()) ==null) {
-            JumpLeagueServer.getInstance().getLobbyManager().createLobby(jlLobbyId++, player.getUniqueId().toString());
+            LobbyManager.getInstance().createLobby(jlLobbyId++, player.getUniqueId().toString());
         }
-        joinNewLobby(player, JumpLeagueServer.START_LOBBY_ID);
+        joinNewLobby(player, 1);
         event.setJoinMessage("");
     }
 
@@ -224,10 +232,10 @@ public class LobbyManager implements Listener {
                 return;
             }
             valideAnfragen.remove(anfrageId);
-            JumpLeagueLobby jlLobby= (JumpLeagueLobby) JumpLeagueServer.getInstance().getLobbyManager().getLobby(lobbyId);
+            JumpLeagueLobby jlLobby= (JumpLeagueLobby) LobbyManager.getInstance().getLobby(lobbyId);
             if(jlLobby.isJoiningAllowed()) {
                 if(!jlLobby.getAllPlayers().isEmpty()) {
-                    JumpLeagueServer.getInstance().getLobbyManager().changeLobby(event.getPlayer(), lobbyId);
+                    LobbyManager.getInstance().changeLobby(event.getPlayer(), lobbyId);
                 } else {
                     event.getPlayer().sendMessage(ChatColor.RED +"In dieser Runde befinden sich keine Spieler mehr");
                 }

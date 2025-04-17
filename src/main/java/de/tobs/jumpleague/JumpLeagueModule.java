@@ -22,14 +22,11 @@ public final class JumpLeagueModule {
     private JumpLeagueModule() {
     }
 
-
-    public final static int extraAnzahl=1;
-
     public static void generateAllModulesInOrder(Location pasteLocation, int xOffset) {
         for (Modul modul : Modul.values()) {
             FaweUtil.loadAndPaste(modul.getPath(), pasteLocation);
-            pasteLocation.getBlock().setType(Material.WOOD_PLATE);
-            pasteLocation.subtract(0, 1, 0).getBlock().setType(Material.GOLD_BLOCK);
+            FaweUtil.setBlock(Material.WOOD_PLATE,pasteLocation);
+            FaweUtil.setBlock(Material.GOLD_BLOCK,pasteLocation.subtract(0, 1, 0));
             pasteLocation.add(xOffset, 1, 0);
         }
     }

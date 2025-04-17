@@ -1,6 +1,7 @@
 package de.tobs.jumpleague.lobbys;
 
 import de.tobs.jumpleague.JumpLeagueServer;
+import de.tobs.jumpleague.data.DataManager;
 import de.tobs.jumpleague.lobbys.modulLobby.ModulLobby;
 import de.tobs.jumpleague.lobbys.modulLobby.ModulLobbyPlayerSession;
 import org.bukkit.Bukkit;
@@ -42,7 +43,7 @@ public abstract class Lobby {
         player.setScoreboard(Bukkit.getScoreboardManager().getMainScoreboard());
         // Tablist
             for (Player players : Bukkit.getOnlinePlayers()) {
-                if(JumpLeagueServer.getInstance().getPlayerDataManager().getLobbyId(players)==lobbyId){
+                if(DataManager.getInstance().getLobbyId(players)==lobbyId){
                     //Zeige den Spieler allen in der Lobby
                     if(lobbyId!=1) {
                         players.showPlayer(player);
@@ -93,7 +94,7 @@ public abstract class Lobby {
 
     public Collection<? extends Player> getAllPlayers() {
         List<Player> players = new ArrayList<>(Bukkit.getOnlinePlayers());
-        players.removeIf(player -> JumpLeagueServer.getInstance().getPlayerDataManager().getLobbyId(player) != lobbyId);
+        players.removeIf(player -> DataManager.getInstance().getLobbyId(player) != lobbyId);
         return players;
     }
 

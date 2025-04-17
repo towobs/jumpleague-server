@@ -2,7 +2,9 @@ package de.tobs.jumpleague.lobbys.jumpleagueLobby;
 
 import de.tobs.jumpleague.JumpLeagueModule;
 import de.tobs.jumpleague.JumpLeagueServer;
+import de.tobs.jumpleague.JLWorld;
 import de.tobs.jumpleague.data.enums.PvPArena;
+import de.tobs.jumpleague.lobbys.LobbyManager;
 import de.tobs.jumpleague.lobbys.mainLobby.MainLobbyGUI;
 import de.tobs.jumpleague.scoreboard.PreGameScoreboard;
 import de.tobs.jumpleague.timer.Countdown;
@@ -30,7 +32,7 @@ import java.util.Objects;
 
 public class PreGamePhase extends Phase {
 
-    private final Location preGameSpawn = JumpLeagueServer.getInstance().getWorld().getSpawnLocation().add(1100000,0,0);
+    private final Location preGameSpawn = JLWorld.getWorld().getSpawnLocation().add(1100000,0,0);
     private PreGameScoreboard scoreboard=null;
     private boolean starting=false;
 
@@ -41,7 +43,7 @@ public class PreGamePhase extends Phase {
 
     @Override
     public void onEnable() {
-        JumpLeagueLobby lobby = (JumpLeagueLobby) JumpLeagueServer.getInstance().getLobbyManager().getLobby(lobbyId);
+        JumpLeagueLobby lobby = (JumpLeagueLobby) LobbyManager.getInstance().getLobby(lobbyId);
         if(lobby != null){
             /*
             if(lobby.getPvpId()!=-1) {
@@ -179,7 +181,7 @@ public class PreGamePhase extends Phase {
 
              */
             JumpLeagueModule.buildModules(lobby,player);
-            //JumpLeagueModule.buildModules(JumpLeagueServer.getInstance().getWorld().getSpawnLocation(), 3,3,3,1, spielerAnzahl,lobby.getJnrId(),player);
+            //JumpLeagueModule.buildModules(WorldGen.getWorld().getSpawnLocation(), 3,3,3,1, spielerAnzahl,lobby.getJnrId(),player);
             Instant end = Instant.now();
             System.out.println(Duration.between(start, end));
             new Countdown(5,0L, "§bDie Runde startet in §e", " §bSekunden", "§bDie Runde beginnt!", lobbyId) {
@@ -213,7 +215,7 @@ public class PreGamePhase extends Phase {
     @EventHandler
     public void noBlockBreak(BlockBreakEvent event) {
         Player player = event.getPlayer();
-        if (!JumpLeagueServer.getInstance().getLobbyManager().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
             return;
         event.setCancelled(true);
     }
@@ -223,7 +225,7 @@ public class PreGamePhase extends Phase {
         if (event.getEntityType() != EntityType.PLAYER)
             return;
         Player player = (Player) event.getEntity();
-        if (!JumpLeagueServer.getInstance().getLobbyManager().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
             return;
         player.setSaturation(Float.MAX_VALUE);
         player.setFoodLevel(20);
@@ -235,7 +237,7 @@ public class PreGamePhase extends Phase {
         if (event.getEntityType() != EntityType.PLAYER)
             return;
         Player player = (Player) event.getEntity();
-        if (!JumpLeagueServer.getInstance().getLobbyManager().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
             return;
         event.setCancelled(true);
     }
@@ -243,7 +245,7 @@ public class PreGamePhase extends Phase {
     @EventHandler
     public void onInteract(PlayerInteractEvent event) {
         Player player = event.getPlayer();
-        if (!JumpLeagueServer.getInstance().getLobbyManager().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
             return;
         event.setCancelled(true);
         switch (event.getAction()) {
@@ -294,7 +296,7 @@ public class PreGamePhase extends Phase {
         if (event.getWhoClicked().getType() != EntityType.PLAYER)
             return;
         Player player = (Player) event.getWhoClicked();
-        if (!JumpLeagueServer.getInstance().getLobbyManager().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
             return;
         event.setCancelled(true);
         if (event.getClickedInventory() == null)
@@ -340,7 +342,7 @@ public class PreGamePhase extends Phase {
     @EventHandler
     public void onPlayerDropItem(PlayerDropItemEvent event) {
         Player player = event.getPlayer();
-        if (!JumpLeagueServer.getInstance().getLobbyManager().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
             return;
         event.setCancelled(true);
     }

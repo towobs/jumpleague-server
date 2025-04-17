@@ -1,6 +1,7 @@
 package de.tobs.jumpleague.scoreboard;
 
 import de.tobs.jumpleague.JumpLeagueServer;
+import de.tobs.jumpleague.data.DataManager;
 import de.tobs.jumpleague.data.enums.Modul;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -50,7 +51,7 @@ public class ModulScoreboard extends ScoreboardBuilder {
         }
         setDisplayName(diff + (modul + 1 - ver));
 
-        int highscore = JumpLeagueServer.getInstance().getPlayerDataManager().getHighscore(player, modul);
+        int highscore = DataManager.getInstance().getHighscore(player, modul);
         DecimalFormat format = new DecimalFormat("#0.000", new DecimalFormatSymbols(Locale.US));
         if (highscore == 0) {
             setScorepre("§c---", 13);
@@ -58,11 +59,11 @@ public class ModulScoreboard extends ScoreboardBuilder {
             setScorepre("§6" + format.format(highscore / 1000d), 13);
         }
         int i = 10;
-        for (String id : JumpLeagueServer.getInstance().getPlayerDataManager().getRankedIds(player.getUniqueId().toString(), modul)) {
+        for (String id : DataManager.getInstance().getRankedIds(player.getUniqueId().toString(), modul)) {
             String zeit = format
-                    .format(JumpLeagueServer.getInstance().getPlayerDataManager().getHighscore(id, modul) / 1000d);
+                    .format(DataManager.getInstance().getHighscore(id, modul) / 1000d);
             setScorepre("§6" + zeit + " ", i);
-            setScore(JumpLeagueServer.getInstance().getPlayerDataManager().getUsername(id), i);
+            setScore(DataManager.getInstance().getUsername(id), i);
             i--;
             if (i == 0)
                 break;

@@ -1,6 +1,5 @@
 package de.tobs.jumpleague.data;
 
-import de.tobs.jumpleague.JumpLeagueServer;
 import org.bukkit.Material;
 import org.bukkit.SkullType;
 import org.bukkit.inventory.ItemStack;
@@ -20,7 +19,7 @@ public class PlayerData {
     public PlayerData(String playerId,String username) {
         this.playerId = playerId;
         this.username = username;
-        this.lobbyId = JumpLeagueServer.START_LOBBY_ID;
+        this.lobbyId = 1;
         this.highscores = new HashMap<>();
         modulLobbyData = new ModulLobbyData(new int[5],0,new HashMap<>(),0,new  int[5],new int[5]);
         this.head= new ItemStack(Material.SKULL_ITEM, 1, (byte) SkullType.PLAYER.ordinal());
@@ -96,7 +95,6 @@ public class PlayerData {
     }
 
     private static class ModulLobbyData {
-        // spielerid / GesamtZeit Easy,M,H,U,insgesanmt
         int[] times;
         int played;
         Map<Integer,Integer> ranks;

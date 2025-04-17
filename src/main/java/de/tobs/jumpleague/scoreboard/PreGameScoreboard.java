@@ -1,6 +1,7 @@
 package de.tobs.jumpleague.scoreboard;
 
 import de.tobs.jumpleague.JumpLeagueServer;
+import de.tobs.jumpleague.lobbys.LobbyManager;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.JumpLeagueLobby;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -11,7 +12,7 @@ public class PreGameScoreboard extends ScoreboardBuilder {
     public PreGameScoreboard(Player player, int lobbyId) {
         super(player);
         this.lobbyId=lobbyId;
-        if(((JumpLeagueLobby)JumpLeagueServer.getInstance().getLobbyManager().getLobby(lobbyId)).isJoiningAllowed()) {
+        if(((JumpLeagueLobby)LobbyManager.getInstance().getLobby(lobbyId)).isJoiningAllowed()) {
             setDisplayName("§bJumpLeague #"+(lobbyId-9));
         } else {
             setDisplayName(ChatColor.GOLD + "JumpLeague #"+(lobbyId-9));
@@ -24,18 +25,18 @@ public class PreGameScoreboard extends ScoreboardBuilder {
 
     @Override
     public void update() {
-        if(((JumpLeagueLobby)JumpLeagueServer.getInstance().getLobbyManager().getLobby(lobbyId)).isJoiningAllowed()) {
+        if(((JumpLeagueLobby)LobbyManager.getInstance().getLobby(lobbyId)).isJoiningAllowed()) {
             setDisplayName("§bJumpLeague #"+(lobbyId-9));
         } else {
             setDisplayName(ChatColor.GOLD + "JumpLeague #"+(lobbyId-9));
         }
         setScorepre(ChatColor.YELLOW + "", 14);
         setScorepre(ChatColor.YELLOW + "Map: ", 13);
-        setScorepre(ChatColor.WHITE+ ((JumpLeagueLobby) JumpLeagueServer.getInstance().getLobbyManager().getLobby(lobbyId)).getPvpArena().name(), 12);
+        setScorepre(ChatColor.WHITE+ ((JumpLeagueLobby) LobbyManager.getInstance().getLobby(lobbyId)).getPvpArena().name(), 12);
         setScorepre(ChatColor.YELLOW + "", 11);
         setScorepre(ChatColor.YELLOW + "Spieler: ", 10);
         int i= 0;
-        for (Player players : JumpLeagueServer.getInstance().getLobbyManager().getLobby(lobbyId).getAllPlayers()) {
+        for (Player players : LobbyManager.getInstance().getLobby(lobbyId).getAllPlayers()) {
             setScorepre(ChatColor.GREEN + players.getName().substring(0,2), 9-i);
             setScore(ChatColor.GREEN + players.getName().substring(2), 9-i);
             if(i==9) return;

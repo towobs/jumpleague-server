@@ -1,10 +1,10 @@
 package de.tobs.jumpleague.lobbys.mainLobby;
 
 import de.tobs.jumpleague.JumpLeagueServer;
+import de.tobs.jumpleague.JLWorld;
 import de.tobs.jumpleague.lobbys.Lobby;
 import de.tobs.jumpleague.lobbys.LobbyType;
 import de.tobs.jumpleague.scoreboard.MainLobbyScoreboard;
-import de.tobs.jumpleague.scoreboard.PreGameScoreboard;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -14,7 +14,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 public class MainLobby extends Lobby {
 
-    private final Location mainLobbySpawn = JumpLeagueServer.getInstance().getWorld().getSpawnLocation().add(0.5, 0,
+    private final Location mainLobbySpawn = JLWorld.getWorld().getSpawnLocation().add(0.5, 0,
             0.5);
     public MainLobby(int lobbyId) {
         super(lobbyId, LobbyType.MAIN);

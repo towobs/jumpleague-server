@@ -1,8 +1,10 @@
 package de.tobs.jumpleague.lobbys.jumpleagueLobby;
 
 import de.tobs.jumpleague.JumpLeagueServer;
+import de.tobs.jumpleague.data.DataManager;
 import de.tobs.jumpleague.data.enums.PvPArena;
 import de.tobs.jumpleague.lobbys.Lobby;
+import de.tobs.jumpleague.lobbys.LobbyManager;
 import de.tobs.jumpleague.lobbys.LobbyType;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -49,7 +51,7 @@ public class JumpLeagueLobby extends Lobby {
     public void joinLobby(Player player) {
         super.joinLobby(player);
         currentPhase.joinLobby(player);
-        JumpLeagueServer.getInstance().getLobbyManager().getLobby(lobbyId).getAllPlayers()
+        LobbyManager.getInstance().getLobby(lobbyId).getAllPlayers()
                 .forEach(p -> p.sendMessage("§7» §b" + player.getName() + " §7hat die Runde betreten"));
     }
 
@@ -66,7 +68,7 @@ public class JumpLeagueLobby extends Lobby {
             }
             modId=null;
         }
-        JumpLeagueServer.getInstance().getLobbyManager().getLobby(lobbyId).getAllPlayers().stream().filter(p -> !Objects.equals(p.getUniqueId().toString(), player.getUniqueId().toString()))
+        LobbyManager.getInstance().getLobby(lobbyId).getAllPlayers().stream().filter(p -> !Objects.equals(p.getUniqueId().toString(), player.getUniqueId().toString()))
                 .forEach(p -> p.sendMessage("§7« §b" + player.getName() + " §7hat die Runde verlassen"));
     }
 
@@ -163,7 +165,7 @@ public class JumpLeagueLobby extends Lobby {
     }
 
     public void newJnrId() {
-        this.jnrId = JumpLeagueServer.getInstance().getJnrId();
+        this.jnrId = DataManager.getInstance().getJnrId();
     }
 
     public int[] getCpBlock(int modul, int row){

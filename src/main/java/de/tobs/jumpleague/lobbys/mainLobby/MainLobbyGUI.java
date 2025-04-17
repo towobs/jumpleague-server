@@ -1,6 +1,7 @@
 package de.tobs.jumpleague.lobbys.mainLobby;
 
 import de.tobs.jumpleague.JumpLeagueServer;
+import de.tobs.jumpleague.lobbys.LobbyManager;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.*;
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.ClickEvent;
@@ -37,7 +38,7 @@ public class MainLobbyGUI implements Listener {
     @EventHandler
     public void InteractItems(PlayerInteractEvent event) {
         Player player = event.getPlayer();
-        if (!JumpLeagueServer.getInstance().getLobbyManager().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
             return;
         event.setCancelled(true);
         switch (event.getAction()) {
@@ -59,7 +60,7 @@ public class MainLobbyGUI implements Listener {
         if (event.getWhoClicked().getType() != EntityType.PLAYER)
             return;
         Player player = (Player) event.getWhoClicked();
-        if (!JumpLeagueServer.getInstance().getLobbyManager().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
             return;
         event.setCancelled(true);
         if (event.getClickedInventory() == null)
@@ -112,16 +113,16 @@ public class MainLobbyGUI implements Listener {
         } else {
             inv.setItem(11, getGUIItem(Material.INK_SACK, "§r" + ChatColor.GREEN +"Lobby", lobbyLore, (short) 10, false));
             inv.setItem(15,getGUIItem(Material.GOLD_BOOTS,"§r"+ ChatColor.YELLOW +"Modul Training",new ArrayList<>(),false));
-            if(JumpLeagueServer.getInstance().getLobbyManager().getJLLobby(player.getUniqueId().toString()).getLobbyId()==lobbyId) {
+            if(LobbyManager.getInstance().getJLLobby(player.getUniqueId().toString()).getLobbyId()==lobbyId) {
                 inv.setItem(28, getGUIItem(Material.DIAMOND_BOOTS, "§r" + ChatColor.AQUA + "Deine JL-Runde", getJlLobbyLore(player.getUniqueId().toString(),true), true));
             }
         }
 
         int slot;
-        List<JumpLeagueLobby> jlLobbys = JumpLeagueServer.getInstance().getLobbyManager().getAllJLLobbys();
-        if(lobbyId>=10 && JumpLeagueServer.getInstance().getLobbyManager().getJLLobby(player.getUniqueId().toString()).getLobbyId()!=lobbyId) {
+        List<JumpLeagueLobby> jlLobbys = LobbyManager.getInstance().getAllJLLobbys();
+        if(lobbyId>=10 && LobbyManager.getInstance().getJLLobby(player.getUniqueId().toString()).getLobbyId()!=lobbyId) {
             slot=30;
-            JumpLeagueLobby jlLobby =(JumpLeagueLobby)JumpLeagueServer.getInstance().getLobbyManager().getLobby(lobbyId);
+            JumpLeagueLobby jlLobby =(JumpLeagueLobby)LobbyManager.getInstance().getLobby(lobbyId);
             inv.setItem(29, getGUIItem(Material.IRON_BOOTS,
                     ChatColor.GRAY + "JL " + (jlLobby.getLobbyId() - 9),
                     getJlLobbyLore(jlLobby.getHostId(), true), true));
@@ -146,7 +147,7 @@ public class MainLobbyGUI implements Listener {
         new BukkitRunnable() {
             @Override
             public void run() {
-                if(!JumpLeagueServer.getInstance().getLobbyManager().playerIsInLobby(player, lobbyId) || !Objects.equals(player.getOpenInventory().getTitle(), "Server auswählen")) {
+                if(!LobbyManager.getInstance().playerIsInLobby(player, lobbyId) || !Objects.equals(player.getOpenInventory().getTitle(), "Server auswählen")) {
                     cancel();
                     return;
                 }
@@ -157,10 +158,10 @@ public class MainLobbyGUI implements Listener {
                     }
                 }
                 int slot;
-                List<JumpLeagueLobby> jlLobbys = JumpLeagueServer.getInstance().getLobbyManager().getAllJLLobbys();
-                if(lobbyId>=10 && JumpLeagueServer.getInstance().getLobbyManager().getJLLobby(player.getUniqueId().toString()).getLobbyId()!=lobbyId) {
+                List<JumpLeagueLobby> jlLobbys = LobbyManager.getInstance().getAllJLLobbys();
+                if(lobbyId>=10 && LobbyManager.getInstance().getJLLobby(player.getUniqueId().toString()).getLobbyId()!=lobbyId) {
                     slot=30;
-                    JumpLeagueLobby jlLobby =(JumpLeagueLobby)JumpLeagueServer.getInstance().getLobbyManager().getLobby(lobbyId);
+                    JumpLeagueLobby jlLobby =(JumpLeagueLobby)LobbyManager.getInstance().getLobby(lobbyId);
                     inv.setItem(29, getGUIItem(Material.IRON_BOOTS,
                             ChatColor.GRAY + "JL " + (jlLobby.getLobbyId() - 9),
                             getJlLobbyLore(jlLobby.getHostId(), true), true));
@@ -190,7 +191,7 @@ public class MainLobbyGUI implements Listener {
         List<String> lore= new ArrayList<>();
         if (isInLobby) lore.add("Du befindest dich hier");
         lore.add("§r");
-        JumpLeagueLobby jlLobby = JumpLeagueServer.getInstance().getLobbyManager().getJLLobby(playerId);
+        JumpLeagueLobby jlLobby = LobbyManager.getInstance().getJLLobby(playerId);
         if (jlLobby.isInPhase(PreGamePhase.class)) {
             lore.add("§r" + ChatColor.GREEN +"Phase: §rLobby");
         } else if (jlLobby.isInPhase(JnrPhase.class)) {
@@ -212,49 +213,49 @@ public class MainLobbyGUI implements Listener {
         Player player = (Player) event.getWhoClicked();
         switch (event.getSlot()) {
             case 28: {
-                JumpLeagueLobby jlLobby = JumpLeagueServer.getInstance().getLobbyManager().getJLLobby(player.getUniqueId().toString());
+                JumpLeagueLobby jlLobby = LobbyManager.getInstance().getJLLobby(player.getUniqueId().toString());
                 if (jlLobby != null) {
-                    JumpLeagueServer.getInstance().getLobbyManager().changeLobby(player, jlLobby.getLobbyId());
+                    LobbyManager.getInstance().changeLobby(player, jlLobby.getLobbyId());
                 } else {
                     player.sendMessage(ChatColor.RED + "Du hast aktuell noch keinen Server.");
                 }
                 break;
             }
             case 11:
-                //JumpLeagueServer.getInstance().getLobbyManager().changeLobby(player, 0);
+                //LobbyManager.getInstance().changeLobby(player, 0);
                 player.sendMessage(ChatColor.RED + "Aktuell gibt es noch keine Lobby");
                 player.closeInventory();
                 break;
             case 15:
-                JumpLeagueServer.getInstance().getLobbyManager().changeLobby(player, 1);
+                LobbyManager.getInstance().changeLobby(player, 1);
                 break;
             default:
                 if(event.getCurrentItem()==null) return;
                 if(event.getCurrentItem().getType()!=Material.IRON_BOOTS) return;
                 player.closeInventory();
                 int newlobbyId = Integer.parseInt(event.getCurrentItem().getItemMeta().getDisplayName().substring(5))+9;
-                if(JumpLeagueServer.getInstance().getLobbyManager().playerIsInLobby(player,newlobbyId)) {
+                if(LobbyManager.getInstance().playerIsInLobby(player,newlobbyId)) {
                     player.sendMessage(ChatColor.RED + "Du bist bereits in dieser Lobby");
                     return;
                 }
-                JumpLeagueLobby jlLobby =(JumpLeagueLobby) JumpLeagueServer.getInstance().getLobbyManager().getLobby(newlobbyId);
+                JumpLeagueLobby jlLobby =(JumpLeagueLobby) LobbyManager.getInstance().getLobby(newlobbyId);
                 Player host =Bukkit.getPlayer(UUID.fromString(jlLobby.getHostId()));
                 Player mod=null;
                 if(jlLobby.getModId()!=null){
                     mod =Bukkit.getPlayer(UUID.fromString(jlLobby.getModId()));
                 }
-                if(JumpLeagueServer.getInstance().getLobbyManager().hasAnfrageCooldown(player)) {
+                if(LobbyManager.getInstance().hasAnfrageCooldown(player)) {
                     player.sendMessage(ChatColor.RED +"Warte bis du eine neue Anfrage stellen kannst (10s Cooldown)");
                     return;
                 }
-                JumpLeagueServer.getInstance().getLobbyManager().anfrageCooldown(player);
+                LobbyManager.getInstance().anfrageCooldown(player);
                 TextComponent[] textComponents=new TextComponent[2];
                 textComponents[0]=new TextComponent(ChatColor.GREEN+"Beitrittsanfrage von " + player.getName());
                 textComponents[1]=new TextComponent(ChatColor.YELLOW +" [akzeptieren]");
                 BaseComponent[] hoverText= new BaseComponent[1];
                 hoverText[0]=new TextComponent(ChatColor.AQUA + "Klicke zum Akzeptieren");
                 textComponents[1].setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,hoverText));
-                textComponents[1].setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND,"/huoi852985ujihu1 " + player.getName() + " "+ newlobbyId+ " " + JumpLeagueServer.getInstance().getLobbyManager().createAnfrage()));
+                textComponents[1].setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND,"/huoi852985ujihu1 " + player.getName() + " "+ newlobbyId+ " " + LobbyManager.getInstance().createAnfrage()));
                 if(host!=null){
                     host.spigot().sendMessage(textComponents);
                 }

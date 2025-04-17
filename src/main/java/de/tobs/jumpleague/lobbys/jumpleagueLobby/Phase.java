@@ -1,6 +1,7 @@
 package de.tobs.jumpleague.lobbys.jumpleagueLobby;
 
 import de.tobs.jumpleague.JumpLeagueServer;
+import de.tobs.jumpleague.lobbys.LobbyManager;
 import net.minecraft.server.v1_8_R3.*;
 import org.bukkit.*;
 import org.bukkit.Material;
@@ -46,7 +47,7 @@ public abstract class Phase implements Listener {
     @EventHandler
     public void enchBookCrafterEnchanterInteract(PlayerInteractEvent event) {
         Player player = event.getPlayer();
-        if (!JumpLeagueServer.getInstance().getLobbyManager().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
             return;
         switch (event.getAction()) {
             case RIGHT_CLICK_BLOCK:

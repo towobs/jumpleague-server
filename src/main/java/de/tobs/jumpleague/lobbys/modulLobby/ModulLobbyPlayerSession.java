@@ -1,8 +1,10 @@
 package de.tobs.jumpleague.lobbys.modulLobby;
 
 import de.tobs.jumpleague.JumpLeagueServer;
+import de.tobs.jumpleague.JLWorld;
 import de.tobs.jumpleague.data.enums.Modul;
-import de.tobs.jumpleague.data.PlayerDataManager;
+import de.tobs.jumpleague.data.DataManager;
+import de.tobs.jumpleague.lobbys.LobbyManager;
 import de.tobs.jumpleague.lobbys.mainLobby.MainLobbyGUI;
 import de.tobs.jumpleague.scoreboard.ModulScoreboard;
 import org.bukkit.*;
@@ -68,11 +70,11 @@ public class ModulLobbyPlayerSession implements Listener {
         scoreboard.setModul(modul);
         scoreboard.update();
         this.modul = modul;
-        this.startLocation = JumpLeagueServer.getInstance().getWorld().getSpawnLocation().add(0.5 + modul * 100, 0,
+        this.startLocation = JLWorld.getWorld().getSpawnLocation().add(0.5 + modul * 100, 0,
                 0.5);
         startLocation.getChunk().load(true);
         BlockVector offset=Modul.getModul(modul).getOffset();
-        this.zielLocation = new Location(JumpLeagueServer.getInstance().getWorld(),
+        this.zielLocation = new Location(JLWorld.getWorld(),
                 startLocation.getBlockX() + offset.getBlockX(),
                 startLocation.getBlockY() + offset.getBlockY(),
                 startLocation.getBlockZ() + offset.getBlockZ());
@@ -257,7 +259,7 @@ public class ModulLobbyPlayerSession implements Listener {
         meta.setDisplayName("§aSpieler sind sichtbar");
         item.setItemMeta(meta);
         player.getInventory().setItem(4, item);
-        for (Player players : JumpLeagueServer.getInstance().getLobbyManager().getLobby(1).getAllPlayers()) {
+        for (Player players : LobbyManager.getInstance().getLobby(1).getAllPlayers()) {
             player.showPlayer(players);
         }
     }
@@ -269,7 +271,7 @@ public class ModulLobbyPlayerSession implements Listener {
         meta.setDisplayName("§7Spieler sind versteckt");
         item.setItemMeta(meta);
         player.getInventory().setItem(4, item);
-        for (Player players : JumpLeagueServer.getInstance().getLobbyManager().getLobby(1).getAllPlayers()) {
+        for (Player players : LobbyManager.getInstance().getLobby(1).getAllPlayers()) {
             player.hidePlayer(players);
         }
     }
@@ -432,9 +434,9 @@ public class ModulLobbyPlayerSession implements Listener {
             case "JnR auswählen                       EXTRA":
                 switch (event.getSlot()) {
                     case 0:
-                        this.startLocation=new Location(JumpLeagueServer.getInstance().getWorld(),74400.5,50,0.5);
+                        this.startLocation=new Location(JLWorld.getWorld(),74400.5,50,0.5);
                         //startLocation.getChunk().load(true);
-                        this.zielLocation=new Location(JumpLeagueServer.getInstance().getWorld(),74408.5,66,255.5);
+                        this.zielLocation=new Location(JLWorld.getWorld(),74408.5,66,255.5);
                         player.teleport(startLocation);
                         extra1=true;
                         break;
@@ -486,7 +488,7 @@ public class ModulLobbyPlayerSession implements Listener {
         ItemMeta meta = item.getItemMeta();
         meta.setDisplayName("§r§bRekorde Ranking");
         List<String> lore = new ArrayList<>();
-        PlayerDataManager manager = JumpLeagueServer.getInstance().getPlayerDataManager();
+        DataManager manager = DataManager.getInstance();
         List<String> ids = manager.getIds();
         Collections.swap(ids, 0, ids.indexOf(player.getUniqueId().toString()));
         for (String id : ids.stream().sorted(Comparator.comparingInt(manager::getRecordsAll))
@@ -511,7 +513,7 @@ public class ModulLobbyPlayerSession implements Listener {
         ItemMeta meta = item.getItemMeta();
         meta.setDisplayName("§r§bPunkte Ranking");
         List<String> lore = new ArrayList<>();
-        PlayerDataManager manager = JumpLeagueServer.getInstance().getPlayerDataManager();
+        DataManager manager = DataManager.getInstance();
         List<String> ids = manager.getIds();
         Collections.swap(ids, 0, ids.indexOf(player.getUniqueId().toString()));
         for (String id : ids.stream().sorted(Comparator.comparingInt(id -> manager.getPunkte(id)))
@@ -547,7 +549,7 @@ public class ModulLobbyPlayerSession implements Listener {
     private List<String> getSingleRecordLore(Player player) {
         List<String> lore = new ArrayList<>();
         int[] gesamtsingles = new int[5];
-        PlayerDataManager manager = JumpLeagueServer.getInstance().getPlayerDataManager();
+        DataManager manager = DataManager.getInstance();
         List<String> ids = manager.getIds();
         ids.removeIf(id -> manager.getRecordsSingleAll(id) == 0);
         Collections.swap(ids, 0, ids.indexOf(player.getUniqueId().toString()));
@@ -578,7 +580,7 @@ public class ModulLobbyPlayerSession implements Listener {
 
     private List<String> getGesamtZeitLore(Player player) {
         List<String> lore = new ArrayList<>();
-        PlayerDataManager manager = JumpLeagueServer.getInstance().getPlayerDataManager();
+        DataManager manager = DataManager.getInstance();
         List<String> ids = manager.getIds();
         Collections.swap(ids, 0, ids.indexOf(player.getUniqueId().toString()));
         ids.removeIf(id -> manager.getTimesAll(id) == 0);
@@ -667,7 +669,7 @@ public class ModulLobbyPlayerSession implements Listener {
 
     private List<String> getDifficultyLore(Player player, int d) {
         List<String> lore = new ArrayList<>();
-        PlayerDataManager manager = JumpLeagueServer.getInstance().getPlayerDataManager();
+        DataManager manager = DataManager.getInstance();
         List<String> ids = manager.getIds();
         Collections.swap(ids, 0, ids.indexOf(player.getUniqueId().toString()));
         for (String id : ids.stream().sorted(Comparator.comparingInt(id -> manager.getRecords(id,d)))
@@ -838,7 +840,7 @@ public class ModulLobbyPlayerSession implements Listener {
             seiten++;
 
         Inventory inv = Bukkit.createInventory(null, 54, "Modul auswählen" + title);
-        PlayerDataManager manager = JumpLeagueServer.getInstance().getPlayerDataManager();
+        DataManager manager = DataManager.getInstance();
         for (int i = 0; i < anzahl; i++) {
             int modulNr = i + ver + 45 * page;
             DecimalFormat format = new DecimalFormat("#0.000", new DecimalFormatSymbols(Locale.US));
@@ -890,8 +892,8 @@ public class ModulLobbyPlayerSession implements Listener {
 
             }
 
-            if (JumpLeagueServer.getInstance().getPlayerDataManager().getHighscore(player, modulNr) != 0) {
-                if (JumpLeagueServer.getInstance().getPlayerDataManager()
+            if (DataManager.getInstance().getHighscore(player, modulNr) != 0) {
+                if (DataManager.getInstance()
                         .getRank(playerId,modulNr) == 1) {
                     inv.setItem(i, getWool(color, name, lore, true));
                 } else {
@@ -1000,11 +1002,11 @@ public class ModulLobbyPlayerSession implements Listener {
                 running = false;
                 finished = true;
                 int highscore = (ticks - 1) * 50;
-                int lasthighscore = JumpLeagueServer.getInstance().getPlayerDataManager().getExtraHighscore(player,0);
+                int lasthighscore = DataManager.getInstance().getExtraHighscore(player,0);
                 if (lasthighscore == 0 || highscore < lasthighscore) {
-                    JumpLeagueServer.getInstance().getPlayerDataManager().setExtraHighscore(player, 0, highscore);
+                    DataManager.getInstance().setExtraHighscore(player, 0, highscore);
 
-                    JumpLeagueServer.getInstance().getPlayerDataManager().updateExtraRankedIdLists(0);
+                    DataManager.getInstance().updateExtraRankedIdLists(0);
 
                     for (ModulLobbyPlayerSession session : modulLobby.getSessions()) {
                         session.getScoreboard().update();
@@ -1012,8 +1014,8 @@ public class ModulLobbyPlayerSession implements Listener {
                     player.sendMessage("§aDu hast einen neuen §eHighscore §aaufgestellt!");
                     player.playSound(player.getLocation(), Sound.FIREWORK_BLAST, 1000, 1);
                     // Wenn 1.
-                    if (highscore < JumpLeagueServer.getInstance().getPlayerDataManager().getSecondBestExtraHighscore(0)){
-                        PlayerDataManager dataManager=JumpLeagueServer.getInstance().getPlayerDataManager();
+                    if (highscore < DataManager.getInstance().getSecondBestExtraHighscore(0)){
+                        PlayerDataManager dataManager=DataManager.getInstance();
                         DecimalFormat format = new DecimalFormat("#0.000", new DecimalFormatSymbols(Locale.US));
                         String beatennames = "";
                         List<String> beatenIdList = new ArrayList<>();
@@ -1030,7 +1032,7 @@ public class ModulLobbyPlayerSession implements Listener {
                             }
                         }
 
-                        for (Player players : JumpLeagueServer.getInstance().getLobbyManager().getLobby(1).getAllPlayers()) {
+                        for (Player players : LobbyManager.getInstance().getLobby(1).getAllPlayers()) {
                             players.sendMessage("§b" + dataManager.getUsername(player) +
                                     " §ahat den Rekord bei der kürzesten Runde §avon "
                                     + ChatColor.AQUA + beatennames + " §aum §e"
@@ -1044,7 +1046,7 @@ public class ModulLobbyPlayerSession implements Listener {
                         for (String id : beatenIdList) {
                             Player players = Bukkit.getPlayer(UUID.fromString(id));
                             if (players != null) {
-                                if (JumpLeagueServer.getInstance().getLobbyManager().playerIsInLobby(players, 1)) {
+                                if (LobbyManager.getInstance().playerIsInLobby(players, 1)) {
                                     String breakmsg = "§b" + dataManager.getUsername(player) +
                                             " §chat deinen Rekord bei der kürzesten Runde §cum §e"
                                             + format.format(
@@ -1077,16 +1079,16 @@ public class ModulLobbyPlayerSession implements Listener {
         running = false;
         finished = true;
         int highscore = (ticks - 1) * 50;
-        int lasthighscore = JumpLeagueServer.getInstance().getPlayerDataManager().getHighscore(player, modul);
+        int lasthighscore = DataManager.getInstance().getHighscore(player, modul);
         if (lasthighscore == 0 || highscore < lasthighscore) {
             newHighscore(player, highscore);
         }
     }
 
     private void newHighscore(Player player, int highscore) {
-        JumpLeagueServer.getInstance().getPlayerDataManager().setHighscore(player, modul, highscore);
-        for (String id : JumpLeagueServer.getInstance().getPlayerDataManager().getIds()) {
-            //JumpLeagueServer.getInstance().getPlayerDataManager().updateModulLobbyData(id, modul);
+        DataManager.getInstance().setHighscore(player, modul, highscore);
+        for (String id : DataManager.getInstance().getIds()) {
+            //DataManager.getInstance().updateModulLobbyData(id, modul);
         }
 
         for (ModulLobbyPlayerSession session : modulLobby.getSessions()) {
@@ -1095,13 +1097,13 @@ public class ModulLobbyPlayerSession implements Listener {
         player.sendMessage("§aDu hast einen neuen §eHighscore §aaufgestellt!");
         player.playSound(player.getLocation(), Sound.FIREWORK_BLAST, 1000, 1);
         // Wenn 1.
-        if (highscore < JumpLeagueServer.getInstance().getPlayerDataManager().getSecondBestHighscore(modul)) {
+        if (highscore < DataManager.getInstance().getSecondBestHighscore(modul)) {
             newHighscoreFirst(player);
         }
     }
 
     private void newHighscoreFirst(Player player) {
-        PlayerDataManager dataManager = JumpLeagueServer.getInstance().getPlayerDataManager();
+        DataManager dataManager = DataManager.getInstance();
         String diff;
         int ver = 0;
         if (modul < Modul.easyAnzahl) {
@@ -1132,7 +1134,7 @@ public class ModulLobbyPlayerSession implements Listener {
                 j++;
             }
         }
-        for (Player players : JumpLeagueServer.getInstance().getLobbyManager().getLobby(1).getAllPlayers()) {
+        for (Player players : LobbyManager.getInstance().getLobby(1).getAllPlayers()) {
             players.sendMessage("§b" + dataManager.getUsername(player) +
                     " §ahat den Rekord bei "
                     + diff + (modul + 1 - ver) +
@@ -1146,7 +1148,7 @@ public class ModulLobbyPlayerSession implements Listener {
         for (String id : beatenIdList) {
             Player players = Bukkit.getPlayer(UUID.fromString(id));
             if (players != null) {
-                if (JumpLeagueServer.getInstance().getLobbyManager().playerIsInLobby(players, 1)) {
+                if (LobbyManager.getInstance().playerIsInLobby(players, 1)) {
                     String breakmsg = "§b" + dataManager.getUsername(player) +
                             " §chat deinen Rekord bei "
                             + diff + (modul + 1 - ver) +

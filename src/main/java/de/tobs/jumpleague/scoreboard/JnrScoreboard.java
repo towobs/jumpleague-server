@@ -2,6 +2,7 @@ package de.tobs.jumpleague.scoreboard;
 
 import de.tobs.jumpleague.JumpLeagueModule;
 import de.tobs.jumpleague.JumpLeagueServer;
+import de.tobs.jumpleague.lobbys.LobbyManager;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.JnrPhase;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.JumpLeagueLobby;
 import org.bukkit.Bukkit;
@@ -33,7 +34,7 @@ public class JnrScoreboard extends ScoreboardBuilder {
                     cancel();
                     return;
                 }
-                if(!((JumpLeagueLobby) JumpLeagueServer.getInstance().getLobbyManager().getLobby(lobbyId)).isInPhase(JnrPhase.class)) {
+                if(!((JumpLeagueLobby) LobbyManager.getInstance().getLobby(lobbyId)).isInPhase(JnrPhase.class)) {
                     System.out.println("Hä???");
                     cancel();
                     return;
@@ -45,7 +46,7 @@ public class JnrScoreboard extends ScoreboardBuilder {
 
     @Override
     public void update() {
-        JumpLeagueLobby lobby = (JumpLeagueLobby) JumpLeagueServer.getInstance().getLobbyManager().getLobby(lobbyId);
+        JumpLeagueLobby lobby = (JumpLeagueLobby) LobbyManager.getInstance().getLobby(lobbyId);
         if(lobby.isJoiningAllowed()) {
             setDisplayName("§bJumpLeague");
         } else {

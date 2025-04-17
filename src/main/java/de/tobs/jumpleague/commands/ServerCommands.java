@@ -1,7 +1,9 @@
 package de.tobs.jumpleague.commands;
 
 import de.tobs.jumpleague.JumpLeagueServer;
+import de.tobs.jumpleague.data.DataManager;
 import de.tobs.jumpleague.lobbys.Lobby;
+import de.tobs.jumpleague.lobbys.LobbyManager;
 import de.tobs.jumpleague.lobbys.LobbyType;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.JnrPhase;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.JumpLeagueLobby;
@@ -30,6 +32,7 @@ public class ServerCommands implements CommandExecutor {
      * @param args   Argumente
      * @return ob erfolgreich
      */
+    @SuppressWarnings("deprecation")
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         // Commands nur fuer Spieler
@@ -38,11 +41,11 @@ public class ServerCommands implements CommandExecutor {
         Player player = (Player) sender;
         // jl Command
         if (cmd.getName().equalsIgnoreCase("hub") || cmd.getName().equalsIgnoreCase("l") || cmd.getName().equalsIgnoreCase("lobby")) {
-            JumpLeagueServer.getInstance().getLobbyManager().changeLobby(player, JumpLeagueServer.START_LOBBY_ID);
+            LobbyManager.getInstance().changeLobby(player, 1);
             return true;
         }  else if(cmd.getName().equalsIgnoreCase("spec")){
-            Lobby lobby = JumpLeagueServer.getInstance().getLobbyManager()
-                    .getLobby(JumpLeagueServer.getInstance().getPlayerDataManager().getLobbyId(player));
+            Lobby lobby = LobbyManager.getInstance()
+                    .getLobby(DataManager.getInstance().getLobbyId(player));
             if(lobby.getLobbyType() != LobbyType.JL) {
                 player.sendMessage(ChatColor.RED + "Für diesen Befehl musst du in einer JumpLeague-Runde sein");
                 return true;
@@ -75,8 +78,8 @@ public class ServerCommands implements CommandExecutor {
             }
             return true;
         }else if(cmd.getName().equalsIgnoreCase("close") || cmd.getName().equalsIgnoreCase("c")){
-            Lobby lobby = JumpLeagueServer.getInstance().getLobbyManager()
-                    .getLobby(JumpLeagueServer.getInstance().getPlayerDataManager().getLobbyId(player));
+            Lobby lobby = LobbyManager.getInstance()
+                    .getLobby(DataManager.getInstance().getLobbyId(player));
             if(lobby.getLobbyType() != LobbyType.JL) {
                 player.sendMessage(ChatColor.RED + "Für diesen Befehl musst du in einer JumpLeague-Runde sein");
                 return true;
@@ -90,8 +93,8 @@ public class ServerCommands implements CommandExecutor {
             }
             return true;
         }else if(cmd.getName().equalsIgnoreCase("open") || cmd.getName().equalsIgnoreCase("o")){
-            Lobby lobby = JumpLeagueServer.getInstance().getLobbyManager()
-                    .getLobby(JumpLeagueServer.getInstance().getPlayerDataManager().getLobbyId(player));
+            Lobby lobby = LobbyManager.getInstance()
+                    .getLobby(DataManager.getInstance().getLobbyId(player));
             if(lobby.getLobbyType() != LobbyType.JL) {
                 player.sendMessage(ChatColor.RED + "Für diesen Befehl musst du in einer JumpLeague-Runde sein");
                 return true;
@@ -108,8 +111,8 @@ public class ServerCommands implements CommandExecutor {
             player.sendMessage(ChatColor.GREEN +"Dein Ping beträgt "+ ChatColor.YELLOW + ((CraftPlayer) player).getHandle().ping +" ms");
             return true;
         } else if(cmd.getName().equalsIgnoreCase("start")){
-                Lobby lobby = JumpLeagueServer.getInstance().getLobbyManager()
-                        .getLobby(JumpLeagueServer.getInstance().getPlayerDataManager().getLobbyId(player));
+                Lobby lobby = LobbyManager.getInstance()
+                        .getLobby(DataManager.getInstance().getLobbyId(player));
                 if(lobby.getLobbyType() != LobbyType.JL) {
                     player.sendMessage(ChatColor.RED + "Für diesen Befehl musst du in einer JumpLeague-Runde sein");
                     return true;
@@ -127,8 +130,8 @@ public class ServerCommands implements CommandExecutor {
                 }
                 return true;
             }else if(cmd.getName().equalsIgnoreCase("stop")){
-                Lobby lobby = JumpLeagueServer.getInstance().getLobbyManager()
-                        .getLobby(JumpLeagueServer.getInstance().getPlayerDataManager().getLobbyId(player));
+                Lobby lobby = LobbyManager.getInstance()
+                        .getLobby(DataManager.getInstance().getLobbyId(player));
                 if(lobby.getLobbyType() != LobbyType.JL) {
                     player.sendMessage(ChatColor.RED + "Für diesen Befehl musst du in einer JumpLeague-Runde sein");
                     return true;
@@ -149,8 +152,8 @@ public class ServerCommands implements CommandExecutor {
                 }
                 return true;
             }else if(cmd.getName().equalsIgnoreCase("kick")){
-                Lobby lobby = JumpLeagueServer.getInstance().getLobbyManager()
-                        .getLobby(JumpLeagueServer.getInstance().getPlayerDataManager().getLobbyId(player));
+                Lobby lobby = LobbyManager.getInstance()
+                        .getLobby(DataManager.getInstance().getLobbyId(player));
                 if(lobby.getLobbyType() != LobbyType.JL) {
                     player.sendMessage(ChatColor.RED + "Für diesen Befehl musst du in einer JumpLeague-Runde sein");
                     return true;
@@ -161,7 +164,7 @@ public class ServerCommands implements CommandExecutor {
                         return true;
                     }
                     JumpLeagueLobby jlLobby = (JumpLeagueLobby) lobby;
-                    if(!JumpLeagueServer.getInstance().getLobbyManager()
+                    if(!LobbyManager.getInstance()
                             .playerIsInLobby(Bukkit.getPlayer(args[0]), jlLobby.getLobbyId())) {
                         player.sendMessage(ChatColor.RED +"Dieser Spieler ist nicht in dieser Lobby");
                         return true;
@@ -178,7 +181,7 @@ public class ServerCommands implements CommandExecutor {
                     }
 
                     if (Objects.equals(player.getUniqueId().toString(), jlLobby.getModId())||Objects.equals(player.getUniqueId().toString(), jlLobby.getHostId())) {
-                        JumpLeagueServer.getInstance().getLobbyManager().changeLobby(Bukkit.getPlayer(args[0]),JumpLeagueServer.START_LOBBY_ID);
+                        LobbyManager.getInstance().changeLobby(Bukkit.getPlayer(args[0]),1);
                         Bukkit.getPlayer(args[0]).sendMessage(ChatColor.RED +"Du wurdest von "+ player.getName() +" gekickt");
                     } else {
                         player.sendMessage(ChatColor.RED + "Für diesen Befehl musst du Teil der Rundenleitung sein");
@@ -188,8 +191,8 @@ public class ServerCommands implements CommandExecutor {
                     return false;
                 }
             }else if(cmd.getName().equalsIgnoreCase("kickall")){
-                Lobby lobby = JumpLeagueServer.getInstance().getLobbyManager()
-                        .getLobby(JumpLeagueServer.getInstance().getPlayerDataManager().getLobbyId(player));
+                Lobby lobby = LobbyManager.getInstance()
+                        .getLobby(DataManager.getInstance().getLobbyId(player));
                 if(lobby.getLobbyType() != LobbyType.JL) {
                     player.sendMessage(ChatColor.RED + "Für diesen Befehl musst du in einer JumpLeague-Runde sein");
                     return true;
@@ -199,7 +202,7 @@ public class ServerCommands implements CommandExecutor {
                 if(Objects.equals(player.getUniqueId().toString(), jlLobby.getHostId())) {
                     for (Player players : jlLobby.getAllPlayers()) {
                         if(!Objects.equals(players.getUniqueId().toString(), jlLobby.getHostId())) {
-                            JumpLeagueServer.getInstance().getLobbyManager().changeLobby(players,JumpLeagueServer.START_LOBBY_ID);
+                            LobbyManager.getInstance().changeLobby(players,1);
                             players.sendMessage(ChatColor.RED +"Du wurdest von "+ player.getName() +" gekickt");
                         }
                     }
@@ -208,8 +211,8 @@ public class ServerCommands implements CommandExecutor {
                 }
                 return true;
             }else if(cmd.getName().equalsIgnoreCase("promote")){
-                Lobby lobby = JumpLeagueServer.getInstance().getLobbyManager()
-                        .getLobby(JumpLeagueServer.getInstance().getPlayerDataManager().getLobbyId(player));
+                Lobby lobby = LobbyManager.getInstance()
+                        .getLobby(DataManager.getInstance().getLobbyId(player));
                 if(lobby.getLobbyType() != LobbyType.JL) {
                     player.sendMessage(ChatColor.RED + "Für diesen Befehl musst du in einer JumpLeague-Runde sein");
                     return true;
@@ -220,7 +223,7 @@ public class ServerCommands implements CommandExecutor {
                         return true;
                     }
                     JumpLeagueLobby jlLobby = (JumpLeagueLobby) lobby;
-                    if(!JumpLeagueServer.getInstance().getLobbyManager()
+                    if(!LobbyManager.getInstance()
                             .playerIsInLobby(Bukkit.getPlayer(args[0]), jlLobby.getLobbyId())) {
                         player.sendMessage(ChatColor.RED +"Dieser Spieler ist nicht in dieser Lobby");
                         return true;

@@ -8,8 +8,10 @@ import java.io.File;
 import java.io.IOException;
 import java.util.logging.Level;
 
-public final class WorldGen {
-    private WorldGen() {
+public final class JLWorld {
+    private static World serverWorld;
+
+    private JLWorld() {
     }
 
     public static void saveWorld() {
@@ -27,12 +29,12 @@ public final class WorldGen {
         }
     }
 
-    public static World loadWelt(boolean test) {
+    public static void loadWelt(boolean delete) {
         World preGenWorld = Bukkit.getWorlds().get(0);
         try {
             FileUtils.deleteDirectory(new File(Bukkit.getWorldContainer(), "JumpLeagueWorld"));
             FileUtils.copyDirectory(new File(Bukkit.getWorldContainer(), "Welten"), Bukkit.getWorldContainer());
-            if (!test) {
+            if (delete) {
                 FileUtils.deleteDirectory(new File(Bukkit.getWorldContainer(), "Welten/JumpLeagueWorld"));
             }
         } catch (IOException e) {
@@ -43,7 +45,7 @@ public final class WorldGen {
         preGenWorld.setAutoSave(false);
         Bukkit.unloadWorld(preGenWorld, false);
         voidWorld.setAutoSave(false);
-        return voidWorld;
+        serverWorld = voidWorld;
     }
 
     public static boolean weltIstGespeichert() {
@@ -76,4 +78,7 @@ public final class WorldGen {
         }
     }
 
+    public static World getWorld() {
+        return serverWorld;
+    }
 }

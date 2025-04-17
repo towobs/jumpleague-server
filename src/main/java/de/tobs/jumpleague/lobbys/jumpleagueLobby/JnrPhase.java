@@ -1,7 +1,8 @@
 package de.tobs.jumpleague.lobbys.jumpleagueLobby;
 
-import de.tobs.jumpleague.JumpLeagueModule;
 import de.tobs.jumpleague.JumpLeagueServer;
+import de.tobs.jumpleague.JLWorld;
+import de.tobs.jumpleague.lobbys.LobbyManager;
 import de.tobs.jumpleague.lobbys.mainLobby.MainLobbyGUI;
 import de.tobs.jumpleague.scoreboard.JnrScoreboard;
 import de.tobs.jumpleague.timer.Countdown;
@@ -38,7 +39,7 @@ public class JnrPhase extends Phase {
     protected JnrPhase(JumpLeagueLobby lobby) {
         super(lobby);
         this.pvp=true;
-        specSpawn = new Location(JumpLeagueServer.getInstance().getWorld(),
+        specSpawn = new Location(JLWorld.getWorld(),
                 lobby.getCpBlock(0, 0)[0] + 0.5,
                 lobby.getCpBlock(0, 0)[1],
                 lobby.getCpBlock(0, 0)[2] + 0.5);
@@ -77,7 +78,7 @@ public class JnrPhase extends Phase {
                 player.setScoreboard(scoreboard.getScoreboard());
                 int finalI = i;
                 Bukkit.getScheduler().runTaskLater(JumpLeagueServer.getInstance(), () -> {
-                    Location jnrSpawn = new Location(JumpLeagueServer.getInstance().getWorld(),
+                    Location jnrSpawn = new Location(JLWorld.getWorld(),
                             lobby.getCpBlock(0, finalI)[0] + 0.5,
                             lobby.getCpBlock(0, finalI)[1],
                             lobby.getCpBlock(0, finalI)[2] + 0.5);
@@ -177,7 +178,7 @@ public class JnrPhase extends Phase {
     @EventHandler
     public void onMove(PlayerMoveEvent event) {
         Player player = event.getPlayer();
-        if (!JumpLeagueServer.getInstance().getLobbyManager().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
             return;
         //Spec rausfiltern
         if(!dataManager.isPlayer(player)) return;
@@ -259,7 +260,7 @@ public class JnrPhase extends Phase {
         if (event.getEntityType() != EntityType.PLAYER)
             return;
         Player player = (Player) event.getEntity();
-        if (!JumpLeagueServer.getInstance().getLobbyManager().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
             return;
         player.setSaturation(Float.MAX_VALUE);
         player.setFoodLevel(20);
@@ -271,7 +272,7 @@ public class JnrPhase extends Phase {
         if (event.getEntityType() != EntityType.PLAYER)
             return;
         Player player = (Player) event.getEntity();
-        if (!JumpLeagueServer.getInstance().getLobbyManager().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
             return;
         event.setCancelled(true);
     }
@@ -279,7 +280,7 @@ public class JnrPhase extends Phase {
     @EventHandler
     public void noBlockBreak(BlockBreakEvent event) {
         Player player = event.getPlayer();
-        if (!JumpLeagueServer.getInstance().getLobbyManager().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
             return;
         event.setCancelled(true);
     }
@@ -287,7 +288,7 @@ public class JnrPhase extends Phase {
     @EventHandler
     public void onInteract(PlayerInteractEvent event) {
         Player player = event.getPlayer();
-        if (!JumpLeagueServer.getInstance().getLobbyManager().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
             return;
         event.setCancelled(true);
         if(!dataManager.isPlayer(player)) {
@@ -383,7 +384,7 @@ public class JnrPhase extends Phase {
     @EventHandler
     public void SpecOnClickPlayer(PlayerInteractAtEntityEvent event) {
         Player spec = event.getPlayer();
-        if (!JumpLeagueServer.getInstance().getLobbyManager().playerIsInLobby(spec, lobbyId))
+        if (!LobbyManager.getInstance().playerIsInLobby(spec, lobbyId))
             return;
         if (dataManager.isPlayer(spec)) return;
 
@@ -410,7 +411,7 @@ public class JnrPhase extends Phase {
     @EventHandler
     public void SpecExitPlayerView(PlayerToggleSneakEvent event) {
         Player spec = event.getPlayer();
-        if (!JumpLeagueServer.getInstance().getLobbyManager().playerIsInLobby(spec, lobbyId))
+        if (!LobbyManager.getInstance().playerIsInLobby(spec, lobbyId))
             return;
         if (dataManager.isPlayer(spec)) return;
         if(spec.getGameMode()==GameMode.SPECTATOR) {
@@ -425,7 +426,7 @@ public class JnrPhase extends Phase {
         if (event.getWhoClicked().getType() != EntityType.PLAYER)
             return;
         Player player = (Player) event.getWhoClicked();
-        if (!JumpLeagueServer.getInstance().getLobbyManager().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
             return;
         if(dataManager.isPlayer(player)) return;
         event.setCancelled(true);
@@ -514,7 +515,7 @@ public class JnrPhase extends Phase {
     @EventHandler
     public void onSpecDropItem(PlayerDropItemEvent event) {
         Player player = event.getPlayer();
-        if (!JumpLeagueServer.getInstance().getLobbyManager().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
             return;
         if(dataManager.isPlayer(player)) return;
         event.setCancelled(true);
@@ -523,7 +524,7 @@ public class JnrPhase extends Phase {
     @EventHandler
     public void onSpecCollectItem(PlayerPickupItemEvent event) {
         Player player = event.getPlayer();
-        if (!JumpLeagueServer.getInstance().getLobbyManager().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
             return;
         if(dataManager.isPlayer(player)) return;
         event.setCancelled(true);
@@ -534,12 +535,12 @@ public class JnrPhase extends Phase {
         if (event.getEntityType() != EntityType.PLAYER)
             return;
         Player player = (Player) event.getEntity();
-        if (!JumpLeagueServer.getInstance().getLobbyManager().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
             return;
         if (event.getDamager().getType() != EntityType.PLAYER)
             return;
         Player damager = (Player) event.getDamager();
-        if (!JumpLeagueServer.getInstance().getLobbyManager().playerIsInLobby(damager, lobbyId))
+        if (!LobbyManager.getInstance().playerIsInLobby(damager, lobbyId))
             return;
         if(!dataManager.isPlayer(player)) return;
         if(dataManager.isPlayer(damager)) return;
