@@ -37,7 +37,7 @@ public final class JumpLeagueServer extends JavaPlugin {
         // Rezepte
         addCustomRezepte();
         // Generate World and stop Server if not exists
-        if (!JLWorld.weltIstGespeichert()) {
+        if (!JLWorld.istWeltGespeichert()) {
             JLWorld.saveWorld();
             Bukkit.shutdown();
             return;

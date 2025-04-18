@@ -8,17 +8,23 @@ import java.io.File;
 import java.io.IOException;
 import java.util.logging.Level;
 
+/**
+ * Verwaltet die Serverwelt
+ */
 public final class JLWorld {
     private static World serverWorld;
 
     private JLWorld() {
     }
 
+    /**
+     * Generiert eine neue Basis-Version der JumpLeagueWorld im Welten Ordner, falls diese geloescht wurde
+     */
     public static void saveWorld() {
         try {
             FileUtils.copyDirectory(new File(Bukkit.getWorldContainer(), "VoidWelt"), Bukkit.getWorldContainer());
             World voidWorld = new WorldCreator("Void").createWorld();
-            erstelleServerWelt(voidWorld,true);
+            erstelleServerWelt(voidWorld);
             Bukkit.unloadWorld(voidWorld, true);
             FileUtils.moveDirectory(
                     new File(Bukkit.getWorldContainer(), "Void"),
@@ -29,13 +35,16 @@ public final class JLWorld {
         }
     }
 
+    /**
+     * Resettet die JumpLeagueWorld und laedt diese. Ausserdem wird die Standardwelt entladen.
+     */
     public static void loadWelt() {
         World preGenWorld = Bukkit.getWorlds().get(0);
         try {
             FileUtils.deleteDirectory(new File(Bukkit.getWorldContainer(), "JumpLeagueWorld"));
             FileUtils.copyDirectory(new File(Bukkit.getWorldContainer(), "Welten"), Bukkit.getWorldContainer());
         } catch (IOException e) {
-            e.printStackTrace();
+            Bukkit.getLogger().log(Level.SEVERE,e.toString());
         }
 
         World voidWorld = new WorldCreator("JumpLeagueWorld").createWorld();
@@ -45,11 +54,11 @@ public final class JLWorld {
         serverWorld = voidWorld;
     }
 
-    public static boolean weltIstGespeichert() {
+    public static boolean istWeltGespeichert() {
         return new File(Bukkit.getWorldContainer(), "Welten/JumpLeagueWorld").exists();
     }
 
-    private static void erstelleServerWelt(World world,boolean modules) {
+    private static void erstelleServerWelt(World world) {
         world.setSpawnLocation(0, 50, 0);
         world.setDifficulty(Difficulty.PEACEFUL);
         world.setGameRuleValue("keepInventory","true");
@@ -57,6 +66,7 @@ public final class JLWorld {
         world.setGameRuleValue("doFireTick","false");
         world.setGameRuleValue("randomTickSpeed","0");
 
+        boolean modules = true;
         if(modules) {
             //Module für Modulserver und ziel Array
             JumpLeagueModule.generateAllModulesInOrder(world.getSpawnLocation(), 100);
