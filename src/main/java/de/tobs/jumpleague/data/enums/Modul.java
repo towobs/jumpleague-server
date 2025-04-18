@@ -2,7 +2,8 @@ package de.tobs.jumpleague.data.enums;
 
 import org.bukkit.util.BlockVector;
 
-import java.util.Arrays;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Ein JumpLeague Modul
@@ -754,7 +755,9 @@ public enum Modul {
     ULTRA43(743, 42,ModulDifficulty.ULTRA, new BlockVector(0, 5, 40), "Ultra/43.schematic"),
 ;
 
-    public static final int modulAnzahl= values().length;
+    public static final List<Modul> VALUES =
+            Collections.unmodifiableList(Arrays.asList(values()));
+    public static final int modulAnzahl= VALUES.size();
     public static final int easyAnzahl= Arrays.stream(values()).filter(modul -> modul.getDifficulty()==ModulDifficulty.EASY).toArray().length;
     public static final int mediumAnzahl= Arrays.stream(values()).filter(modul -> modul.getDifficulty()==ModulDifficulty.MEDIUM).toArray().length;
     public static final int hardAnzahl= Arrays.stream(values()).filter(modul -> modul.getDifficulty()==ModulDifficulty.HARD).toArray().length;
@@ -765,6 +768,30 @@ public enum Modul {
     private final String path;
     private final ModulDifficulty difficulty;
 
+    public static Modul[] randomModule(int easy,int medium,int hard,int ultra)  {
+        List<Modul> easyList = VALUES.stream().filter(modul -> modul.getDifficulty() == ModulDifficulty.EASY).collect(Collectors.toList());
+        Collections.shuffle(easyList);
+        List<Modul> mediumList = VALUES.stream().filter(modul -> modul.getDifficulty() == ModulDifficulty.MEDIUM).collect(Collectors.toList());
+        Collections.shuffle(mediumList);
+        List<Modul> hardList = VALUES.stream().filter(modul -> modul.getDifficulty() == ModulDifficulty.HARD).collect(Collectors.toList());
+        Collections.shuffle(hardList);
+        List<Modul> ultraList = VALUES.stream().filter(modul -> modul.getDifficulty() == ModulDifficulty.ULTRA).collect(Collectors.toList());
+        Collections.shuffle(ultraList);
+        Modul[] module = new Modul[easy+medium+hard+ultra];
+        for (int i = 0; i < easy; i++) {
+            module[i]=easyList.get(i);
+        }
+        for (int i = 0; i < medium; i++) {
+            module[i+easy]=mediumList.get(i);
+        }
+        for (int i = 0; i < hard; i++) {
+            module[i+easy+medium]=hardList.get(i);
+        }
+        for (int i = 0; i < ultra; i++) {
+            module[i+easy+medium+hard]=ultraList.get(i);
+        }
+        return module;
+    }
     Modul(int id, int diffId,ModulDifficulty difficulty, BlockVector offset, String path) {
         this.id = id;
         this.diffId = diffId;
@@ -825,5 +852,20 @@ public enum Modul {
      */
     public static Modul getModul(int id){
         return values()[id];
+    }
+
+
+    public static Modul getModul(int diffId,ModulDifficulty difficulty){
+        switch (difficulty){
+            case EASY:
+                return values()[diffId];
+            case MEDIUM:
+                return values()[diffId+easyAnzahl];
+            case HARD:
+                return values()[diffId+easyAnzahl+mediumAnzahl];
+            case ULTRA:
+                return values()[diffId+easyAnzahl+mediumAnzahl+hardAnzahl];
+            default: throw new IllegalArgumentException("Invalid difficulty");
+        }
     }
 }

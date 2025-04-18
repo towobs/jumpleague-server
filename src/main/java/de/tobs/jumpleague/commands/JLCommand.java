@@ -1,7 +1,7 @@
 package de.tobs.jumpleague.commands;
 
 
-import de.tobs.jumpleague.ChestLoot;
+import de.tobs.jumpleague.lobbys.jumpleagueLobby.ChestLoot;
 import de.tobs.jumpleague.JumpLeagueServer;
 import de.tobs.jumpleague.JLWorld;
 import de.tobs.jumpleague.data.enums.Modul;

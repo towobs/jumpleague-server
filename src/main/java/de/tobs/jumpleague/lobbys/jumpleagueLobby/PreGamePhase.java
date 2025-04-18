@@ -1,6 +1,5 @@
 package de.tobs.jumpleague.lobbys.jumpleagueLobby;
 
-import de.tobs.jumpleague.JumpLeagueModule;
 import de.tobs.jumpleague.JumpLeagueServer;
 import de.tobs.jumpleague.JLWorld;
 import de.tobs.jumpleague.data.enums.PvPArena;
@@ -180,7 +179,7 @@ public class PreGamePhase extends Phase {
             }
 
              */
-            JumpLeagueModule.buildModules(lobby,player);
+            JLWorld.buildModules(lobby,player);
             //JumpLeagueModule.buildModules(WorldGen.getWorld().getSpawnLocation(), 3,3,3,1, spielerAnzahl,lobby.getJnrId(),player);
             Instant end = Instant.now();
             System.out.println(Duration.between(start, end));
