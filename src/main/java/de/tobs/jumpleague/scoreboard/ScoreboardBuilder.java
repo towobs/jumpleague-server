@@ -47,7 +47,7 @@ public abstract class ScoreboardBuilder {
         showScore(score);
     }
 
-    public void setScorepre(String content, int score) {
+    public void setScorePre(String content, int score) {
 
         Team team = getTeamByScore(score);
 
@@ -65,10 +65,6 @@ public abstract class ScoreboardBuilder {
 
     public Scoreboard getScoreboard() {
         return scoreboard;
-    }
-
-    public void removeScore(String content) {
-        this.scoreboard.resetScores(content);
     }
 
     private EntryName getEntryNameByScore(int score) {

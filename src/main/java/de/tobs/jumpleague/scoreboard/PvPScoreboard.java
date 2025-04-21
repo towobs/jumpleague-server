@@ -1,6 +1,5 @@
 package de.tobs.jumpleague.scoreboard;
 
-import de.tobs.jumpleague.JumpLeagueServer;
 import de.tobs.jumpleague.lobbys.LobbyManager;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.JumpLeagueLobby;
 import org.bukkit.Bukkit;
@@ -29,16 +28,16 @@ public class PvPScoreboard extends ScoreboardBuilder {
         } else {
             setDisplayName("§r" +ChatColor.GOLD +"JumpLeague");
         }
-        setScorepre("", 14);
+        setScorePre("", 14);
         setScore("", 14);
         int i=13;
         for (String ids : lobby.getDataManager().getIDs()) {
             String name =Bukkit.getPlayer(UUID.fromString(ids)).getName();
-            setScorepre(ChatColor.GREEN + name.substring(0,name.length()-2), i);
+            setScorePre(ChatColor.GREEN + name.substring(0,name.length()-2), i);
             setScore( ChatColor.GREEN +name.substring(name.length()-2) +" " + heartMsg(lobby.getDataManager().getLives(ids)) +" ", i);
             i--;
         }
-        setScorepre("", i);
+        setScorePre("", i);
         setScore("", i);
     }
 

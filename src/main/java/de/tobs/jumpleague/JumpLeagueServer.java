@@ -4,7 +4,10 @@ import de.tobs.jumpleague.commands.JLCommand;
 import de.tobs.jumpleague.commands.ServerCommands;
 import de.tobs.jumpleague.commands.TestCommand;
 import de.tobs.jumpleague.data.DataManager;
+import de.tobs.jumpleague.lobbys.AnfragenManager;
 import de.tobs.jumpleague.lobbys.LobbyManager;
+import de.tobs.jumpleague.lobbys.mainLobby.MainLobby;
+import de.tobs.jumpleague.lobbys.modulLobby.ModulLobby;
 import net.minecraft.server.v1_8_R3.ChatComponentText;
 import net.minecraft.server.v1_8_R3.PacketPlayOutChat;
 import org.bukkit.Bukkit;
@@ -42,6 +45,9 @@ public final class JumpLeagueServer extends JavaPlugin {
             Bukkit.shutdown();
             return;
         }
+        //Listerner
+        Bukkit.getPluginManager().registerEvents(new GlobalListener(), this);
+        Bukkit.getPluginManager().registerEvents(AnfragenManager.getInstance(), this);
 
         JLWorld.loadWelt();
 
@@ -49,10 +55,8 @@ public final class JumpLeagueServer extends JavaPlugin {
 
         //Lobbymanager
         LobbyManager lobbyManager = LobbyManager.getInstance();
-        Bukkit.getPluginManager().registerEvents(lobbyManager, JumpLeagueServer.getInstance());
-
-        lobbyManager.createLobby(0);
-        lobbyManager.createLobby(1);
+        lobbyManager.createLobby(new MainLobby(0));
+        lobbyManager.createLobby(new ModulLobby(1));
         printRam();
     }
 

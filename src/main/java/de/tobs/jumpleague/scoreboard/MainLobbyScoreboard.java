@@ -14,11 +14,11 @@ public class MainLobbyScoreboard extends ScoreboardBuilder {
 
     @Override
     public void createScoreboard() {
-        setScorepre(ChatColor.YELLOW + "Online: " + Bukkit.getOnlinePlayers().size(), 14);
+        setScorePre(ChatColor.YELLOW + "Online: " + Bukkit.getOnlinePlayers().size(), 14);
     }
 
     @Override
     public void update() {
-        setScorepre(ChatColor.YELLOW + "Online: " + Bukkit.getOnlinePlayers().size(), 14);
+        setScorePre(ChatColor.YELLOW + "Online: " + Bukkit.getOnlinePlayers().size(), 14);
     }
 }

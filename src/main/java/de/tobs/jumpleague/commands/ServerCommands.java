@@ -165,7 +165,7 @@ public class ServerCommands implements CommandExecutor {
                     }
                     JumpLeagueLobby jlLobby = (JumpLeagueLobby) lobby;
                     if(!LobbyManager.getInstance()
-                            .playerIsInLobby(Bukkit.getPlayer(args[0]), jlLobby.getLobbyId())) {
+                            .isPlayerInLobby(Bukkit.getPlayer(args[0]), jlLobby.getLobbyId())) {
                         player.sendMessage(ChatColor.RED +"Dieser Spieler ist nicht in dieser Lobby");
                         return true;
                     }
@@ -224,7 +224,7 @@ public class ServerCommands implements CommandExecutor {
                     }
                     JumpLeagueLobby jlLobby = (JumpLeagueLobby) lobby;
                     if(!LobbyManager.getInstance()
-                            .playerIsInLobby(Bukkit.getPlayer(args[0]), jlLobby.getLobbyId())) {
+                            .isPlayerInLobby(Bukkit.getPlayer(args[0]), jlLobby.getLobbyId())) {
                         player.sendMessage(ChatColor.RED +"Dieser Spieler ist nicht in dieser Lobby");
                         return true;
                     }

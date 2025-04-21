@@ -5,6 +5,7 @@ import com.sk89q.jnbt.CompoundTag;
 import com.sk89q.jnbt.StringTag;
 import com.sk89q.worldedit.Vector;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
+import de.tobs.jumpleague.data.DataManager;
 import de.tobs.jumpleague.data.enums.Modul;
 import de.tobs.jumpleague.fawe.FaweUtil;
 import org.bukkit.Material;
@@ -46,17 +47,27 @@ public class TestCommand implements CommandExecutor {
         // Unterscheidung nach Befehlslänge
         switch (args.length) {
             case 1:
-                if (Objects.equals(args[0], "help")) {
-                    player.sendMessage("/test paste");
-                    return true;
-                } else if (Objects.equals(args[0], "paste")) {
-                    testLoadAndPasteSchematic(player);
-                    return true;
-                } else if (Objects.equals(args[0], "loadandsave")) {
-                    testLoadAndSaveSchematic(player);
-                    return true;
+                switch (args[0]) {
+                    case "help": {
+                        player.sendMessage("/test paste");
+                        return true;
+                    }
+                    case "paste": {
+                        testLoadAndPasteSchematic(player);
+                        return true;
+                    }
+                    case "loadandsave": {
+                        testLoadAndSaveSchematic(player);
+                        return true;
+                    }
+                    case "db": {
+                        for (int i = 1; i < 100; i++) {
+                            DataManager.getInstance().setHighscore(player,0,50*i);
+                        }
+                        return true;
+                    }
+                    default:   return false;
                 }
-                return false;
             case 2:
             case 3:
             default:

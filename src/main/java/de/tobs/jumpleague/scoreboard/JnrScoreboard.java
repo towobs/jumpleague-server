@@ -56,14 +56,14 @@ public class JnrScoreboard extends ScoreboardBuilder {
 
 
                 setScore("",14);
-                setScorepre("",14);
+                setScorePre("",14);
 
                 String zeit = ((JnrPhase)lobby.getCurrentPhase()).getTimer().getTimeString();
                 setScore(zeit.substring(7), 13);
-                setScorepre(zeit.substring(0,7), 13);
+                setScorePre(zeit.substring(0,7), 13);
 
                 setScore("",12);
-                setScorepre("",12);
+                setScorePre("",12);
 
 
 
@@ -85,7 +85,7 @@ public class JnrScoreboard extends ScoreboardBuilder {
             if(r<=12){
                 String name = players.getDisplayName();
                 setScore("§a" + name.substring(name.length() * 7 / 8) + " §7(" + proz + "%)", 12 - r);
-                setScorepre("§a" + name.substring(0, name.length() * 7 / 8), 12 - r);
+                setScorePre("§a" + name.substring(0, name.length() * 7 / 8), 12 - r);
             }
             r++;
         }

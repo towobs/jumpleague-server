@@ -24,23 +24,7 @@ public abstract class Lobby {
     }
 
     public void joinLobby(Player player) {
-        player.setGameMode(GameMode.ADVENTURE);
-        player.getInventory().clear();
-        player.getInventory().setHelmet(null);
-        player.getInventory().setChestplate(null);
-        player.getInventory().setLeggings(null);
-        player.getInventory().setBoots(null);
-        player.setExp(0);
-        player.setLevel(0);
-        player.setHealth(20);
-        player.setFoodLevel(20);
-        player.setSaturation(5);
-        player.setAllowFlight(false);
-        player.setFlying(false);
-        player.getActivePotionEffects().forEach(potionEffect -> player.removePotionEffect(potionEffect.getType()));
-        JumpLeagueServer.sendActionBarMessage(player, "");
-        player.sendTitle("", null);
-        player.setScoreboard(Bukkit.getScoreboardManager().getMainScoreboard());
+        reset(player);
         // Tablist
             for (Player players : Bukkit.getOnlinePlayers()) {
                 if(DataManager.getInstance().getLobbyId(players)==lobbyId){
@@ -71,6 +55,23 @@ public abstract class Lobby {
     }
 
     public void leaveLobby(Player player) {
+        reset(player);
+    }
+
+    /**
+     * Resettet einen Spieler in den Zustand:
+     * - Adventure
+     * - Leeres Inv
+     * - Volle Herzen
+     * - Standard Saturation
+     * - Keine Level
+     * - Keine Potion-Effekte
+     * - Kein Fliegen
+     * - Kein Scoreboard, Actionbar/Title-Message
+     * @param player Der Spieler der resettet wird
+     */
+    @SuppressWarnings("deprecation")
+    private static void reset(Player player) {
         player.setGameMode(GameMode.ADVENTURE);
         player.getInventory().clear();
         player.getInventory().setHelmet(null);

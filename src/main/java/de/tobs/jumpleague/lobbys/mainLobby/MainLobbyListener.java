@@ -24,7 +24,7 @@ public class MainLobbyListener implements Listener {
         if (event.getEntityType() != EntityType.PLAYER)
             return;
         Player player = (Player) event.getEntity();
-        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
         player.setSaturation(Float.MAX_VALUE);
         player.setFoodLevel(20);
@@ -36,7 +36,7 @@ public class MainLobbyListener implements Listener {
         if (event.getEntityType() != EntityType.PLAYER)
             return;
         Player player = (Player) event.getEntity();
-        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
         event.setCancelled(true);
     }
@@ -44,7 +44,7 @@ public class MainLobbyListener implements Listener {
     @EventHandler
     public void onInteract(PlayerInteractEvent event) {
         Player player = event.getPlayer();
-        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
         event.setCancelled(true);
     }
@@ -54,7 +54,7 @@ public class MainLobbyListener implements Listener {
         if (event.getWhoClicked().getType() != EntityType.PLAYER)
             return;
         Player player = (Player) event.getWhoClicked();
-        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
         event.setCancelled(true);
     }
@@ -62,7 +62,7 @@ public class MainLobbyListener implements Listener {
     @EventHandler
     public void onPlayerDropItem(PlayerDropItemEvent event) {
         Player player = event.getPlayer();
-        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
         event.setCancelled(true);
     }
@@ -70,7 +70,7 @@ public class MainLobbyListener implements Listener {
     @EventHandler
     public void noBlockBreak(BlockBreakEvent event) {
         Player player = event.getPlayer();
-        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
         event.setCancelled(true);
     }

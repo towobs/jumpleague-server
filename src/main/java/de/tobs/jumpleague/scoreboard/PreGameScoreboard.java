@@ -1,6 +1,5 @@
 package de.tobs.jumpleague.scoreboard;
 
-import de.tobs.jumpleague.JumpLeagueServer;
 import de.tobs.jumpleague.lobbys.LobbyManager;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.JumpLeagueLobby;
 import org.bukkit.ChatColor;
@@ -30,14 +29,14 @@ public class PreGameScoreboard extends ScoreboardBuilder {
         } else {
             setDisplayName(ChatColor.GOLD + "JumpLeague #"+(lobbyId-9));
         }
-        setScorepre(ChatColor.YELLOW + "", 14);
-        setScorepre(ChatColor.YELLOW + "Map: ", 13);
-        setScorepre(ChatColor.WHITE+ ((JumpLeagueLobby) LobbyManager.getInstance().getLobby(lobbyId)).getPvpArena().name(), 12);
-        setScorepre(ChatColor.YELLOW + "", 11);
-        setScorepre(ChatColor.YELLOW + "Spieler: ", 10);
+        setScorePre(ChatColor.YELLOW + "", 14);
+        setScorePre(ChatColor.YELLOW + "Map: ", 13);
+        setScorePre(ChatColor.WHITE+ ((JumpLeagueLobby) LobbyManager.getInstance().getLobby(lobbyId)).getPvpArena().name(), 12);
+        setScorePre(ChatColor.YELLOW + "", 11);
+        setScorePre(ChatColor.YELLOW + "Spieler: ", 10);
         int i= 0;
         for (Player players : LobbyManager.getInstance().getLobby(lobbyId).getAllPlayers()) {
-            setScorepre(ChatColor.GREEN + players.getName().substring(0,2), 9-i);
+            setScorePre(ChatColor.GREEN + players.getName().substring(0,2), 9-i);
             setScore(ChatColor.GREEN + players.getName().substring(2), 9-i);
             if(i==9) return;
             i++;

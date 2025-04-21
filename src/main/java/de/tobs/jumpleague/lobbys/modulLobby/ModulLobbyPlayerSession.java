@@ -1148,7 +1148,7 @@ public class ModulLobbyPlayerSession implements Listener {
         for (String id : beatenIdList) {
             Player players = Bukkit.getPlayer(UUID.fromString(id));
             if (players != null) {
-                if (LobbyManager.getInstance().playerIsInLobby(players, 1)) {
+                if (LobbyManager.getInstance().isPlayerInLobby(players, 1)) {
                     String breakmsg = "§b" + dataManager.getUsername(player) +
                             " §chat deinen Rekord bei "
                             + diff + (modul + 1 - ver) +

@@ -214,7 +214,7 @@ public class PreGamePhase extends Phase {
     @EventHandler
     public void noBlockBreak(BlockBreakEvent event) {
         Player player = event.getPlayer();
-        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
         event.setCancelled(true);
     }
@@ -224,7 +224,7 @@ public class PreGamePhase extends Phase {
         if (event.getEntityType() != EntityType.PLAYER)
             return;
         Player player = (Player) event.getEntity();
-        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
         player.setSaturation(Float.MAX_VALUE);
         player.setFoodLevel(20);
@@ -236,7 +236,7 @@ public class PreGamePhase extends Phase {
         if (event.getEntityType() != EntityType.PLAYER)
             return;
         Player player = (Player) event.getEntity();
-        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
         event.setCancelled(true);
     }
@@ -244,7 +244,7 @@ public class PreGamePhase extends Phase {
     @EventHandler
     public void onInteract(PlayerInteractEvent event) {
         Player player = event.getPlayer();
-        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
         event.setCancelled(true);
         switch (event.getAction()) {
@@ -295,7 +295,7 @@ public class PreGamePhase extends Phase {
         if (event.getWhoClicked().getType() != EntityType.PLAYER)
             return;
         Player player = (Player) event.getWhoClicked();
-        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
         event.setCancelled(true);
         if (event.getClickedInventory() == null)
@@ -341,7 +341,7 @@ public class PreGamePhase extends Phase {
     @EventHandler
     public void onPlayerDropItem(PlayerDropItemEvent event) {
         Player player = event.getPlayer();
-        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
         event.setCancelled(true);
     }

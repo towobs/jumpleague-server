@@ -1,6 +1,7 @@
 package de.tobs.jumpleague.lobbys.mainLobby;
 
 import de.tobs.jumpleague.JumpLeagueServer;
+import de.tobs.jumpleague.lobbys.AnfragenManager;
 import de.tobs.jumpleague.lobbys.LobbyManager;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.*;
 import net.md_5.bungee.api.chat.BaseComponent;
@@ -38,7 +39,7 @@ public class MainLobbyGUI implements Listener {
     @EventHandler
     public void InteractItems(PlayerInteractEvent event) {
         Player player = event.getPlayer();
-        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
         event.setCancelled(true);
         switch (event.getAction()) {
@@ -60,7 +61,7 @@ public class MainLobbyGUI implements Listener {
         if (event.getWhoClicked().getType() != EntityType.PLAYER)
             return;
         Player player = (Player) event.getWhoClicked();
-        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
         event.setCancelled(true);
         if (event.getClickedInventory() == null)
@@ -147,7 +148,7 @@ public class MainLobbyGUI implements Listener {
         new BukkitRunnable() {
             @Override
             public void run() {
-                if(!LobbyManager.getInstance().playerIsInLobby(player, lobbyId) || !Objects.equals(player.getOpenInventory().getTitle(), "Server auswählen")) {
+                if(!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId) || !Objects.equals(player.getOpenInventory().getTitle(), "Server auswählen")) {
                     cancel();
                     return;
                 }
@@ -234,7 +235,7 @@ public class MainLobbyGUI implements Listener {
                 if(event.getCurrentItem().getType()!=Material.IRON_BOOTS) return;
                 player.closeInventory();
                 int newlobbyId = Integer.parseInt(event.getCurrentItem().getItemMeta().getDisplayName().substring(5))+9;
-                if(LobbyManager.getInstance().playerIsInLobby(player,newlobbyId)) {
+                if(LobbyManager.getInstance().isPlayerInLobby(player,newlobbyId)) {
                     player.sendMessage(ChatColor.RED + "Du bist bereits in dieser Lobby");
                     return;
                 }
@@ -244,24 +245,19 @@ public class MainLobbyGUI implements Listener {
                 if(jlLobby.getModId()!=null){
                     mod =Bukkit.getPlayer(UUID.fromString(jlLobby.getModId()));
                 }
-                if(LobbyManager.getInstance().hasAnfrageCooldown(player)) {
+                if(AnfragenManager.getInstance().hasAnfrageCooldown(player)) {
                     player.sendMessage(ChatColor.RED +"Warte bis du eine neue Anfrage stellen kannst (10s Cooldown)");
                     return;
                 }
-                LobbyManager.getInstance().anfrageCooldown(player);
-                TextComponent[] textComponents=new TextComponent[2];
-                textComponents[0]=new TextComponent(ChatColor.GREEN+"Beitrittsanfrage von " + player.getName());
-                textComponents[1]=new TextComponent(ChatColor.YELLOW +" [akzeptieren]");
-                BaseComponent[] hoverText= new BaseComponent[1];
-                hoverText[0]=new TextComponent(ChatColor.AQUA + "Klicke zum Akzeptieren");
-                textComponents[1].setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,hoverText));
-                textComponents[1].setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND,"/huoi852985ujihu1 " + player.getName() + " "+ newlobbyId+ " " + LobbyManager.getInstance().createAnfrage()));
+                AnfragenManager.getInstance().anfrageCooldown(player);
+                TextComponent[] anfrageMessage = AnfragenManager.getInstance().getAnfrageMessage(player, newlobbyId);
                 if(host!=null){
-                    host.spigot().sendMessage(textComponents);
+                    host.spigot().sendMessage(anfrageMessage);
                 }
                 if(mod!=null){
-                    mod.spigot().sendMessage(textComponents);
+                    mod.spigot().sendMessage(anfrageMessage);
                 }
+                player.sendMessage(ChatColor.GREEN +"Du hast eine Beitrittsanfrage geschickt");
                 break;
         }
     }

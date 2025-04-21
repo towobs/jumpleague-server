@@ -12,7 +12,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.enchantment.EnchantItemEvent;
-import org.bukkit.event.enchantment.PrepareItemEnchantEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
@@ -47,7 +46,7 @@ public abstract class Phase implements Listener {
     @EventHandler
     public void enchBookCrafterEnchanterInteract(PlayerInteractEvent event) {
         Player player = event.getPlayer();
-        if (!LobbyManager.getInstance().playerIsInLobby(player, lobbyId))
+        if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
         switch (event.getAction()) {
             case RIGHT_CLICK_BLOCK:

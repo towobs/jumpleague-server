@@ -88,8 +88,6 @@ public class JLCommand implements CommandExecutor {
                 }else if (Objects.equals(args[0], "paste")) {
                     //FaweUtil.loadAndPaste(new File(Modul.modulSaveFile, "27.schematic"),player.getLocation());
                 }  else if (Objects.equals(args[0], "jl")) {
-                    LobbyManager.getInstance().createLobby(2);
-                    LobbyManager.getInstance().changeLobby(player, 2);
                 } else if (Objects.equals(args[0], "playerdata")) {
 
                 } else if (Objects.equals(args[0], "highscoresound")) {
@@ -273,7 +271,7 @@ public class JLCommand implements CommandExecutor {
                         for (String id : beatenIdList) {
                             Player players = Bukkit.getPlayer(UUID.fromString(id));
                             if (players != null) {
-                                if (LobbyManager.getInstance().playerIsInLobby(players, 1)) {
+                                if (LobbyManager.getInstance().isPlayerInLobby(players, 1)) {
                                     String breakmsg = "§b" + dataManager.getUsername(player) +
                                             " §chat deinen Rekord bei "
                                             + diff + (modulnummer + 1 - ver) +
