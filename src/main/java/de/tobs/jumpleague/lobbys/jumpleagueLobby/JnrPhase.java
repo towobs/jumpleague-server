@@ -301,7 +301,7 @@ public class JnrPhase extends Phase {
                     if (item.getItemMeta().getDisplayName() == null) return;
                     switch (item.getItemMeta().getDisplayName()) {
                         case "§7Navigator":
-                            player.openInventory(MainLobbyGUI.createGUIInventory(player,lobbyId));
+                            player.openInventory(MainLobbyGUI.createGUIInventory(player,lobbyId).getInventory());
                             break;
                         case "§dTeleport":
                             Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),() -> {
@@ -399,7 +399,7 @@ public class JnrPhase extends Phase {
         }
 
         if(event.getPlayer().getItemInHand().getType() == Material.COMPASS) {
-            spec.openInventory(MainLobbyGUI.createGUIInventory(spec,lobbyId));
+            spec.openInventory(MainLobbyGUI.createGUIInventory(spec,lobbyId).getInventory());
         } else if(event.getPlayer().getItemInHand().getType() == Material.EYE_OF_ENDER){
             Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),() -> {
                 Inventory inv= createSpecInventory();

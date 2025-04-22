@@ -253,7 +253,7 @@ public class PreGamePhase extends Phase {
                 ItemStack item = event.getItem();
                 if (item == null) return;
                 if ("§7Navigator".equals(item.getItemMeta().getDisplayName())) {
-                    player.openInventory(MainLobbyGUI.createGUIInventory(player, lobbyId));
+                    player.openInventory(MainLobbyGUI.createGUIInventory(player, lobbyId).getInventory());
                     return;
                 }
                 if ("§fMap auswählen".equals(item.getItemMeta().getDisplayName())) {

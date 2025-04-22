@@ -1,6 +1,7 @@
 package de.tobs.jumpleague.lobbys.mainLobby;
 
 import de.tobs.jumpleague.JumpLeagueServer;
+import de.tobs.jumpleague.gui.GUI;
 import de.tobs.jumpleague.lobbys.AnfragenManager;
 import de.tobs.jumpleague.lobbys.LobbyManager;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.*;
@@ -31,6 +32,7 @@ import java.util.UUID;
 
 public class MainLobbyGUI implements Listener {
     private final int lobbyId;
+    private static GUI mainGui;
 
     public MainLobbyGUI(int lobbyId){
         this.lobbyId = lobbyId;
@@ -49,82 +51,76 @@ public class MainLobbyGUI implements Listener {
                 if (item == null) return;
                 switch (item.getItemMeta().getDisplayName()) {
                     case "§7Navigator":
-                        player.openInventory(createGUIInventory(player,lobbyId));
+                        player.openInventory(createGUIInventory(player,lobbyId).getInventory());
                         break;
                 }
             }
         }
     }
 
-    @EventHandler
-    public void disableInventoryClickingANDInventoryMenu(InventoryClickEvent event) {
-        if (event.getWhoClicked().getType() != EntityType.PLAYER)
-            return;
-        Player player = (Player) event.getWhoClicked();
-        if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
-            return;
-        event.setCancelled(true);
-        if (event.getClickedInventory() == null)
-            return;
-        switch (event.getView().getTitle()) {
-            case "Server auswählen":
-               guiInventoryAction(event);
-                break;
+    public static GUI createGUIInventory(Player player, int lobbyId) {
+        if(mainGui == null) {
+            mainGui=getGui(player, lobbyId);
+            Bukkit.getPluginManager().registerEvents(mainGui,JumpLeagueServer.getInstance());
+            return mainGui;
+        } else {
+            mainGui = getGui(player, lobbyId);
+            return mainGui;
         }
     }
 
-
-    public static Inventory createGUIInventory(Player player,int lobbyId) {
-        Inventory inv = Bukkit.createInventory(null, 54, "Server auswählen");
+    private static GUI getGui(Player player, int lobbyId) {
+        GUI gui= new GUI(54,"Server auswählen");
+        ItemStack blackGlassPane = GUI.getGlassPane(15, "§r");
         for (int i = 0; i < 9; i++) {
-            inv.setItem(i,getGlassPane(15,"§r"));
+            gui.setGUISlot(i, blackGlassPane);
         }
 
         for (int i = 44; i < 54; i++) {
-            inv.setItem(i,getGlassPane(15,"§r"));
+            gui.setGUISlot(i, blackGlassPane);
         }
         for (int i = 18; i < 28; i++) {
-            inv.setItem(i,getGlassPane(15,"§r"));
+            gui.setGUISlot(i, blackGlassPane);
         }
 
-        inv.setItem(9,getGlassPane(15,"§r"));
-        inv.setItem(10,getGlassPane(15,"§r"));
-        inv.setItem(13,getGlassPane(15,"§r"));
-        inv.setItem(12,getGlassPane(15,"§r"));
-        inv.setItem(14,getGlassPane(15,"§r"));
-        inv.setItem(16,getGlassPane(15,"§r"));
-        inv.setItem(17,getGlassPane(15,"§r"));
-        inv.setItem(35,getGlassPane(15,"§r"));
-        inv.setItem(36,getGlassPane(15,"§r"));
+        gui.setGUISlot(9, blackGlassPane);
+        gui.setGUISlot(10, blackGlassPane);
+        gui.setGUISlot(13, blackGlassPane);
+        gui.setGUISlot(12, blackGlassPane);
+        gui.setGUISlot(14, blackGlassPane);
+        gui.setGUISlot(16, blackGlassPane);
+        gui.setGUISlot(17, blackGlassPane);
+        gui.setGUISlot(35, blackGlassPane);
+        gui.setGUISlot(36, blackGlassPane);
 
-        ItemStack item=getGUIItem(Material.DIAMOND_BOOTS,"§r"+ChatColor.AQUA  +"Deine JL-Runde",getJlLobbyLore(player.getUniqueId().toString(),false),false);
-        inv.setItem(28,item);
+        ItemStack item=GUI.getGUIItem(Material.DIAMOND_BOOTS,"§r"+ChatColor.AQUA  +"Deine JL-Runde",getJlLobbyLore(player.getUniqueId().toString(),false),false);
+        gui.setGUISlot(28,item);
 
         List<String> lobbyLore = new ArrayList<>();
         lobbyLore.add(ChatColor.RED +"Aktuell gibt es noch keine Lobby");
-        if(lobbyId==0) {
+        if(lobbyId ==0) {
             lobbyLore.add("Du befindest dich hier");
-            inv.setItem(11, getGUIItem(Material.INK_SACK, "§r" + ChatColor.GREEN +"Lobby", lobbyLore, (short) 10, true));
-            inv.setItem(15,getGUIItem(Material.GOLD_BOOTS,"§r"+ ChatColor.YELLOW +"Modul Training",new ArrayList<>(),false));
-        } else if(lobbyId==1){
-            inv.setItem(11, getGUIItem(Material.INK_SACK, "§r" + ChatColor.GREEN +"Lobby", lobbyLore, (short) 10, false));
+            gui.setGUISlot(11, GUI.getGUIItem(Material.INK_SACK, "§r" + ChatColor.GREEN +"Lobby", lobbyLore, (short) 10, true));
+            gui.setGUISlot(15,GUI.getGUIItem(Material.GOLD_BOOTS,"§r"+ ChatColor.YELLOW +"Modul Training",new ArrayList<>(),false));
+        } else if(lobbyId ==1){
+            gui.setGUISlot(11, GUI.getGUIItem(Material.INK_SACK, "§r" + ChatColor.GREEN +"Lobby", lobbyLore, (short) 10, false));
             List<String> modulLore= new ArrayList<>();
             modulLore.add("Du befindest dich hier");
-            inv.setItem(15,getGUIItem(Material.GOLD_BOOTS,"§r"+ ChatColor.YELLOW +"Modul Training",modulLore,true));
+            gui.setGUISlot(15,GUI.getGUIItem(Material.GOLD_BOOTS,"§r"+ ChatColor.YELLOW +"Modul Training",modulLore,true));
         } else {
-            inv.setItem(11, getGUIItem(Material.INK_SACK, "§r" + ChatColor.GREEN +"Lobby", lobbyLore, (short) 10, false));
-            inv.setItem(15,getGUIItem(Material.GOLD_BOOTS,"§r"+ ChatColor.YELLOW +"Modul Training",new ArrayList<>(),false));
-            if(LobbyManager.getInstance().getJLLobby(player.getUniqueId().toString()).getLobbyId()==lobbyId) {
-                inv.setItem(28, getGUIItem(Material.DIAMOND_BOOTS, "§r" + ChatColor.AQUA + "Deine JL-Runde", getJlLobbyLore(player.getUniqueId().toString(),true), true));
+            gui.setGUISlot(11, GUI.getGUIItem(Material.INK_SACK, "§r" + ChatColor.GREEN +"Lobby", lobbyLore, (short) 10, false));
+            gui.setGUISlot(15,GUI.getGUIItem(Material.GOLD_BOOTS,"§r"+ ChatColor.YELLOW +"Modul Training",new ArrayList<>(),false));
+            if(LobbyManager.getInstance().getJLLobby(player.getUniqueId().toString()).getLobbyId()== lobbyId) {
+                gui.setGUISlot(28, GUI.getGUIItem(Material.DIAMOND_BOOTS, "§r" + ChatColor.AQUA + "Deine JL-Runde", getJlLobbyLore(player.getUniqueId().toString(),true), true));
             }
         }
 
         int slot;
         List<JumpLeagueLobby> jlLobbys = LobbyManager.getInstance().getAllJLLobbys();
-        if(lobbyId>=10 && LobbyManager.getInstance().getJLLobby(player.getUniqueId().toString()).getLobbyId()!=lobbyId) {
+        if(lobbyId >=10 && LobbyManager.getInstance().getJLLobby(player.getUniqueId().toString()).getLobbyId()!= lobbyId) {
             slot=30;
             JumpLeagueLobby jlLobby =(JumpLeagueLobby)LobbyManager.getInstance().getLobby(lobbyId);
-            inv.setItem(29, getGUIItem(Material.IRON_BOOTS,
+            gui.setGUISlot(29, GUI.getGUIItem(Material.IRON_BOOTS,
                     ChatColor.GRAY + "JL " + (jlLobby.getLobbyId() - 9),
                     getJlLobbyLore(jlLobby.getHostId(), true), true));
             jlLobbys.remove(jlLobby);
@@ -133,7 +129,7 @@ public class MainLobbyGUI implements Listener {
         }
         for (JumpLeagueLobby jlLobby : jlLobbys) {
             if(!jlLobby.getAllPlayers().isEmpty() && jlLobby.isJoiningAllowed() && !Objects.equals(player.getUniqueId().toString(), jlLobby.getHostId())) {
-                inv.setItem(slot, getGUIItem(Material.IRON_BOOTS,
+                gui.setGUISlot(slot, GUI.getGUIItem(Material.IRON_BOOTS,
                         ChatColor.GRAY + "JL " + (jlLobby.getLobbyId() - 9),
                         getJlLobbyLore(jlLobby.getHostId(), false), false));
                 slot++;
@@ -153,17 +149,17 @@ public class MainLobbyGUI implements Listener {
                     return;
                 }
                 for (int i = 29; i < 44; i++) {
-                    inv.clear(i);
+                    gui.clearSlot(i);
                     if(i==34) {
                         i+=2;
                     }
                 }
                 int slot;
                 List<JumpLeagueLobby> jlLobbys = LobbyManager.getInstance().getAllJLLobbys();
-                if(lobbyId>=10 && LobbyManager.getInstance().getJLLobby(player.getUniqueId().toString()).getLobbyId()!=lobbyId) {
+                if(lobbyId >=10 && LobbyManager.getInstance().getJLLobby(player.getUniqueId().toString()).getLobbyId()!= lobbyId) {
                     slot=30;
                     JumpLeagueLobby jlLobby =(JumpLeagueLobby)LobbyManager.getInstance().getLobby(lobbyId);
-                    inv.setItem(29, getGUIItem(Material.IRON_BOOTS,
+                    gui.setGUISlot(29, GUI.getGUIItem(Material.IRON_BOOTS,
                             ChatColor.GRAY + "JL " + (jlLobby.getLobbyId() - 9),
                             getJlLobbyLore(jlLobby.getHostId(), true), true));
                     jlLobbys.remove(jlLobby);
@@ -172,7 +168,7 @@ public class MainLobbyGUI implements Listener {
                 }
                 for (JumpLeagueLobby jlLobby : jlLobbys) {
                     if(!jlLobby.getAllPlayers().isEmpty() && jlLobby.isJoiningAllowed() && !Objects.equals(player.getUniqueId().toString(), jlLobby.getHostId())) {
-                        inv.setItem(slot, getGUIItem(Material.IRON_BOOTS,
+                        gui.setGUISlot(slot, GUI.getGUIItem(Material.IRON_BOOTS,
                                 ChatColor.GRAY + "JL " + (jlLobby.getLobbyId() - 9),
                                 getJlLobbyLore(jlLobby.getHostId(), false), false));
                         slot++;
@@ -185,7 +181,27 @@ public class MainLobbyGUI implements Listener {
                 }
             }
         }.runTaskTimer(JumpLeagueServer.getInstance(), 10L, 10L);
-        return inv;
+
+        addGUIActions(gui);
+        return gui;
+    }
+
+    private static void addGUIActions(GUI gui) {
+        gui.addGUIAction(28, p -> {
+            JumpLeagueLobby jlLobby = LobbyManager.getInstance().getJLLobby(p.getUniqueId().toString());
+            if (jlLobby != null) {
+                LobbyManager.getInstance().changeLobby(p, jlLobby.getLobbyId());
+            } else {
+                p.sendMessage(ChatColor.RED + "Du hast aktuell noch keinen Server.");
+            }
+        });
+        gui.addGUIAction(11, p -> {
+            //LobbyManager.getInstance().changeLobby(player, 0);
+            p.sendMessage(ChatColor.RED + "Aktuell gibt es noch keine Lobby");
+        });
+        gui.addGUIAction(15, p -> {
+            LobbyManager.getInstance().changeLobby(p, 1);
+        });
     }
 
     private static List<String> getJlLobbyLore(String playerId, boolean isInLobby){
@@ -260,42 +276,5 @@ public class MainLobbyGUI implements Listener {
                 player.sendMessage(ChatColor.GREEN +"Du hast eine Beitrittsanfrage geschickt");
                 break;
         }
-    }
-
-    private static ItemStack getGlassPane(int color, String name) {
-        ItemStack item = new ItemStack(Material.STAINED_GLASS_PANE, 1, (short) color);
-        ItemMeta meta = item.getItemMeta();
-        assert meta != null;
-        meta.setDisplayName(name);
-        item.setItemMeta(meta);
-        return item;
-    }
-
-    private static ItemStack getGUIItem(Material material, String name, List<String> lore, short color, boolean enchantment) {
-        ItemStack item = new ItemStack(material, 1,color);
-        ItemMeta meta = item.getItemMeta();
-        assert meta != null;
-        meta.setDisplayName(name);
-        meta.setLore(lore);
-        if (enchantment) {
-            meta.addEnchant(Enchantment.ARROW_DAMAGE, 0, false);
-            meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
-        }
-        item.setItemMeta(meta);
-        return item;
-    }
-
-    private static ItemStack getGUIItem(Material material, String name, List<String> lore, boolean enchantment) {
-        ItemStack item = new ItemStack(material, 1);
-        ItemMeta meta = item.getItemMeta();
-        assert meta != null;
-        meta.setDisplayName(name);
-        meta.setLore(lore);
-        if (enchantment) {
-            meta.addEnchant(Enchantment.ARROW_DAMAGE, 0, false);
-            meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
-        }
-        item.setItemMeta(meta);
-        return item;
     }
 }

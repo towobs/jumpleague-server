@@ -291,7 +291,7 @@ public class ModulLobbyPlayerSession implements Listener {
                 switch (event.getSlot()) {
                     case 0:
                         Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),()->{
-                            Inventory inv=MainLobbyGUI.createGUIInventory(player, modulLobby.getLobbyId());
+                            Inventory inv= MainLobbyGUI.createGUIInventory(player, modulLobby.getLobbyId()).getInventory();
                             Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),()->{
                                 player.openInventory(inv);
                             });
