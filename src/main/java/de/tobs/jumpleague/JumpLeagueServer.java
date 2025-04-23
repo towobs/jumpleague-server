@@ -45,7 +45,7 @@ public final class JumpLeagueServer extends JavaPlugin {
             Bukkit.shutdown();
             return;
         }
-        //Listerner
+        //Listener
         Bukkit.getPluginManager().registerEvents(new GlobalListener(), this);
         Bukkit.getPluginManager().registerEvents(AnfragenManager.getInstance(), this);
 
