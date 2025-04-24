@@ -3,8 +3,8 @@ package de.tobs.jumpleague.lobbys.jumpleagueLobby;
 import de.tobs.jumpleague.JumpLeagueServer;
 import de.tobs.jumpleague.JLWorld;
 import de.tobs.jumpleague.data.enums.PvPArena;
+import de.tobs.jumpleague.gui.MainGUI;
 import de.tobs.jumpleague.lobbys.LobbyManager;
-import de.tobs.jumpleague.lobbys.mainLobby.MainLobbyGUI;
 import de.tobs.jumpleague.scoreboard.PreGameScoreboard;
 import de.tobs.jumpleague.timer.Countdown;
 import org.bukkit.*;
@@ -253,7 +253,7 @@ public class PreGamePhase extends Phase {
                 ItemStack item = event.getItem();
                 if (item == null) return;
                 if ("§7Navigator".equals(item.getItemMeta().getDisplayName())) {
-                    player.openInventory(MainLobbyGUI.createGUIInventory(player, lobbyId).getInventory());
+                    player.openInventory(MainGUI.getInstance().getInventory(player));
                     return;
                 }
                 if ("§fMap auswählen".equals(item.getItemMeta().getDisplayName())) {
@@ -301,9 +301,6 @@ public class PreGamePhase extends Phase {
         if (event.getClickedInventory() == null)
             return;
         switch (event.getView().getTitle()) {
-            case "Server auswählen":
-                MainLobbyGUI.guiInventoryAction(event);
-                break;
             case "Map auswählen":
                 switch (event.getSlot()) {
                     case 2:

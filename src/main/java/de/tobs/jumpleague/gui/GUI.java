@@ -20,16 +20,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
-public class GUI implements Listener {
-    private final Inventory inventory;
-    private final Map<Integer, Consumer<Player>> actions = new HashMap<>();
-    private Consumer<Player> defaultAction=p -> {};
+public abstract class GUI implements Listener {
+    protected final Inventory inventory;
+
     public GUI(int size,String name) {
         inventory = Bukkit.createInventory(null, size, name);
-    }
-
-    public void setGUISlot(int slot, ItemStack item) {
-        inventory.setItem(slot, item);
     }
 
     @EventHandler
@@ -39,23 +34,14 @@ public class GUI implements Listener {
         if (event.getClickedInventory() == null) return;
         if(!event.getClickedInventory().getTitle().equals(inventory.getTitle())) return;
         event.setCancelled(true);
-        Consumer<Player> slotAction = actions.getOrDefault(event.getSlot(), defaultAction);
-        slotAction.accept(player);
+        guiAction(player, event.getSlot(), event.getCurrentItem());
     }
 
-    public void addGUIAction(int slot, Consumer<Player> action) {
-        actions.put(slot, action);
-    }
+    protected abstract void guiAction(Player player, int slot, ItemStack currentItem);
 
-    public void addGUIAction(Consumer<Player> action) {
-        defaultAction=action;
-    }
+    public abstract Inventory getInventory(Player player);
 
-    public Inventory getInventory() {
-        return inventory;
-    }
-
-    public static ItemStack getGlassPane(int color, String name) {
+    protected ItemStack getGlassPane(int color, String name) {
         ItemStack item = new ItemStack(Material.STAINED_GLASS_PANE, 1, (short) color);
         ItemMeta meta = item.getItemMeta();
         assert meta != null;
@@ -64,7 +50,7 @@ public class GUI implements Listener {
         return item;
     }
 
-    public static ItemStack getGUIItem(Material material, String name, List<String> lore, short color, boolean enchantment) {
+    protected ItemStack getGUIItem(Material material, String name, List<String> lore, short color, boolean enchantment) {
         ItemStack item = new ItemStack(material, 1,color);
         ItemMeta meta = item.getItemMeta();
         assert meta != null;
@@ -78,7 +64,7 @@ public class GUI implements Listener {
         return item;
     }
 
-    public static ItemStack getGUIItem(Material material, String name, List<String> lore, boolean enchantment) {
+    protected ItemStack getGUIItem(Material material, String name, List<String> lore, boolean enchantment) {
         ItemStack item = new ItemStack(material, 1);
         ItemMeta meta = item.getItemMeta();
         assert meta != null;
@@ -90,9 +76,5 @@ public class GUI implements Listener {
         }
         item.setItemMeta(meta);
         return item;
-    }
-
-    public void clearSlot(int i) {
-        inventory.clear(i);
     }
 }

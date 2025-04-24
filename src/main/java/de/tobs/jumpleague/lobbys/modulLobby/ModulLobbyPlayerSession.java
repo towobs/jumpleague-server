@@ -4,8 +4,8 @@ import de.tobs.jumpleague.JumpLeagueServer;
 import de.tobs.jumpleague.JLWorld;
 import de.tobs.jumpleague.data.enums.Modul;
 import de.tobs.jumpleague.data.DataManager;
+import de.tobs.jumpleague.gui.MainGUI;
 import de.tobs.jumpleague.lobbys.LobbyManager;
-import de.tobs.jumpleague.lobbys.mainLobby.MainLobbyGUI;
 import de.tobs.jumpleague.scoreboard.ModulScoreboard;
 import org.bukkit.*;
 import org.bukkit.enchantments.Enchantment;
@@ -291,7 +291,7 @@ public class ModulLobbyPlayerSession implements Listener {
                 switch (event.getSlot()) {
                     case 0:
                         Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),()->{
-                            Inventory inv= MainLobbyGUI.createGUIInventory(player, modulLobby.getLobbyId()).getInventory();
+                            Inventory inv= MainGUI.getInstance().getInventory(player);
                             Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),()->{
                                 player.openInventory(inv);
                             });
@@ -442,9 +442,6 @@ public class ModulLobbyPlayerSession implements Listener {
                         break;
 
                 }
-                break;
-            case "Server auswählen":
-                MainLobbyGUI.guiInventoryAction(event);
                 break;
         }
     }

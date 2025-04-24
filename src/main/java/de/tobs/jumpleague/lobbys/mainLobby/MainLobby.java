@@ -19,7 +19,6 @@ public class MainLobby extends Lobby {
     public MainLobby(int lobbyId) {
         super(lobbyId, LobbyType.MAIN);
         Bukkit.getPluginManager().registerEvents(new MainLobbyListener(lobbyId), JumpLeagueServer.getInstance());
-        Bukkit.getPluginManager().registerEvents(new MainLobbyGUI(lobbyId), JumpLeagueServer.getInstance());
     }
 
     @Override

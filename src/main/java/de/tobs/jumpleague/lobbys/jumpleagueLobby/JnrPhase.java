@@ -2,8 +2,8 @@ package de.tobs.jumpleague.lobbys.jumpleagueLobby;
 
 import de.tobs.jumpleague.JumpLeagueServer;
 import de.tobs.jumpleague.JLWorld;
+import de.tobs.jumpleague.gui.MainGUI;
 import de.tobs.jumpleague.lobbys.LobbyManager;
-import de.tobs.jumpleague.lobbys.mainLobby.MainLobbyGUI;
 import de.tobs.jumpleague.scoreboard.JnrScoreboard;
 import de.tobs.jumpleague.timer.Countdown;
 import de.tobs.jumpleague.timer.Timer;
@@ -301,7 +301,7 @@ public class JnrPhase extends Phase {
                     if (item.getItemMeta().getDisplayName() == null) return;
                     switch (item.getItemMeta().getDisplayName()) {
                         case "§7Navigator":
-                            player.openInventory(MainLobbyGUI.createGUIInventory(player,lobbyId).getInventory());
+                            player.openInventory(MainGUI.getInstance().getInventory(player));
                             break;
                         case "§dTeleport":
                             Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),() -> {
@@ -399,7 +399,7 @@ public class JnrPhase extends Phase {
         }
 
         if(event.getPlayer().getItemInHand().getType() == Material.COMPASS) {
-            spec.openInventory(MainLobbyGUI.createGUIInventory(spec,lobbyId).getInventory());
+            spec.openInventory(MainGUI.getInstance().getInventory(spec));
         } else if(event.getPlayer().getItemInHand().getType() == Material.EYE_OF_ENDER){
             Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),() -> {
                 Inventory inv= createSpecInventory();
@@ -433,9 +433,6 @@ public class JnrPhase extends Phase {
         if (event.getClickedInventory() == null)
             return;
         switch (event.getView().getTitle()) {
-            case "Server auswählen":
-                MainLobbyGUI.guiInventoryAction(event);
-                break;
             case "Spieler auswählen":
                 if(event.getCurrentItem() == null) return;
                 if(event.getCurrentItem().getType() != Material.SKULL_ITEM) return;
