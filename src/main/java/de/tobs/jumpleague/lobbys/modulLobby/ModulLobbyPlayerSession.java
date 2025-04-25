@@ -54,20 +54,17 @@ public class ModulLobbyPlayerSession implements Listener {
     // Scoreboard und Tablist
     private ModulScoreboard scoreboard;
 
-    private boolean extra1;
-
     public ModulLobbyPlayerSession(Player player, int modul, ModulLobby modulLobby) {
         this.playerId = player.getUniqueId().toString();
         this.modulLobby = modulLobby;
-        this.extra1=false;
         scoreboard = new ModulScoreboard(player, modul);
         player.setScoreboard(scoreboard.getScoreboard());
         changeModul(player, modul);
     }
 
     private void changeModul(Player player, int modul) {
-        this.extra1=false;
-        scoreboard.setModul(modul);
+        DataManager.getInstance().setLatestModul(player, modul);
+        scoreboard.setModulId(modul);
         scoreboard.update();
         this.modul = modul;
         this.startLocation = JLWorld.getWorld().getSpawnLocation().add(0.5 + modul * 100, 0,
@@ -438,7 +435,6 @@ public class ModulLobbyPlayerSession implements Listener {
                         //startLocation.getChunk().load(true);
                         this.zielLocation=new Location(JLWorld.getWorld(),74408.5,66,255.5);
                         player.teleport(startLocation);
-                        extra1=true;
                         break;
 
                 }

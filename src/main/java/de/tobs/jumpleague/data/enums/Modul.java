@@ -792,6 +792,7 @@ public enum Modul {
         }
         return module;
     }
+
     Modul(int id, int diffId,ModulDifficulty difficulty, BlockVector offset, String path) {
         this.id = id;
         this.diffId = diffId;
@@ -851,7 +852,7 @@ public enum Modul {
      * @return Modul mit dieser Id
      */
     public static Modul getModul(int id){
-        return values()[id];
+        return VALUES.get(id);
     }
 
 

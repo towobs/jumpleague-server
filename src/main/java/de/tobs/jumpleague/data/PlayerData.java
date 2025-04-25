@@ -12,6 +12,7 @@ public class PlayerData {
     private final String playerId;
     private String username;
     private int lobbyId;
+    private int lastModulId;
     private final Map<Integer,Integer> highscores;
     private final ItemStack head;
     private ModulLobbyData modulLobbyData;
@@ -20,6 +21,7 @@ public class PlayerData {
         this.playerId = playerId;
         this.username = username;
         this.lobbyId = 1;
+        this.lastModulId=0;
         this.highscores = new HashMap<>();
         modulLobbyData = new ModulLobbyData(new int[5],0,new HashMap<>(),0,new  int[5],new int[5]);
         this.head= new ItemStack(Material.SKULL_ITEM, 1, (byte) SkullType.PLAYER.ordinal());
@@ -28,6 +30,10 @@ public class PlayerData {
 
     public void setLobbyId(int lobbyId) {
         this.lobbyId = lobbyId;
+    }
+
+    public void setLastModulId(int lastModulId) {
+        this.lastModulId = lastModulId;
     }
 
     public void setHighscore(int modul, int highscore) {
@@ -56,6 +62,10 @@ public class PlayerData {
 
     public int getLobbyId() {
         return lobbyId;
+    }
+
+    public int getLastModulId() {
+        return lastModulId;
     }
 
     public int getHighscore(int modul) {

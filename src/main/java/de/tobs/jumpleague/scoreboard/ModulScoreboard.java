@@ -13,11 +13,11 @@ import java.util.*;
  * JLData
  */
 public class ModulScoreboard extends ScoreboardBuilder {
-    private int modul;
+    private int modulId;
 
-    public ModulScoreboard(Player player, int modul) {
+    public ModulScoreboard(Player player, int modulId) {
         super(player);
-        this.modul = modul;
+        this.modulId = modulId;
     }
 
     @Override
@@ -34,23 +34,10 @@ public class ModulScoreboard extends ScoreboardBuilder {
 
     @Override
     public void update() {
-        String diff;
-        int ver = 0;
-        if (modul < Modul.easyAnzahl) {
-            diff = "§aEASY ";
-        } else if (modul < Modul.easyAnzahl + Modul.mediumAnzahl) {
-            diff = "§eMEDIUM ";
-            ver = Modul.easyAnzahl;
-        } else if (modul < Modul.easyAnzahl + Modul.mediumAnzahl + Modul.hardAnzahl) {
-            diff = "§cHARD ";
-            ver = Modul.easyAnzahl + Modul.mediumAnzahl;
-        } else {
-            diff = "§5ULTRA ";
-            ver = Modul.easyAnzahl + Modul.mediumAnzahl + Modul.hardAnzahl;
-        }
-        setDisplayName(diff + (modul + 1 - ver));
+        Modul modul =Modul.getModul(modulId);
+        setDisplayName(modul.getDifficulty().getColor() + modul.getDifficulty().name() + " " + (modul.getDiffId()+1));
 
-        int highscore = DataManager.getInstance().getHighscore(player, modul);
+        int highscore = DataManager.getInstance().getHighscore(player, modulId);
         DecimalFormat format = new DecimalFormat("#0.000", new DecimalFormatSymbols(Locale.US));
         if (highscore == 0) {
             setScorePre("§c---", 13);
@@ -58,9 +45,9 @@ public class ModulScoreboard extends ScoreboardBuilder {
             setScorePre("§6" + format.format(highscore / 1000d), 13);
         }
         int i = 10;
-        for (String id : DataManager.getInstance().getRankedIds(player.getUniqueId().toString(), modul)) {
+        for (String id : DataManager.getInstance().getRankedIds(player.getUniqueId().toString(), modulId)) {
             String zeit = format
-                    .format(DataManager.getInstance().getHighscore(id, modul) / 1000d);
+                    .format(DataManager.getInstance().getHighscore(id, modulId) / 1000d);
             setScorePre("§6" + zeit + " ", i);
             setScore(DataManager.getInstance().getUsername(id), i);
             i--;
@@ -69,7 +56,7 @@ public class ModulScoreboard extends ScoreboardBuilder {
         }
     }
 
-    public void setModul(int modul) {
-        this.modul = modul;
+    public void setModulId(int modulId) {
+        this.modulId = modulId;
     }
 }

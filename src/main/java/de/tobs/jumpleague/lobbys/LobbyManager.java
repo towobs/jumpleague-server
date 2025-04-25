@@ -132,7 +132,7 @@ public class LobbyManager {
         if(getJLLobby(player.getUniqueId().toString()) ==null) {
             LobbyManager.getInstance().createLobby( new JumpLeagueLobby(jlLobbyId.getAndIncrement(), player.getUniqueId().toString()));
         }
-        joinNewLobby(player, defaultLobbyId); //TODO alte lobby
+        joinNewLobby(player, defaultLobbyId);
     }
 
     public void quitServer(Player player) {

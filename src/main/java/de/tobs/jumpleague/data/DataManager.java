@@ -41,6 +41,7 @@ public class DataManager {
         this.jnrId.set(0);
 
         addPlayersFromDB();
+        //add latest modules
         addHighscoresFromDB();
         createUsernameRefreshScheduler();
         updateModulLobbyData();
@@ -322,5 +323,18 @@ public class DataManager {
 
     public int getJnrId() {
         return jnrId.getAndIncrement();
+    }
+
+    public int getLatestModul(Player player) {
+        PlayerData playerData = playerDataMap.get(player.getUniqueId().toString());
+        return playerData.getLastModulId();
+    }
+
+    public void setLatestModul(Player player,int modulId) {
+        PlayerData playerData = playerDataMap.get(player.getUniqueId().toString());
+        playerData.setLastModulId(modulId);
+        Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),() -> {
+            sqLiteManager.insertLatestModul(modulId);
+        });
     }
 }

@@ -265,4 +265,8 @@ public class SqLiteManager {
         }
         Bukkit.getLogger().log(Level.INFO,"Datenbank wurde initialisiert");
     }
+
+    public void insertLatestModul(int modulId) {
+
+    }
 }

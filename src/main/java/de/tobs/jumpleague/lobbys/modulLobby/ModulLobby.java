@@ -2,6 +2,7 @@ package de.tobs.jumpleague.lobbys.modulLobby;
 
 import de.tobs.jumpleague.JumpLeagueServer;
 import de.tobs.jumpleague.JLWorld;
+import de.tobs.jumpleague.data.DataManager;
 import de.tobs.jumpleague.lobbys.Lobby;
 import de.tobs.jumpleague.lobbys.LobbyType;
 import org.bukkit.Bukkit;
@@ -15,9 +16,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import java.util.*;
 
 public class ModulLobby extends Lobby {
-
-    private final Location modulLobbySpawn = JLWorld.getWorld().getSpawnLocation().add(0.5, 0,
-            0.5);
     private final List<ModulLobbyPlayerSession> sessions;
 
     public ModulLobby(int lobbyId) {
@@ -28,14 +26,14 @@ public class ModulLobby extends Lobby {
     @Override
     public void joinLobby(Player player) {
         super.joinLobby(player);
-        giveNavigator(player);
-        giveHideItem(player);
-        giveResetItem(player);
-        givePracItem(player);
+        Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> {
+            player.getInventory().setItem(0, getResetItem());
+            player.getInventory().setItem(2, getPracItem());
+            player.getInventory().setItem(4, getHideItem());
+            player.getInventory().setItem(8, getNavigator());
+        });
         player.setSaturation(Float.MAX_VALUE);
-        player.teleport(modulLobbySpawn);
-        //modulLobbySpawn.getChunk().load();
-        ModulLobbyPlayerSession session = new ModulLobbyPlayerSession(player, 0, this);
+        ModulLobbyPlayerSession session = new ModulLobbyPlayerSession(player, DataManager.getInstance().getLatestModul(player), this);
         Bukkit.getPluginManager().registerEvents(session, JumpLeagueServer.getInstance());
         sessions.add(session);
     }
@@ -57,40 +55,39 @@ public class ModulLobby extends Lobby {
 
     }
 
-    private void giveResetItem(Player player) {
+    private ItemStack getResetItem() {
         ItemStack item = new ItemStack(Material.INK_SACK, 1, (short) 1);
         ItemMeta meta = item.getItemMeta();
         meta.setDisplayName("§cZurücksetzen");
         item.setItemMeta(meta);
-        player.getInventory().setItem(0, item);
-
+        return item;
     }
 
-    private void giveNavigator(Player player) {
+    private ItemStack getNavigator() {
         ItemStack item = new ItemStack(Material.COMPASS);
         ItemMeta meta = item.getItemMeta();
         assert meta != null;
         meta.setDisplayName("§7Modulauswahl");
         item.setItemMeta(meta);
-        player.getInventory().setItem(8, item);
+        return item;
     }
 
-    private void giveHideItem(Player player) {
+    private ItemStack getHideItem() {
         ItemStack item = new ItemStack(Material.INK_SACK, 1, (short) 10);
         ItemMeta meta = item.getItemMeta();
         assert meta != null;
         meta.setDisplayName("§aSpieler sind sichtbar");
         item.setItemMeta(meta);
-        player.getInventory().setItem(4, item);
+        return item;
     }
 
-    private void givePracItem(Player player) {
+    private ItemStack getPracItem() {
         ItemStack item = new ItemStack(Material.INK_SACK, 1, (short) 8);
         ItemMeta meta = item.getItemMeta();
         assert meta != null;
         meta.setDisplayName("§7Prac Mode deaktiviert");
         item.setItemMeta(meta);
-        player.getInventory().setItem(2, item);
+        return item;
     }
 
     public List<ModulLobbyPlayerSession> getSessions() {
