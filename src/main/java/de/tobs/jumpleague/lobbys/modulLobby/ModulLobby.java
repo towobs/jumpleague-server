@@ -1,12 +1,10 @@
 package de.tobs.jumpleague.lobbys.modulLobby;
 
 import de.tobs.jumpleague.JumpLeagueServer;
-import de.tobs.jumpleague.JLWorld;
 import de.tobs.jumpleague.data.DataManager;
 import de.tobs.jumpleague.lobbys.Lobby;
 import de.tobs.jumpleague.lobbys.LobbyType;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;

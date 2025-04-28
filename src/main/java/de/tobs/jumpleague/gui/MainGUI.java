@@ -55,7 +55,6 @@ public class MainGUI extends GUI{
             case 11:
                 //LobbyManager.getInstance().changeLobby(player, 0);
                 player.sendMessage(ChatColor.RED + "Aktuell gibt es noch keine Lobby");
-                player.closeInventory();
                 break;
             case 15:
                 LobbyManager.getInstance().changeLobby(player, 1);

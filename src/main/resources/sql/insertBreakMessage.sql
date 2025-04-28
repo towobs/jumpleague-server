@@ -1,0 +1,1 @@
+REPLACE INTO breakMessage (UUID,MESSAGE) VALUES (?,?)

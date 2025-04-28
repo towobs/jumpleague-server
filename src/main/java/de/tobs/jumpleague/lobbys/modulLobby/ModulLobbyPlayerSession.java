@@ -28,6 +28,8 @@ import org.bukkit.util.BlockVector;
 
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -980,7 +982,6 @@ public class ModulLobbyPlayerSession implements Listener {
         if (ticks > 1) {
             if (LastLoc.distance(event.getFrom()) != 0) {
                 finished = true;
-                JumpLeagueServer.sendActionBarMessage(player, ChatColor.YELLOW + "Timerstop durch Lag");
                 resetItem(player);
             }
         }
@@ -1061,9 +1062,12 @@ public class ModulLobbyPlayerSession implements Listener {
         if (Math.abs(event.getTo().getX() - zielLocation.getX() - 0.5) <= 0.675
                 && Math.abs(event.getTo().getY() - zielLocation.getY()) <= 0.25
                 && Math.abs(event.getTo().getZ() - zielLocation.getZ() - 0.5) <= 0.675) {
+            Instant now = Instant.now();
             reachedCheckpoint(player, time);
-        }
+            Instant end = Instant.now();
+            System.out.println(Duration.between(now, end));
 
+        }
     }
 
     private void reachedCheckpoint(Player player, String time) {
@@ -1072,17 +1076,16 @@ public class ModulLobbyPlayerSession implements Listener {
         running = false;
         finished = true;
         int highscore = (ticks - 1) * 50;
-        int lasthighscore = DataManager.getInstance().getHighscore(player, modul);
-        if (lasthighscore == 0 || highscore < lasthighscore) {
-            newHighscore(player, highscore);
+        int lastHighscore = DataManager.getInstance().getHighscore(player, modul);
+        if (lastHighscore == 0 || highscore < lastHighscore) {
+            Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(), () -> {
+                newHighscore(player, highscore);
+            });
         }
     }
 
     private void newHighscore(Player player, int highscore) {
         DataManager.getInstance().setHighscore(player, modul, highscore);
-        for (String id : DataManager.getInstance().getIds()) {
-            //DataManager.getInstance().updateModulLobbyData(id, modul);
-        }
 
         for (ModulLobbyPlayerSession session : modulLobby.getSessions()) {
             session.getScoreboard().update();
@@ -1140,9 +1143,7 @@ public class ModulLobbyPlayerSession implements Listener {
         }
         for (String id : beatenIdList) {
             Player players = Bukkit.getPlayer(UUID.fromString(id));
-            if (players != null) {
-                if (LobbyManager.getInstance().isPlayerInLobby(players, 1)) {
-                    String breakmsg = "§b" + dataManager.getUsername(player) +
+            String breakmsg = "§b" + dataManager.getUsername(player) +
                             " §chat deinen Rekord bei "
                             + diff + (modul + 1 - ver) +
                             " §cum §e"
@@ -1150,8 +1151,10 @@ public class ModulLobbyPlayerSession implements Listener {
                                     (dataManager.getHighscore(id, modul)
                                             - dataManager.getHighscore(player, modul)) / 1000d)
                             + " §cgeschlagen";
-                    players.sendMessage(breakmsg);
-                }
+            if (players != null) {
+                players.sendMessage(breakmsg);
+            } else {
+                DataManager.getInstance().setBreakMessage(id, breakmsg);
             }
         }
     }
@@ -1173,14 +1176,6 @@ public class ModulLobbyPlayerSession implements Listener {
         return hide;
     }
 
-    private void giveNavigator(Player player) {
-        ItemStack item = new ItemStack(Material.COMPASS);
-        ItemMeta meta = item.getItemMeta();
-        assert meta != null;
-        meta.setDisplayName("§7Modulauswahl");
-        item.setItemMeta(meta);
-        player.getInventory().setItem(8, item);
-    }
     public String getPlayerId() {
         return playerId;
     }

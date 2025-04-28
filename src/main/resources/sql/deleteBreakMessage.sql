@@ -1,0 +1,2 @@
+DELETE FROM breakMessage
+WHERE UUID = ?

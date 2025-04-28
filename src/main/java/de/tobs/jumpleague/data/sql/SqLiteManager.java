@@ -23,8 +23,10 @@ public class SqLiteManager {
     private Connection connection;
     private final String createTablePlayerSQL = sqlFromFile("createTablePlayer");
     private final String createTableHighscoreSQL = sqlFromFile("createTableHighscore");
+    private final String createTableBreakMessageSQL = sqlFromFile("createTableBreakMessage");
     private final String insertPlayerSQL = sqlFromFile("insertPlayer");
     private final String insertHighscoreSQL = sqlFromFile("insertHighscore");
+    private final String insertBreakMessageSQL = sqlFromFile("insertBreakMessage");
     private final String createViewRankSQL = sqlFromFile("createViewRank");
     private final String getTablePlayerSQL = sqlFromFile("getTablePlayer");
     private final String getTableHighscoreSQL= sqlFromFile("getTableHighscore");
@@ -35,6 +37,8 @@ public class SqLiteManager {
     private final String getRecordsSQL=sqlFromFile("getRecords");
     private final String getRecordsSingleSQL=sqlFromFile("getRecordsSingle");
     private final String getRankedIdsSQL=sqlFromFile("getRankedIds");
+    private final String getBreakMessageSQL = sqlFromFile("getBreakMessage");
+    private final String deleteBreakMessageSQL = sqlFromFile("deleteBreakMessage");
 
     /**
      * Stellt eine Verbindung zur Datenbank her
@@ -68,7 +72,7 @@ public class SqLiteManager {
         try (Statement stmt = connection.createStatement()) {
             stmt.executeUpdate(createTablePlayerSQL);
             stmt.executeUpdate(createTableHighscoreSQL);
-            //stmt.executeUpdate("CREATE TABLE IF NOT EXISTS messages (UUID VARCHAR(100),MODULE INT(100),TIME INT(100),PRIMARY KEY (UUID,MODULE))");
+            stmt.executeUpdate(createTableBreakMessageSQL);
         } catch (SQLException e) {
             Bukkit.getLogger().log(Level.SEVERE,e.toString());
         }
@@ -90,10 +94,11 @@ public class SqLiteManager {
      * @param uuid des Spielers
      * @param name des Spielers
      */
-    public void insertPlayer(String uuid, String name) {
+    public void insertPlayer(String uuid, String name,int modul) {
         try (PreparedStatement ps = connection.prepareStatement(insertPlayerSQL)) {
             ps.setString(1,uuid);
             ps.setString(2,name);
+            ps.setInt(3,modul);
             ps.executeUpdate();
         } catch (SQLException e) {
             Bukkit.getLogger().log(Level.SEVERE,e.toString());
@@ -115,6 +120,37 @@ public class SqLiteManager {
         } catch (SQLException e) {
             Bukkit.getLogger().log(Level.SEVERE,e.toString());
         }
+    }
+
+    public void insertBreakMessage(String uuid, String breakMessage) {
+        try (PreparedStatement ps = connection.prepareStatement(insertBreakMessageSQL)) {
+            ps.setString(1,uuid);
+            ps.setString(2,breakMessage);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            Bukkit.getLogger().log(Level.SEVERE,e.toString());
+        }
+    }
+
+    public List<String> getBreakMessages(String uuid) {
+        List<String> breakMessages = new ArrayList<>();
+        try (PreparedStatement ps = connection.prepareStatement(getBreakMessageSQL)) {
+            ps.setString(1,uuid);
+            ResultSet resultSet= ps.executeQuery();
+                while (resultSet.next()) {
+                    breakMessages.add(resultSet.getString("MESSAGE"));
+                }
+
+                try (PreparedStatement ps2 = connection.prepareStatement(deleteBreakMessageSQL)) {
+                    ps2.setString(1, uuid);
+                    ps2.executeUpdate();
+                } catch (SQLException e) {
+                    throw new RuntimeException(e);
+                }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return breakMessages;
     }
 
     public CachedRowSet loadPlayerDataFromDB() throws SQLException {
@@ -264,9 +300,5 @@ public class SqLiteManager {
             Bukkit.getLogger().log(Level.SEVERE,e.toString());
         }
         Bukkit.getLogger().log(Level.INFO,"Datenbank wurde initialisiert");
-    }
-
-    public void insertLatestModul(int modulId) {
-
     }
 }

@@ -1,0 +1,3 @@
+SELECT MESSAGE
+FROM breakMessage
+WHERE UUID = ?

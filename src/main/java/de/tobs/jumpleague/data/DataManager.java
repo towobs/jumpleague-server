@@ -62,7 +62,10 @@ public class DataManager {
             while (cachedRowSet.next()) {
                 String playerId=cachedRowSet.getString("UUID");
                 String username=cachedRowSet.getString("NAME");
-                playerDataMap.put(playerId, new PlayerData(playerId, username));
+                int modul=cachedRowSet.getInt(3);
+                PlayerData playerData = new PlayerData(playerId, username);
+                playerDataMap.put(playerId, playerData);
+                playerData.setLastModulId(modul);
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -98,7 +101,7 @@ public class DataManager {
                 } else {
                     Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> Bukkit.getLogger().log(Level.INFO, "Player " + playerData.getPlayerId() + ": Name is null"));
                 }
-                sqLiteManager.insertPlayer(playerData.getPlayerId(), playerData.getUsername());
+                sqLiteManager.insertPlayer(playerData.getPlayerId(), playerData.getUsername(),playerData.getLastModulId());
             }
             Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> Bukkit.getLogger().log(Level.INFO, "Updated Usernames at: " + LocalDateTime.now().format(DateTimeFormatter.ISO_DATE_TIME)));
         },0L,60L*60L*20L);
@@ -140,13 +143,16 @@ public class DataManager {
         if (!playerDataMap.containsKey(playerId)) {
             PlayerData playerData = new PlayerData(playerId, username);
             playerDataMap.put(playerId, playerData);
-            Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),() -> sqLiteManager.insertPlayer(playerId,username));
+            Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),() -> sqLiteManager.insertPlayer(playerId,username,0));
             Bukkit.getLogger().log(Level.INFO,"Player " + playerId + " " + username + " has been added");
         } else {
+            for (String breakMessage : sqLiteManager.getBreakMessages(playerId)) {
+                player.sendMessage(breakMessage);
+            }
             PlayerData playerData=playerDataMap.get(playerId);
             if(!username.equals(playerData.getUsername())) {
                 playerData.updateUsernameAndHead(username);
-                Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),() -> sqLiteManager.insertPlayer(playerId,username));
+                Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),() -> sqLiteManager.insertPlayer(playerId,username,playerData.getLastModulId()));
                 Bukkit.getLogger().log(Level.INFO,"Player " + playerId + " " + username + " has been updated");
             }
         }
@@ -164,10 +170,9 @@ public class DataManager {
     public void setHighscore(String playerId, int modul, int highscore) {
         PlayerData playerData = playerDataMap.get(playerId);
         playerData.setHighscore(modul, highscore);
-        Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),() -> {
-            sqLiteManager.insertHighscore(playerId,modul,highscore);
-            updateModulLobbyData();
-        });
+        sqLiteManager.insertHighscore(playerId,modul,highscore);
+        updateModulLobbyData();
+
         Bukkit.getLogger().log(Level.INFO,"Spieler: "+playerId+" Modul: "+ modul + " Highscore: " + highscore + " added");
     }
 
@@ -334,7 +339,11 @@ public class DataManager {
         PlayerData playerData = playerDataMap.get(player.getUniqueId().toString());
         playerData.setLastModulId(modulId);
         Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),() -> {
-            sqLiteManager.insertLatestModul(modulId);
+            sqLiteManager.insertPlayer(player.getUniqueId().toString(),player.getName(),modulId);
         });
+    }
+
+    public void setBreakMessage(String playerId,String message) {
+        sqLiteManager.insertBreakMessage(playerId,message);
     }
 }
