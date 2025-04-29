@@ -69,14 +69,19 @@ public class ModulLobbyPlayerSession implements Listener {
         scoreboard.setModulId(modul);
         scoreboard.update();
         this.modul = modul;
-        this.startLocation = JLWorld.getWorld().getSpawnLocation().add(0.5 + modul * 100, 0,
-                0.5);
+        if(modul==ModulLobby.extraId) {
+            this.startLocation=new Location(JLWorld.getWorld(),74400.5,50,0.5);
+            this.zielLocation=new Location(JLWorld.getWorld(),74408.5,66,255.5);
+        } else {
+            this.startLocation = JLWorld.getWorld().getSpawnLocation().add(0.5 + modul * 100, 0,
+                    0.5);
+            BlockVector offset=Modul.getModul(modul).getOffset();
+            this.zielLocation = new Location(JLWorld.getWorld(),
+                    startLocation.getBlockX() + offset.getBlockX(),
+                    startLocation.getBlockY() + offset.getBlockY(),
+                    startLocation.getBlockZ() + offset.getBlockZ());
+        }
         startLocation.getChunk().load(true);
-        BlockVector offset=Modul.getModul(modul).getOffset();
-        this.zielLocation = new Location(JLWorld.getWorld(),
-                startLocation.getBlockX() + offset.getBlockX(),
-                startLocation.getBlockY() + offset.getBlockY(),
-                startLocation.getBlockZ() + offset.getBlockZ());
         disablePracticeItem(player);
         resetItem(player);
     }
@@ -213,10 +218,7 @@ public class ModulLobbyPlayerSession implements Listener {
 
     private void menuItem(Player player) {
         Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),()->{
-            Inventory inv=createMenuInventory(player);
-            Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),()->{
-                player.openInventory(inv);
-            });
+            player.openInventory(createMenuInventory(player));
         });
     }
 
@@ -285,167 +287,97 @@ public class ModulLobbyPlayerSession implements Listener {
         event.setCancelled(true);
         if (event.getClickedInventory() == null)
             return;
-        switch (event.getView().getTitle()) {
+        int slot = event.getSlot();
+        Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),()->{
+            switch (event.getView().getTitle()) {
             case "Modul Training":
-                switch (event.getSlot()) {
-                    case 0:
-                        Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),()->{
-                            Inventory inv= MainGUI.getInstance().getInventory(player);
-                            Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),()->{
-                                player.openInventory(inv);
-                            });
-                        });
-                        break;
-                    case 2:
-                        Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),()->{
-                            Inventory inv=createDifficultyInventory(player, 0, 0);
-                            Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),()->{
-                                player.openInventory(inv);
-                            });
-                        });
-                        break;
-                    case 3:
-                        Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),()->{
-                            Inventory inv=createDifficultyInventory(player, 1, 0);
-                            Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),()->{
-                                player.openInventory(inv);
-                            });
-                        });
-                        break;
-                    case 4:
-                        Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),()->{
-                            Inventory inv=createDifficultyInventory(player, 2, 0);
-                            Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),()->{
-                                player.openInventory(inv);
-                            });
-                        });
-                        break;
-                    case 5:
-                        Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),()->{
-                            Inventory inv=createDifficultyInventory(player, 3, 0);
-                            Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),()->{
-                                player.openInventory(inv);
-                            });
-                        });
-                        break;
-                    case 6:
-                        //player.openInventory(createExtraInventory(player));
-                        break;
-                    case 7:
-                        Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),()->{
-                            ItemStack item;
-                            if (event.getCurrentItem().getItemMeta().getDisplayName().equals("§r§bRekorde Ranking")) {
-                                item= getNetherStar("§r§bAlleinige Rekorde Ranking", getSingleRecordLore(player));
-                            } else {
-                                item= rekordeRanking(player);
-                            }
-                            Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),()->{
-                                event.getView().setItem(7, item);
-                            });
-                        });
-                        break;
-                    case 8:
-                        Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),()->{
-                            ItemStack item;
-                            if (event.getCurrentItem().getItemMeta().getDisplayName().equals("§r§bPunkte Ranking")) {
-                                item= getNetherStar("§r§bGesamt-Zeit unter 3h", getGesamtZeitLore(player));
-                            } else {
-                                item= punkteRanking(player);
-                            }
-                            Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),()->{
-                                event.getView().setItem(8, item);
-                            });
-                        });
-                        break;
+                switch (slot) {
+                    case 0:{
+                        Inventory inv=MainGUI.getInstance().getInventory(player);
+                        Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> player.openInventory(inv));
+                        break;}
+                    case 2:{
+                        Inventory inv = createDifficultyInventory(player, 0, 0);
+                        Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> player.openInventory(inv));
+                        break;}
+                    case 3:{
+                        Inventory inv = createDifficultyInventory(player, 1, 0);
+                        Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> player.openInventory(inv));
+                        break;}
+                    case 4:{
+                        Inventory inv = createDifficultyInventory(player, 2, 0);
+                        Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> player.openInventory(inv));
+                        break;}
+                    case 5:{
+                        Inventory inv = createDifficultyInventory(player, 3, 0);
+                        Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> player.openInventory(inv));
+                        break;}
+                    case 6:{
+                        Inventory inv = createExtraInventory(player);
+                        Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> player.openInventory(inv));
+                        break;}
+                    case 7:{
+                        ItemStack item;
+                        if (event.getCurrentItem().getItemMeta().getDisplayName().equals("§r§bRekorde Ranking")) {
+                            item= getNetherStar("§r§bAlleinige Rekorde Ranking", getSingleRecordLore(player));
+                        } else {
+                            item= rekordeRanking(player);
+                        }
+                        event.getView().setItem(7, item);
+                        break;}
+                    case 8:{
+                        ItemStack item;
+                        if (event.getCurrentItem().getItemMeta().getDisplayName().equals("§r§bPunkte Ranking")) {
+                            item= getNetherStar("§r§bGesamt-Zeit unter 3h", getGesamtZeitLore(player));
+                        } else {
+                            item = punkteRanking(player);
+                        }event.getView().setItem(8, item);
+                        break;}
                 }
                 break;
             case "Modul auswählen             EASY":
-                switch (event.getCurrentItem().getType()) {
-                    case WOOL:
-                    case STAINED_CLAY:
-                        changeModul(player,
-                                Integer.parseInt(event.getCurrentItem().getItemMeta().getDisplayName().substring(4))
-                                        - 1);
-                        break;
-                    case STAINED_GLASS_PANE:
-                        if (event.getCurrentItem().getDurability() == 15) {
-                            player.openInventory(createDifficultyInventory(player, 0, event.getSlot() % 9));
-                        }
-                        break;
-                    default:
-                        break;
-                }
+                modulMenuAction(player, 0, 0, slot, event.getCurrentItem());
                 break;
             case "Modul auswählen           MEDIUM":
-                switch (event.getCurrentItem().getType()) {
-                    case WOOL:
-                    case STAINED_CLAY:
-                        changeModul(player,
-                                Integer.parseInt(event.getCurrentItem().getItemMeta().getDisplayName().substring(4))
-                                        + Modul.easyAnzahl - 1);
-                        break;
-                    case STAINED_GLASS_PANE:
-                        if (event.getCurrentItem().getDurability() == 15) {
-                            player.openInventory(createDifficultyInventory(player, 1, event.getSlot() % 9));
-                        }
-                        break;
-                    default:
-                        break;
-                }
+                modulMenuAction(player,Modul.easyAnzahl, 1, slot, event.getCurrentItem());
                 break;
             case "Modul auswählen             HARD":
-                switch (event.getCurrentItem().getType()) {
-                    case WOOL:
-                    case STAINED_CLAY:
-                        changeModul(player,
-                                Integer.parseInt(event.getCurrentItem().getItemMeta().getDisplayName().substring(4))
-                                        + Modul.easyAnzahl
-                                        + Modul.mediumAnzahl - 1);
-                        break;
-                    case STAINED_GLASS_PANE:
-                        if (event.getCurrentItem().getDurability() == 15) {
-                            player.openInventory(createDifficultyInventory(player, 2, event.getSlot() % 9));
-                        }
-                        break;
-                    default:
-                        break;
-                }
+                modulMenuAction(player, Modul.easyAnzahl
+                        + Modul.mediumAnzahl, 2, slot, event.getCurrentItem());
                 break;
             case "Modul auswählen            ULTRA":
-                switch (event.getCurrentItem().getType()) {
-                    case WOOL:
-                    case STAINED_CLAY:
-                        changeModul(player,
-                                Integer.parseInt(event.getCurrentItem().getItemMeta().getDisplayName().substring(4))
-                                        + Modul.easyAnzahl
-                                        + Modul.mediumAnzahl
-                                        + Modul.hardAnzahl - 1);
-                        break;
-                    case STAINED_GLASS_PANE:
-                        if (event.getCurrentItem().getDurability() == 15) {
-                            player.openInventory(createDifficultyInventory(player, 3, event.getSlot() % 9));
-                        }
-                        break;
-                    default:
-                        break;
-                }
+                modulMenuAction(player, Modul.easyAnzahl
+                        + Modul.mediumAnzahl
+                        + Modul.hardAnzahl, 3, slot, event.getCurrentItem());
                 break;
-            case "JnR auswählen                       EXTRA":
-                switch (event.getSlot()) {
+            case "JnR auswählen              EXTRA":
+                switch (slot) {
                     case 0:
-                        this.startLocation=new Location(JLWorld.getWorld(),74400.5,50,0.5);
-                        //startLocation.getChunk().load(true);
-                        this.zielLocation=new Location(JLWorld.getWorld(),74408.5,66,255.5);
-                        player.teleport(startLocation);
+                        Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> changeModul(player,ModulLobby.extraId));
                         break;
 
+                }
+                break;
+        }
+        });
+    }
+
+    private void modulMenuAction(Player player, int offset, int difficulty, int slot, ItemStack currentItem) {
+        switch (currentItem.getType()) {
+            case WOOL:
+            case STAINED_CLAY:
+                Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> changeModul(player, offset +Integer.parseInt(currentItem.getItemMeta().getDisplayName().substring(4)) - 1));
+                break;
+            case STAINED_GLASS_PANE:
+                if (currentItem.getDurability() == 15) {
+                    Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> player.openInventory(createDifficultyInventory(player, difficulty, slot % 9)));
                 }
                 break;
         }
     }
 
     private Inventory createExtraInventory(Player player) {
-        Inventory inv = Bukkit.createInventory(null, 9, "JnR auswählen                       EXTRA");
+        Inventory inv = Bukkit.createInventory(null, 9, "JnR auswählen              EXTRA");
         inv.setItem(0,getWool(0,ChatColor.GOLD +"Kürzeste Runde",new ArrayList<>(),false));
         for (int i = 1; i < 9; i++) {
             inv.setItem(i,getGlassPane(1,"§r"));
@@ -455,16 +387,14 @@ public class ModulLobbyPlayerSession implements Listener {
 
     private Inventory createMenuInventory(Player player) {
         Inventory inv = Bukkit.createInventory(null, 9, "Modul Training");
-
         inv.setItem(0, getNavigator("§r§7Navigation",new ArrayList<>()));
         inv.setItem(2, getWool(5, "§r§aEASY", getDifficultyLore(player, 0), false));
         inv.setItem(3, getWool(4, "§r§eMEDIUM", getDifficultyLore(player, 1), false));
         inv.setItem(4, getWool(14, "§r§cHARD", getDifficultyLore(player, 2), false));
         inv.setItem(5, getWool(10, "§r§5ULTRA", getDifficultyLore(player, 3), false));
-        //inv.setItem(6, getWool(0, "§r"+ChatColor.GOLD +"EXTRA", new ArrayList<>(), false));
+        inv.setItem(6, getWool(0, "§r"+ChatColor.GOLD +"EXTRA", new ArrayList<>(), false));
         inv.setItem(7, rekordeRanking(player));
         inv.setItem(8, punkteRanking(player));
-
         return inv;
     }
 

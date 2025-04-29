@@ -26,7 +26,7 @@ public class DataManager {
     private final SqLiteManager sqLiteManager;
     private final Map<String, PlayerData> playerDataMap;
     private final AtomicInteger jnrId;
-    private List<String>[] rankedIdLists;
+    private Map<Integer,List<String>> rankedIdLists;
 
 
     /**
@@ -36,7 +36,7 @@ public class DataManager {
     private DataManager() {
         this.sqLiteManager = new SqLiteManager();
         this.playerDataMap = new HashMap<>();
-        this.rankedIdLists = new List[Modul.modulAnzahl];
+        this.rankedIdLists = new HashMap<>();
         this.jnrId = new AtomicInteger();
         this.jnrId.set(0);
 
@@ -201,26 +201,6 @@ public class DataManager {
         return playerData.getHighscore(modul);
     }
 
-    public int getTimesEasy(String playerId) {
-        PlayerData playerData = playerDataMap.get(playerId);
-        return playerData.getTimes()[0];
-    }
-
-    public int getTimesMedium(String playerId) {
-        PlayerData playerData = playerDataMap.get(playerId);
-        return playerData.getTimes()[1];
-    }
-
-    public int getTimesHard(String playerId) {
-        PlayerData playerData = playerDataMap.get(playerId);
-        return playerData.getTimes()[2];
-    }
-
-    public int getTimesUltra(String playerId) {
-        PlayerData playerData = playerDataMap.get(playerId);
-        return playerData.getTimes()[3];
-    }
-
     public int getTimesAll(String playerId) {
         PlayerData playerData = playerDataMap.get(playerId);
         return playerData.getTimes()[4];
@@ -234,26 +214,6 @@ public class DataManager {
     public int getRank(String playerId,int modul) {
         PlayerData playerData = playerDataMap.get(playerId);
         return playerData.getRank(modul);
-    }
-
-    public int getRecordsEasy(String playerId) {
-        PlayerData playerData = playerDataMap.get(playerId);
-        return playerData.getRecords()[0];
-    }
-
-    public int getRecordsMedium(String playerId) {
-        PlayerData playerData = playerDataMap.get(playerId);
-        return playerData.getRecords()[1];
-    }
-
-    public int getRecordsHard(String playerId) {
-        PlayerData playerData = playerDataMap.get(playerId);
-        return playerData.getRecords()[2];
-    }
-
-    public int getRecordsUltra(String playerId) {
-        PlayerData playerData = playerDataMap.get(playerId);
-        return playerData.getRecords()[3];
     }
 
     public int getRecordsAll(String playerId) {
@@ -306,15 +266,15 @@ public class DataManager {
     }
 
     public int getSecondBestHighscore(int modul) {
-        if (rankedIdLists[modul].size() > 1) {
-            PlayerData playerData = playerDataMap.get(rankedIdLists[modul].get(1));
+        if (rankedIdLists.getOrDefault(modul,new ArrayList<>()).size() > 1) {
+            PlayerData playerData = playerDataMap.get(rankedIdLists.get(modul).get(1));
             return playerData.getHighscore(modul);
         } else
             return Integer.MAX_VALUE;
     }
 
     public List<String> getRankedIds(String playerId, int modul) {
-        List<String> rankedIdList = new ArrayList<>(rankedIdLists[modul]);
+        List<String> rankedIdList = new ArrayList<>(rankedIdLists.getOrDefault(modul,new ArrayList<>()));
         int playerHighscore =playerDataMap.get(playerId).getHighscore(modul);
         if(rankedIdList.contains(playerId)) {
             int index=rankedIdList.indexOf(playerId);
@@ -338,9 +298,7 @@ public class DataManager {
     public void setLatestModul(Player player,int modulId) {
         PlayerData playerData = playerDataMap.get(player.getUniqueId().toString());
         playerData.setLastModulId(modulId);
-        Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),() -> {
-            sqLiteManager.insertPlayer(player.getUniqueId().toString(),player.getName(),modulId);
-        });
+        Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),() -> sqLiteManager.insertPlayer(player.getUniqueId().toString(),player.getName(),modulId));
     }
 
     public void setBreakMessage(String playerId,String message) {

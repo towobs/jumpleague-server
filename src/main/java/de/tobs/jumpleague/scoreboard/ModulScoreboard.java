@@ -2,6 +2,7 @@ package de.tobs.jumpleague.scoreboard;
 
 import de.tobs.jumpleague.data.DataManager;
 import de.tobs.jumpleague.data.enums.Modul;
+import de.tobs.jumpleague.lobbys.modulLobby.ModulLobby;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
@@ -34,8 +35,12 @@ public class ModulScoreboard extends ScoreboardBuilder {
 
     @Override
     public void update() {
-        Modul modul =Modul.getModul(modulId);
-        setDisplayName(modul.getDifficulty().getColor() + modul.getDifficulty().name() + " " + (modul.getDiffId()+1));
+        if(modulId== ModulLobby.extraId) {
+            setDisplayName(ChatColor.BLACK +"Kürzeste Runde");
+        } else {
+            Modul modul = Modul.getModul(modulId);
+            setDisplayName(modul.getDifficulty().getColor() + modul.getDifficulty().name() + " " + (modul.getDiffId() + 1));
+        }
 
         int highscore = DataManager.getInstance().getHighscore(player, modulId);
         DecimalFormat format = new DecimalFormat("#0.000", new DecimalFormatSymbols(Locale.US));
@@ -44,15 +49,18 @@ public class ModulScoreboard extends ScoreboardBuilder {
         } else {
             setScorePre("§6" + format.format(highscore / 1000d), 13);
         }
-        int i = 10;
-        for (String id : DataManager.getInstance().getRankedIds(player.getUniqueId().toString(), modulId)) {
-            String zeit = format
-                    .format(DataManager.getInstance().getHighscore(id, modulId) / 1000d);
-            setScorePre("§6" + zeit + " ", i);
-            setScore(DataManager.getInstance().getUsername(id), i);
-            i--;
-            if (i == 0)
-                break;
+
+        for (int i = 10; i > 0 ; i--) {
+            List<String> rankedIds = DataManager.getInstance().getRankedIds(player.getUniqueId().toString(), modulId);
+            if(rankedIds.size() > 10-i) {
+                String id = rankedIds.get(10-i);
+                String zeit = format
+                        .format(DataManager.getInstance().getHighscore(id, modulId) / 1000d);
+                setScorePre("§6" + zeit + " ", i);
+                setScore(DataManager.getInstance().getUsername(id), i);
+            } else {
+                removeScore(i);
+            }
         }
     }
 

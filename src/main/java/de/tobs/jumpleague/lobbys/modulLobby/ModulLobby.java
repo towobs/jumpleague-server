@@ -16,6 +16,8 @@ import java.util.*;
 public class ModulLobby extends Lobby {
     private final List<ModulLobbyPlayerSession> sessions;
 
+    public final static int extraId=10000;
+
     public ModulLobby(int lobbyId) {
         super(lobbyId, LobbyType.MODUL);
         sessions = new LinkedList<>();

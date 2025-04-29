@@ -2,6 +2,7 @@ package de.tobs.jumpleague;
 
 import de.tobs.jumpleague.data.DataManager;
 import de.tobs.jumpleague.lobbys.LobbyManager;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -24,6 +25,11 @@ public class GlobalListener implements Listener {
         Player player = event.getPlayer();
         DataManager.getInstance().addPlayerIfNew(player);
         LobbyManager.getInstance().joinServer(player);
+        /*
+        for (ChatColor value : ChatColor.values()) {
+            player.sendMessage(value +"Test");
+        }
+           */
         event.setJoinMessage("");
     }
 

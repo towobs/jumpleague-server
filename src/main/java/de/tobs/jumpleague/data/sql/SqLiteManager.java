@@ -246,16 +246,17 @@ public class SqLiteManager {
     }
 
     @SuppressWarnings("unchecked")
-    public List<String>[] getRankedIds() {
-        List<String>[] rankedIds= new List[Modul.modulAnzahl];
-        for (int i = 0; i < rankedIds.length; i++) {
-            rankedIds[i] = new ArrayList<>();
-        }
+    public Map<Integer,List<String>> getRankedIds() {
+        Map<Integer,List<String>> rankedIds= new HashMap<>();
+
         try (PreparedStatement ps = connection.prepareStatement(getRankedIdsSQL)) {
             ResultSet resultSet= ps.executeQuery();
             while (resultSet.next()) {
                 int modul =resultSet.getInt("MODULE");
-                rankedIds[modul].add(resultSet.getString("UUID"));
+                if(!rankedIds.containsKey(modul)){
+                    rankedIds.put(modul,new ArrayList<>());
+                }
+                rankedIds.get(modul).add(resultSet.getString("UUID"));
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
