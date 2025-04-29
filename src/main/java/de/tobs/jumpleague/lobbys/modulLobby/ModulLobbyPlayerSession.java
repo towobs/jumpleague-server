@@ -916,92 +916,23 @@ public class ModulLobbyPlayerSession implements Listener {
             }
         }
         LastLoc = event.getTo();
-        /*
-        if(extra1) {
-            if (Math.abs(event.getTo().getX() - zielLocation.getX() - 0.5) <= 0.675
-                    && Math.abs(event.getTo().getY() - zielLocation.getY()) <= 0.25
-                    && Math.abs(event.getTo().getZ() - zielLocation.getZ() - 0.5) <= 0.675) {
-                player.sendMessage("§aDu hast die Runde in " + time + " Sekunden §ageschafft");
-                player.playSound(player.getLocation(), Sound.LEVEL_UP, 1000, 1);
-                running = false;
-                finished = true;
-                int highscore = (ticks - 1) * 50;
-                int lasthighscore = DataManager.getInstance().getExtraHighscore(player,0);
-                if (lasthighscore == 0 || highscore < lasthighscore) {
-                    DataManager.getInstance().setExtraHighscore(player, 0, highscore);
 
-                    DataManager.getInstance().updateExtraRankedIdLists(0);
-
-                    for (ModulLobbyPlayerSession session : modulLobby.getSessions()) {
-                        session.getScoreboard().update();
-                    }
-                    player.sendMessage("§aDu hast einen neuen §eHighscore §aaufgestellt!");
-                    player.playSound(player.getLocation(), Sound.FIREWORK_BLAST, 1000, 1);
-                    // Wenn 1.
-                    if (highscore < DataManager.getInstance().getSecondBestExtraHighscore(0)){
-                        PlayerDataManager dataManager=DataManager.getInstance();
-                        DecimalFormat format = new DecimalFormat("#0.000", new DecimalFormatSymbols(Locale.US));
-                        String beatennames = "";
-                        List<String> beatenIdList = new ArrayList<>();
-                        int j = 0;
-                        for (String id : dataManager.getRankedExtraIds(player, 0)) {
-                            if (dataManager.getExtraHighscore(id, 0) == dataManager.getSecondBestExtraHighscore(0)) {
-                                if (j > 0) {
-                                    beatennames += "§a,";
-                                }
-
-                                beatennames += "§b" + dataManager.getUsername(id);
-                                beatenIdList.add(id);
-                                j++;
-                            }
-                        }
-
-                        for (Player players : LobbyManager.getInstance().getLobby(1).getAllPlayers()) {
-                            players.sendMessage("§b" + dataManager.getUsername(player) +
-                                    " §ahat den Rekord bei der kürzesten Runde §avon "
-                                    + ChatColor.AQUA + beatennames + " §aum §e"
-                                    + format.format(
-                                    (dataManager.getSecondBestExtraHighscore(0)
-                                            - dataManager.getExtraHighscore(player, 0)) / 1000d)
-                                    + " §ageschlagen");
-                            players.playSound(player.getLocation(), Sound.FIREWORK_LARGE_BLAST2, 1000, 1);
-                        }
-
-                        for (String id : beatenIdList) {
-                            Player players = Bukkit.getPlayer(UUID.fromString(id));
-                            if (players != null) {
-                                if (LobbyManager.getInstance().playerIsInLobby(players, 1)) {
-                                    String breakmsg = "§b" + dataManager.getUsername(player) +
-                                            " §chat deinen Rekord bei der kürzesten Runde §cum §e"
-                                            + format.format(
-                                            (dataManager.getExtraHighscore(id, 0)
-                                                    - dataManager.getExtraHighscore(player, 0)) / 1000d)
-                                            + " §cgeschlagen";
-                                    players.sendMessage(breakmsg);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            return;
-        }
-
-         */
         //Checkpoint
         if (Math.abs(event.getTo().getX() - zielLocation.getX() - 0.5) <= 0.675
                 && Math.abs(event.getTo().getY() - zielLocation.getY()) <= 0.25
                 && Math.abs(event.getTo().getZ() - zielLocation.getZ() - 0.5) <= 0.675) {
-            Instant now = Instant.now();
+
             reachedCheckpoint(player, time);
-            Instant end = Instant.now();
-            System.out.println(Duration.between(now, end));
 
         }
     }
 
     private void reachedCheckpoint(Player player, String time) {
-        player.sendMessage("§aDu hast das Modul in " + time + " Sekunden §ageschafft");
+        if(modul==ModulLobby.extraId){
+            player.sendMessage("§aDu hast die Runde in " + time + " Sekunden §ageschafft");
+        } else {
+            player.sendMessage("§aDu hast das Modul in " + time + " Sekunden §ageschafft");
+        }
         player.playSound(player.getLocation(), Sound.LEVEL_UP, 1000, 1);
         running = false;
         finished = true;
@@ -1016,7 +947,7 @@ public class ModulLobbyPlayerSession implements Listener {
 
     private void newHighscore(Player player, int highscore) {
         DataManager.getInstance().setHighscore(player, modul, highscore);
-
+        DataManager.getInstance().updateRankedIds();
         for (ModulLobbyPlayerSession session : modulLobby.getSessions()) {
             session.getScoreboard().update();
         }
@@ -1026,6 +957,7 @@ public class ModulLobbyPlayerSession implements Listener {
         if (highscore < DataManager.getInstance().getSecondBestHighscore(modul)) {
             newHighscoreFirst(player);
         }
+        DataManager.getInstance().updateModulLobbyData();
     }
 
     private void newHighscoreFirst(Player player) {
@@ -1060,27 +992,43 @@ public class ModulLobbyPlayerSession implements Listener {
                 j++;
             }
         }
+        String modulName;
+        if(modul == ModulLobby.extraId) {
+            modulName ="der " +ChatColor.GOLD +"kürzesten Runde";
+        } else {
+            modulName = diff + (modul + 1 - ver);
+        }
         for (Player players : LobbyManager.getInstance().getLobby(1).getAllPlayers()) {
-            players.sendMessage("§b" + dataManager.getUsername(player) +
-                    " §ahat den Rekord bei "
-                    + diff + (modul + 1 - ver) +
-                    " §avon " + ChatColor.AQUA + beatennames + " §aum §e"
-                    + format.format(
-                    (dataManager.getSecondBestHighscore(modul)
-                            - dataManager.getHighscore(player, modul)) / 1000d)
-                    + " §ageschlagen");
+            if(beatenIdList.isEmpty()) {
+                players.sendMessage("§b" + dataManager.getUsername(player) +
+                        " §ahat bei "
+                        + modulName +
+                        " §aeine Zeit von §e"
+                        + format.format(
+                        (dataManager.getHighscore(player, modul)) / 1000d)
+                        + " §aaufgestellt");
+            } else {
+                players.sendMessage("§b" + dataManager.getUsername(player) +
+                        " §ahat den Rekord bei "
+                        + modulName +
+                        " §avon " + ChatColor.AQUA + beatennames + " §aum §e"
+                        + format.format(
+                        (dataManager.getSecondBestHighscore(modul)
+                                - dataManager.getHighscore(player, modul)) / 1000d)
+                        + " §ageschlagen");
+            }
             players.playSound(players.getLocation(), Sound.FIREWORK_LARGE_BLAST2, 1000, 1);
         }
         for (String id : beatenIdList) {
             Player players = Bukkit.getPlayer(UUID.fromString(id));
             String breakmsg = "§b" + dataManager.getUsername(player) +
-                            " §chat deinen Rekord bei "
-                            + diff + (modul + 1 - ver) +
-                            " §cum §e"
-                            + format.format(
-                                    (dataManager.getHighscore(id, modul)
-                                            - dataManager.getHighscore(player, modul)) / 1000d)
-                            + " §cgeschlagen";
+                    " §chat deinen Rekord bei "
+                    + modulName +
+                    " §cum §e"
+                    + format.format(
+                    (dataManager.getHighscore(id, modul)
+                            - dataManager.getHighscore(player, modul)) / 1000d)
+                    + " §cgeschlagen";
             if (players != null) {
                 players.sendMessage(breakmsg);
             } else {

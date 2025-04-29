@@ -1,7 +1,9 @@
 package de.tobs.jumpleague;
 
+import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import de.tobs.jumpleague.data.enums.Modul;
 import de.tobs.jumpleague.fawe.FaweUtil;
+import de.tobs.jumpleague.lobbys.jumpleagueLobby.ChestLoot;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.JumpLeagueLobby;
 import net.minecraft.server.v1_8_R3.EntityArmorStand;
 import net.minecraft.server.v1_8_R3.PacketPlayOutSpawnEntityLiving;
@@ -234,16 +236,55 @@ public final class JLWorld {
         }
     }
 
-    public static void generateModules(Location pasteLocation,int playerCount) {
-        Modul[] module=Modul.randomModule(3,3,3,1);
-
-        for (Modul modul : module) {
-            FaweUtil.loadAndPaste(modul.getPath(), pasteLocation);
-            FaweUtil.setBlock(Material.WOOD_PLATE,pasteLocation);
-            FaweUtil.setBlock(Material.GOLD_BLOCK,pasteLocation.subtract(0, 1, 0));
-            pasteLocation.add(0, 1, 0);
-            pasteLocation.add(modul.getOffset());
+    public static void generateModules(JumpLeagueLobby lobby,Location originLocation,Player host) {
+        Modul[] module=Modul.randomModule(lobby.getEasy(),lobby.getMedium(),lobby.getHard(),lobby.getUltra());
+        int maxX = 0;
+        float prozent=0;
+        JumpLeagueServer.sendActionBarMessage(host,ChatColor.YELLOW + "Generiere Module ");
+        Collection<? extends Player> players = lobby.getAllPlayers();
+        int[][][] blocks = new int[3][lobby.getEasy()+lobby.getMedium()+lobby.getHard()+lobby.getUltra()+1][lobby.getSpielerAnzahl()];
+        int[] fall=new int[lobby.getEasy()+lobby.getMedium()+lobby.getHard()+lobby.getUltra()];
+        for(int i = 0; i < lobby.getSpielerAnzahl(); i++) {
+            Location pasteLocation= originLocation.clone();
+            pasteLocation.setX((maxX +19)*i + pasteLocation.getBlockX());
+            blocks[0][0][i] = pasteLocation.getBlockX();
+            blocks[1][0][i] = pasteLocation.getBlockY();
+            blocks[2][0][i]= pasteLocation.getBlockZ();
+            float  prozentTeil = 100f / lobby.getSpielerAnzahl() / (lobby.getEasy()+lobby.getMedium()+lobby.getHard()+lobby.getUltra());
+            for (Modul modul : module) {
+                Clipboard clipboard = FaweUtil.loadAndPaste(modul.getPath(), pasteLocation).getClipboard();
+                assert clipboard != null;
+                maxX = Math.max(maxX, clipboard.getDimensions().getBlockX());
+                fall[i] = clipboard.getMinimumPoint().subtract(clipboard.getOrigin()).getBlockY() + pasteLocation.getBlockY() - 2;
+                hologram(ChatColor.GREEN + "Modul #" + (i + 1), pasteLocation, 0.2, players);
+                switch (modul.getDifficulty()) {
+                    case EASY: hologram("§7Schwierigkeit: §aEINFACH", pasteLocation, 0.5, players);
+                    break;
+                    case MEDIUM: hologram("§7Schwierigkeit: §eMITTEL", pasteLocation, 0.5, players);
+                        JumpLeagueServer.sendActionBarMessage(host,ChatColor.YELLOW + "Generiere Module .");
+                    break;
+                    case HARD: hologram("§7Schwierigkeit: §cSCHWER", pasteLocation, 0.5, players);
+                        JumpLeagueServer.sendActionBarMessage(host,ChatColor.YELLOW + "Generiere Module . .");
+                    break;
+                    case ULTRA: hologram("§7Schwierigkeit: §5ULTRA", pasteLocation, 0.5, players);
+                        JumpLeagueServer.sendActionBarMessage(host,ChatColor.YELLOW + "Generiere Module . . .");
+                    break;
+                }
+                FaweUtil.setBlock(Material.WOOD_PLATE, pasteLocation);
+                FaweUtil.setBlock(Material.GOLD_BLOCK, pasteLocation.subtract(0, 1, 0));
+                pasteLocation.add(0, 1, 0);
+                pasteLocation.add(modul.getOffset());
+                blocks[0][i+1][i] = pasteLocation.getBlockX();
+                blocks[1][i+1][i] = pasteLocation.getBlockY();
+                blocks[2][i+1][i] = pasteLocation.getBlockZ();
+                prozent+= prozentTeil;
+            }
         }
+
+        lobby.setBlocks(blocks);
+        lobby.setFall(fall);
+        lobby.setLootChests(ChestLoot.getChests(lobby.getEasy(),lobby.getMedium(),lobby.getHard(),lobby.getUltra(),lobby.getSpielerAnzahl()));
+        JumpLeagueServer.sendActionBarMessage(host,ChatColor.GREEN + "Module generiert");
     }
 
     public static World getWorld() {

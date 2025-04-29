@@ -110,14 +110,14 @@ public class DataManager {
     /**
      * Update alle Daten die in der ModulLobby benoetigt werden
      */
-    private void updateModulLobbyData() {
+    public void updateModulLobbyData() {
         Map<String,int[]> times =sqLiteManager.getTimes();
         Map<String,Integer> played = sqLiteManager.getPlayed();
         Map<String,Map<Integer,Integer>> ranks = sqLiteManager.getRanks();
         Map<String,Integer> punkte = sqLiteManager.getPunkte();
         Map<String,int[]> records = sqLiteManager.getRecords();
         Map<String,int[]> recordsSingle = sqLiteManager.getRecordsSingle();
-        rankedIdLists = sqLiteManager.getRankedIds();
+        updateRankedIds();
 
         for (Map.Entry<String, PlayerData> dataEntry : playerDataMap.entrySet()) {
             PlayerData playerData = dataEntry.getValue();
@@ -131,6 +131,10 @@ public class DataManager {
                     records.get(playerId),
                     recordsSingle.get(playerId));
         }
+    }
+
+    public void updateRankedIds() {
+        rankedIdLists = sqLiteManager.getRankedIds();
     }
 
     /**
@@ -171,7 +175,6 @@ public class DataManager {
         PlayerData playerData = playerDataMap.get(playerId);
         playerData.setHighscore(modul, highscore);
         sqLiteManager.insertHighscore(playerId,modul,highscore);
-        updateModulLobbyData();
 
         Bukkit.getLogger().log(Level.INFO,"Spieler: "+playerId+" Modul: "+ modul + " Highscore: " + highscore + " added");
     }
