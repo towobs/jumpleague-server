@@ -36,7 +36,7 @@ public class ModulScoreboard extends ScoreboardBuilder {
     @Override
     public void update() {
         if(modulId== ModulLobby.extraId) {
-            setDisplayName(ChatColor.BLACK +"Kürzeste Runde");
+            setDisplayName(ChatColor.WHITE +"Kürzeste Runde");
         } else {
             Modul modul = Modul.getModul(modulId);
             setDisplayName(modul.getDifficulty().getColor() + modul.getDifficulty().name() + " " + (modul.getDiffId() + 1));

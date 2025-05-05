@@ -55,6 +55,12 @@ public class ModulLobbyPlayerSession implements Listener {
     private boolean hide;
     // Scoreboard und Tablist
     private ModulScoreboard scoreboard;
+    //shortestmodules
+    private Location[] checkpoints = new Location[9];
+    private final int[] cpHighscores = new int[9];
+    private int currentCp;
+    private int cpCooldown=0;
+
 
     public ModulLobbyPlayerSession(Player player, int modul, ModulLobby modulLobby) {
         this.playerId = player.getUniqueId().toString();
@@ -70,8 +76,18 @@ public class ModulLobbyPlayerSession implements Listener {
         scoreboard.update();
         this.modul = modul;
         if(modul==ModulLobby.extraId) {
-            this.startLocation=new Location(JLWorld.getWorld(),74400.5,50,0.5);
-            this.zielLocation=new Location(JLWorld.getWorld(),74408.5,66,255.5);
+            currentCp = 0;
+            this.startLocation=new Location(JLWorld.getWorld(),JLWorld.shortestModulesX+0.5,50,0.5);
+            BlockVector vector = new BlockVector(-0.5,0,-0.5);
+            int i=0;
+            for (Modul module : JLWorld.SHORTEST_MODULES) {
+                vector.add(module.getOffset());
+                if(i<checkpoints.length) {
+                    checkpoints[i]=startLocation.clone().add(vector);
+                }
+                i++;
+            }
+            this.zielLocation=startLocation.clone().add(vector);
         } else {
             this.startLocation = JLWorld.getWorld().getSpawnLocation().add(0.5 + modul * 100, 0,
                     0.5);
@@ -214,6 +230,10 @@ public class ModulLobbyPlayerSession implements Listener {
         ticks = 0;
         running = false;
         finished = false;
+        cpCooldown = 0;
+        if(modul== ModulLobby.extraId) {
+            currentCp=0;
+        }
     }
 
     private void menuItem(Player player) {
@@ -378,7 +398,93 @@ public class ModulLobbyPlayerSession implements Listener {
 
     private Inventory createExtraInventory(Player player) {
         Inventory inv = Bukkit.createInventory(null, 9, "JnR auswählen              EXTRA");
-        inv.setItem(0,getWool(0,ChatColor.GOLD +"Kürzeste Runde",new ArrayList<>(),false));
+        ArrayList<String> lore = new ArrayList<>();
+        DataManager manager = DataManager.getInstance();
+        DecimalFormat format = new DecimalFormat("#0.000", new DecimalFormatSymbols(Locale.US));
+        lore.add("§r§7Persönliche Bestzeit:");
+        int latestmoduleHiscore = 0;
+        for (int i = 1; i < 10; i++) {
+            ChatColor color=ChatColor.GRAY;
+            switch (i) {
+                case 1:
+                case 2:
+                case 3:
+                   color = ChatColor.GREEN;
+                   break;
+                case 4:
+                case 5:
+                case 6:
+                    color = ChatColor.YELLOW;
+                    break;
+                case 7:
+                case 8:
+                case 9:
+                    color = ChatColor.RED;
+                    break;
+            }
+            if (manager.getHighscore(player, ModulLobby.extraId+i) == 0) {
+                lore.add("§r"+ color+"Modul "+ i +"§7: §r§c---");
+            } else {
+                lore.add("§r"+ color +"§7Modul "+ i +"§7: §r§7[§6" + manager.getRank(playerId,ModulLobby.extraId+i) + ".§7] §6"
+                        + format.format((manager.getHighscore(player, ModulLobby.extraId+i)-latestmoduleHiscore) / 1000d));
+            }
+            latestmoduleHiscore = manager.getHighscore(player, ModulLobby.extraId+i);
+        }
+        if (manager.getHighscore(player, ModulLobby.extraId) == 0) {
+            lore.add("§r"+ ChatColor.AQUA+"Finish  "+"§7: §r§c---");
+        } else {
+            lore.add("§r"+ ChatColor.AQUA+"Finish  "+ "§7: §r§7[§6" + manager.getRank(playerId,ModulLobby.extraId) + ".§7] §6"
+                    + format.format(manager.getHighscore(player, ModulLobby.extraId) / 1000d));
+        }
+        lore.add("");
+        lore.add("§r§7Bestzeit:");
+        if (manager.getRankedIds(player.getUniqueId().toString(), ModulLobby.extraId).isEmpty()) {
+            lore.add("§r§c---");
+        } else {
+            lore.add("§r§6" + format
+                    .format(manager.getHighscore(manager.getRankedIds(player.getUniqueId().toString(), ModulLobby.extraId).get(0), ModulLobby.extraId) / 1000d));
+            lore.add("§r§7Von:");
+            List<String> firsts = manager.getRankedIds(player.getUniqueId().toString(), ModulLobby.extraId);
+            firsts.removeIf(id -> manager.getRank(id,ModulLobby.extraId) != 1);
+            if (!Objects.equals(playerId, firsts.get(0))) {
+                Collections.shuffle(firsts);
+                for (int j = 0; j < firsts.size(); j++) {
+                    lore.add("§r§6" + manager.getUsername(firsts.get(j)));
+                    if (j == 9)
+                        break;
+                }
+            } else {
+                lore.add("§r§6" + manager.getUsername(firsts.get(0)));
+                firsts.remove(0);
+                Collections.shuffle(firsts);
+                for (int j = 0; j < firsts.size(); j++) {
+                    lore.add("§r§6" + manager.getUsername(firsts.get(j)));
+                    if (j == 8)
+                        break;
+                }
+                firsts.add("");
+            }
+
+            if ((firsts.size() - 10) > 0) {
+                if (firsts.size() - 10 == 1) {
+                    lore.add("§r§7und §6" + (firsts.size() - 10) + "§7 weiterer");
+                } else
+                    lore.add("§r§7und §6" + (firsts.size() - 10) + "§7 weiteren");
+            }
+
+        }
+        int color=0;
+        String name=ChatColor.WHITE +"Kürzeste Runde";
+        if (DataManager.getInstance().getHighscore(player, ModulLobby.extraId) != 0) {
+            if (DataManager.getInstance()
+                    .getRank(playerId, ModulLobby.extraId) == 1) {
+                inv.setItem(0, getWool(color, name, lore, true));
+            } else {
+                inv.setItem(0, getWool(color, name, lore, false));
+            }
+        } else {
+            inv.setItem(0, getClay(color, name, lore));
+        }
         for (int i = 1; i < 9; i++) {
             inv.setItem(i,getGlassPane(1,"§r"));
         }
@@ -392,7 +498,46 @@ public class ModulLobbyPlayerSession implements Listener {
         inv.setItem(3, getWool(4, "§r§eMEDIUM", getDifficultyLore(player, 1), false));
         inv.setItem(4, getWool(14, "§r§cHARD", getDifficultyLore(player, 2), false));
         inv.setItem(5, getWool(10, "§r§5ULTRA", getDifficultyLore(player, 3), false));
-        inv.setItem(6, getWool(0, "§r"+ChatColor.GOLD +"EXTRA", new ArrayList<>(), false));
+        ArrayList<String> lore = new ArrayList<>();
+        DataManager manager = DataManager.getInstance();
+        DecimalFormat format = new DecimalFormat("#0.000", new DecimalFormatSymbols(Locale.US));
+        lore.add("§r§7Kürzeste Runde:");
+        if (manager.getRankedIds(player.getUniqueId().toString(), ModulLobby.extraId).isEmpty()) {
+            lore.add("§r§c---");
+        } else {
+            lore.add("§r§6" + format
+                    .format(manager.getHighscore(manager.getRankedIds(player.getUniqueId().toString(), ModulLobby.extraId).get(0), ModulLobby.extraId) / 1000d));
+            lore.add("§r§7Von:");
+            List<String> firsts = manager.getRankedIds(player.getUniqueId().toString(), ModulLobby.extraId);
+            firsts.removeIf(id -> manager.getRank(id,ModulLobby.extraId) != 1);
+            if (!Objects.equals(playerId, firsts.get(0))) {
+                Collections.shuffle(firsts);
+                for (int j = 0; j < firsts.size(); j++) {
+                    lore.add("§r" + ChatColor.WHITE + manager.getUsername(firsts.get(j)));
+                    if (j == 9)
+                        break;
+                }
+            } else {
+                lore.add("§r" + ChatColor.WHITE + manager.getUsername(firsts.get(0)));
+                firsts.remove(0);
+                Collections.shuffle(firsts);
+                for (int j = 0; j < firsts.size(); j++) {
+                    lore.add("§r" + ChatColor.WHITE + manager.getUsername(firsts.get(j)));
+                    if (j == 8)
+                        break;
+                }
+                firsts.add("");
+            }
+
+            if ((firsts.size() - 10) > 0) {
+                if (firsts.size() - 10 == 1) {
+                    lore.add("§r§7und §6" + (firsts.size() - 10) + "§7 weiterer");
+                } else
+                    lore.add("§r§7und §6" + (firsts.size() - 10) + "§7 weiteren");
+            }
+
+        }
+        inv.setItem(6, getWool(0, "§r"+ChatColor.WHITE +"EXTRA", lore, false));
         inv.setItem(7, rekordeRanking(player));
         inv.setItem(8, punkteRanking(player));
         return inv;
@@ -771,7 +916,6 @@ public class ModulLobbyPlayerSession implements Listener {
             DecimalFormat format = new DecimalFormat("#0.000", new DecimalFormatSymbols(Locale.US));
             String name = "§r" + difficultyName.substring(0, 2) + (i + 1 + 45 * page);
             List<String> lore = new ArrayList<>();
-            lore.add("");
             lore.add("§r§7Persönliche Bestzeit:");
             if (manager.getHighscore(player, modulNr) == 0) {
                 lore.add("§r§c---");
@@ -906,7 +1050,9 @@ public class ModulLobbyPlayerSession implements Listener {
             player.playSound(player.getLocation(), Sound.NOTE_PLING, 1000, 1);
         }
         String time = getTime(ticks-1);
-        JumpLeagueServer.sendActionBarMessage(player, time);
+        if(cpCooldown==0) {
+            JumpLeagueServer.sendActionBarMessage(player, time);
+        }
 
         // Paket Loss Check
         if (ticks > 1) {
@@ -917,6 +1063,31 @@ public class ModulLobbyPlayerSession implements Listener {
         }
         LastLoc = event.getTo();
 
+        if(modul==ModulLobby.extraId) {
+            if(cpCooldown>0) cpCooldown--;
+
+            if(currentCp<9) {
+                if (Math.abs(event.getTo().getX() - checkpoints[currentCp].getX() - 0.5) <= 0.675
+                        && Math.abs(event.getTo().getY() - checkpoints[currentCp].getY()) <= 0.25
+                        && Math.abs(event.getTo().getZ() - checkpoints[currentCp].getZ() - 0.5) <= 0.675) {
+                    player.playSound(player.getLocation(), Sound.LEVEL_UP, 1000, 1);
+                    cpHighscores[currentCp]=(ticks - 1) * 50;
+                    int oldHighscore =DataManager.getInstance().getHighscore(player,modul+currentCp+1);
+                    if(oldHighscore!=0) {
+                        cpCooldown=20;
+                        if(cpHighscores[currentCp]>oldHighscore) {
+                            JumpLeagueServer.sendActionBarMessage(player, getTime(ChatColor.RED+"+",String.valueOf(cpHighscores[currentCp]-oldHighscore)));
+                        }  else if (cpHighscores[currentCp]==oldHighscore){
+                            JumpLeagueServer.sendActionBarMessage(player,ChatColor.GRAY +"0.000");
+                        } else if(cpHighscores[currentCp]<oldHighscore) {
+                            JumpLeagueServer.sendActionBarMessage(player, getTime(ChatColor.GREEN+"-",String.valueOf(oldHighscore-cpHighscores[currentCp])));
+                        }
+                    }
+                    currentCp++;
+                }
+                return;
+            }
+        }
         //Checkpoint
         if (Math.abs(event.getTo().getX() - zielLocation.getX() - 0.5) <= 0.675
                 && Math.abs(event.getTo().getY() - zielLocation.getY()) <= 0.25
@@ -947,6 +1118,11 @@ public class ModulLobbyPlayerSession implements Listener {
 
     private void newHighscore(Player player, int highscore) {
         DataManager.getInstance().setHighscore(player, modul, highscore);
+        if(modul==ModulLobby.extraId) {
+            for (int i = 0; i < cpHighscores.length; i++) {
+                DataManager.getInstance().setHighscore(player,modul+1+i,cpHighscores[i]);
+            }
+        }
         DataManager.getInstance().updateRankedIds();
         for (ModulLobbyPlayerSession session : modulLobby.getSessions()) {
             session.getScoreboard().update();
@@ -1047,6 +1223,17 @@ public class ModulLobbyPlayerSession implements Listener {
         if (time.length() == 3)
             time = "0" + time;
         time = ChatColor.YELLOW + time.substring(0, time.length() - 3) + "." + time.substring(time.length() - 3);
+        return time;
+    }
+
+    private String getTime(String color,String time) {
+        if (time.length() == 1)
+            time = "000" + time;
+        if (time.length() == 2)
+            time = "00" + time;
+        if (time.length() == 3)
+            time = "0" + time;
+        time = color + time.substring(0, time.length() - 3) + "." + time.substring(time.length() - 3);
         return time;
     }
 

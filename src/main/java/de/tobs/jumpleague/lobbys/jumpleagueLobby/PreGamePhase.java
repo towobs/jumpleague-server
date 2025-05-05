@@ -179,7 +179,7 @@ public class PreGamePhase extends Phase {
             }
 
              */
-            JLWorld.buildModules(lobby,player);
+            JLWorld.generateModules(lobby,JLWorld.getWorld().getSpawnLocation().add(10000000 + 1600 * lobby.getJnrId(), 0, 0),player);
             //JumpLeagueModule.buildModules(WorldGen.getWorld().getSpawnLocation(), 3,3,3,1, spielerAnzahl,lobby.getJnrId(),player);
             Instant end = Instant.now();
             System.out.println(Duration.between(start, end));

@@ -23,6 +23,19 @@ import java.util.logging.Level;
  * Verwaltet die Serverwelt
  */
 public final class JLWorld {
+    public static final Modul[] SHORTEST_MODULES = new Modul[]{
+            Modul.EASY97,
+            Modul.EASY40,
+            Modul.EASY64,
+            Modul.MEDIUM268,
+            Modul.MEDIUM181,
+            Modul.MEDIUM396,
+            Modul.HARD79,
+            Modul.HARD57,
+            Modul.HARD58,
+            Modul.ULTRA42};
+    public static final int shortestModulesX = 74400;
+
     private static World serverWorld;
 
     private JLWorld() {
@@ -81,7 +94,7 @@ public final class JLWorld {
         if(modules) {
             //Module für Modulserver und ziel Array
             generateAllModulesInOrder(world.getSpawnLocation(), 100);
-            generateShortestModules(new Location(world,74400,50,0));
+            generateShortestModules(new Location(world, shortestModulesX,50,0));
         } else {
             //MainLobby, WarteLobby und DM Lobby
             FaweUtil.loadAndPaste("Map/MainLobby.schematic",world.getSpawnLocation().add(1000000,0,0));
@@ -104,7 +117,7 @@ public final class JLWorld {
         }
     }
 
-    public static void buildModules(JumpLeagueLobby lobby, Player player) {
+
         /*
         int easy= lobby.getEasy();
         int medium = lobby.getMedium();
@@ -196,7 +209,7 @@ public final class JLWorld {
         JumpLeagueServer.sendActionBarMessage(player,ChatColor.GREEN + "Module generiert");
 
          */
-    }
+
 
     public static void hologram(String text, Location pasteLocation, double ver, Collection<? extends Player> players) {
         // ArmorStand
@@ -215,19 +228,8 @@ public final class JLWorld {
     }
 
     public static void generateShortestModules(Location pasteLocation) {
-        Modul[] shortestModules=new Modul[]{
-                Modul.EASY97,
-                Modul.EASY40,
-                Modul.EASY64,
-                Modul.MEDIUM268,
-                Modul.MEDIUM181,
-                Modul.MEDIUM396,
-                Modul.HARD79,
-                Modul.HARD57,
-                Modul.HARD58,
-                Modul.ULTRA42};
 
-        for (Modul modul : shortestModules) {
+        for (Modul modul : SHORTEST_MODULES) {
             FaweUtil.loadAndPaste(modul.getPath(), pasteLocation);
             FaweUtil.setBlock(Material.WOOD_PLATE,pasteLocation);
             FaweUtil.setBlock(Material.GOLD_BLOCK,pasteLocation.subtract(0, 1, 0));
@@ -251,12 +253,13 @@ public final class JLWorld {
             blocks[1][0][i] = pasteLocation.getBlockY();
             blocks[2][0][i]= pasteLocation.getBlockZ();
             float  prozentTeil = 100f / lobby.getSpielerAnzahl() / (lobby.getEasy()+lobby.getMedium()+lobby.getHard()+lobby.getUltra());
+            int j=0;
             for (Modul modul : module) {
                 Clipboard clipboard = FaweUtil.loadAndPaste(modul.getPath(), pasteLocation).getClipboard();
                 assert clipboard != null;
                 maxX = Math.max(maxX, clipboard.getDimensions().getBlockX());
-                fall[i] = clipboard.getMinimumPoint().subtract(clipboard.getOrigin()).getBlockY() + pasteLocation.getBlockY() - 2;
-                hologram(ChatColor.GREEN + "Modul #" + (i + 1), pasteLocation, 0.2, players);
+                fall[j] = clipboard.getMinimumPoint().subtract(clipboard.getOrigin()).getBlockY() + pasteLocation.getBlockY() - 2;
+                hologram(ChatColor.GREEN + "Modul #" + (j + 1), pasteLocation, 0.2, players);
                 switch (modul.getDifficulty()) {
                     case EASY: hologram("§7Schwierigkeit: §aEINFACH", pasteLocation, 0.5, players);
                     break;
@@ -274,10 +277,11 @@ public final class JLWorld {
                 FaweUtil.setBlock(Material.GOLD_BLOCK, pasteLocation.subtract(0, 1, 0));
                 pasteLocation.add(0, 1, 0);
                 pasteLocation.add(modul.getOffset());
-                blocks[0][i+1][i] = pasteLocation.getBlockX();
-                blocks[1][i+1][i] = pasteLocation.getBlockY();
-                blocks[2][i+1][i] = pasteLocation.getBlockZ();
+                blocks[0][j+1][i] = pasteLocation.getBlockX();
+                blocks[1][j+1][i] = pasteLocation.getBlockY();
+                blocks[2][j+1][i] = pasteLocation.getBlockZ();
                 prozent+= prozentTeil;
+                j++;
             }
         }
 
