@@ -171,6 +171,7 @@ public class JLCommand implements CommandExecutor {
                 }
             case 3:
                 if (Objects.equals(args[0], "modulchange")) {
+                    /*
                     String spielerid = null;
                     String modulname = player.getScoreboard().getObjective(DisplaySlot.SIDEBAR).getDisplayName();
                     String diff = modulname.split(" ")[0].substring(2);
@@ -285,6 +286,8 @@ public class JLCommand implements CommandExecutor {
                             }
                         }
                     }
+
+                     */
                 } else
                     sender.sendMessage("/jl help");
                 return true;
