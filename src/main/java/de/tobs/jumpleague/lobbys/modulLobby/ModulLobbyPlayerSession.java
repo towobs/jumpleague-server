@@ -343,7 +343,9 @@ public class ModulLobbyPlayerSession implements Listener {
                         } else {
                             item= rekordeRanking(player);
                         }
-                        event.getView().setItem(7, item);
+                        Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> {
+                            event.getView().setItem(7, item);
+                        });
                         break;}
                     case 8:{
                         ItemStack item;
@@ -351,7 +353,10 @@ public class ModulLobbyPlayerSession implements Listener {
                             item= getNetherStar("§r§bGesamt-Zeit unter 3h", getGesamtZeitLore(player));
                         } else {
                             item = punkteRanking(player);
-                        }event.getView().setItem(8, item);
+                        }
+                        Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> {
+                            event.getView().setItem(8, item);
+                        });
                         break;}
                 }
                 break;

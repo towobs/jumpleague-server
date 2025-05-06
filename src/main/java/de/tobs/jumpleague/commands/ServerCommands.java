@@ -41,7 +41,7 @@ public class ServerCommands implements CommandExecutor {
         Player player = (Player) sender;
         // jl Command
         if (cmd.getName().equalsIgnoreCase("hub") || cmd.getName().equalsIgnoreCase("l") || cmd.getName().equalsIgnoreCase("lobby")) {
-            LobbyManager.getInstance().changeLobby(player, 1);
+            LobbyManager.getInstance().changeLobby(player, LobbyManager.defaultLobbyId);
             return true;
         }  else if(cmd.getName().equalsIgnoreCase("spec")){
             Lobby lobby = LobbyManager.getInstance()

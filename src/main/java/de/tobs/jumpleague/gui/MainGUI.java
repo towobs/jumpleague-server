@@ -20,10 +20,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 
 public class MainGUI extends GUI{
     private static MainGUI instance;
@@ -223,18 +220,12 @@ public class MainGUI extends GUI{
     private List<String> getJlLobbyLore(String playerId, boolean isInLobby){
         List<String> lore= new ArrayList<>();
         if (isInLobby) lore.add("Du befindest dich hier");
-        lore.add("§r");
         JumpLeagueLobby jlLobby = LobbyManager.getInstance().getJLLobby(playerId);
-        if (jlLobby.isInPhase(PreGamePhase.class)) {
-            lore.add("§r" + ChatColor.GREEN +"Phase: §rLobby");
-        } else if (jlLobby.isInPhase(JnrPhase.class)) {
-            lore.add("§r" + ChatColor.GREEN +"Phase: §rJnR");
-        } else if (jlLobby.isInPhase(PvPPhase.class)) {
-            lore.add("§r" + ChatColor.GREEN +"Phase: §rPvP");
+        Collection<? extends Player> allPlayers = jlLobby.getAllPlayers();
+        if(!allPlayers.isEmpty()){
+            lore.add("§r" + ChatColor.YELLOW +"Spieler:");
         }
-        lore.add("§r");
-        lore.add("§r" + ChatColor.YELLOW +"Spieler:");
-        for (Player player : jlLobby.getAllPlayers()) {
+        for (Player player : allPlayers) {
             lore.add("§r" + ChatColor.GREEN + player.getName());
         }
         return lore;
