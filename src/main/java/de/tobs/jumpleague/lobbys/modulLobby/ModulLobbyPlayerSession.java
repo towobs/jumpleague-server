@@ -10,6 +10,7 @@ import de.tobs.jumpleague.scoreboard.ModulScoreboard;
 import org.bukkit.*;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -17,15 +18,22 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.util.BlockVector;
 
+import javax.net.ssl.HttpsURLConnection;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.time.Duration;
@@ -343,8 +351,9 @@ public class ModulLobbyPlayerSession implements Listener {
                         } else {
                             item= rekordeRanking(player);
                         }
-                        Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> {
-                            event.getView().setItem(7, item);
+                        event.getClickedInventory().setItem(7, item);
+                        Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),()->{
+                            player.openInventory(event.getClickedInventory());
                         });
                         break;}
                     case 8:{
@@ -354,9 +363,11 @@ public class ModulLobbyPlayerSession implements Listener {
                         } else {
                             item = punkteRanking(player);
                         }
-                        Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> {
-                            event.getView().setItem(8, item);
+                        event.getClickedInventory().setItem(8, item);
+                        Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),()->{
+                            player.openInventory(event.getClickedInventory());
                         });
+
                         break;}
                 }
                 break;
@@ -1145,61 +1156,92 @@ public class ModulLobbyPlayerSession implements Listener {
         DataManager dataManager = DataManager.getInstance();
         String diff;
         int ver = 0;
+        ChatColor color;
         if (modul < Modul.easyAnzahl) {
             diff = "§aEASY ";
+            color = ChatColor.GREEN;
         } else if (modul < Modul.easyAnzahl + Modul.mediumAnzahl) {
             diff = "§eMEDIUM ";
             ver = Modul.easyAnzahl;
+            color = ChatColor.YELLOW;
         } else if (modul < Modul.easyAnzahl + Modul.mediumAnzahl
                 + Modul.hardAnzahl) {
             diff = "§cHARD ";
             ver = Modul.easyAnzahl + Modul.mediumAnzahl;
+            color = ChatColor.RED;
         } else {
             diff = "§5ULTRA ";
             ver = Modul.easyAnzahl + Modul.mediumAnzahl + Modul.hardAnzahl;
+            color = ChatColor.DARK_PURPLE;
         }
         DecimalFormat format = new DecimalFormat("#0.000", new DecimalFormatSymbols(Locale.US));
         String beatennames = "";
+        String discordbeatenNames = "";
         List<String> beatenIdList = new ArrayList<>();
-        int j = 0;
         for (String id : dataManager.getRankedIds(player.getUniqueId().toString(), modul)) {
             if (dataManager.getHighscore(id, modul) == dataManager.getSecondBestHighscore(modul)) {
-                if (j > 0) {
-                    beatennames += "§a,";
-                }
-
-                beatennames += "§b" + dataManager.getUsername(id);
                 beatenIdList.add(id);
-                j++;
             }
+        }
+        for (int i = 0; i < beatenIdList.size(); i++) {
+            if (i > 0) {
+                if(i!=beatenIdList.size()-1){
+                    beatennames += "§a, ";
+                    discordbeatenNames+="**,** ";
+                } else {
+                    beatennames += " §aund ";
+                    discordbeatenNames+=" **und** ";
+                }
+            }
+            beatennames += "§b" + dataManager.getUsername(beatenIdList.get(i));
+            discordbeatenNames += dataManager.getUsername(beatenIdList.get(i));
         }
         String modulName;
+        String title;
         if(modul == ModulLobby.extraId) {
             modulName ="der " +ChatColor.GOLD +"kürzesten Runde";
+            color=ChatColor.WHITE;
+            title = "KÜRZESTE RUNDE";
         } else {
             modulName = diff + (modul + 1 - ver);
+            title = modulName.substring(2);
+        }
+        String breakMessage;
+        String discordMessage;
+        if(beatenIdList.isEmpty()) {
+            breakMessage = "§b" + dataManager.getUsername(player) +
+                    " §ahat bei "
+                    + modulName +
+                    " §aeine Zeit von §e"
+                    + format.format(
+                    (dataManager.getHighscore(player, modul)) / 1000d)
+                    + " §aaufgestellt";
+            discordMessage="**" + dataManager.getUsername(player) +
+                    "** hat eine Zeit von **"
+                    + format.format(
+                    (dataManager.getHighscore(player, modul)) / 1000d)
+                    + "** aufgestellt";
+        } else {
+            breakMessage = "§b" + dataManager.getUsername(player) +
+                    " §ahat den Rekord bei "
+                    + modulName +
+                    " §avon " + ChatColor.AQUA + beatennames + " §aum §e"
+                    + format.format(
+                    (dataManager.getSecondBestHighscore(modul)
+                            - dataManager.getHighscore(player, modul)) / 1000d)
+                    + " §ageschlagen";
+            discordMessage="**" + dataManager.getUsername(player) +
+                    "** hat den Rekord von **" + discordbeatenNames + "** um **"
+                    + format.format(
+                    (dataManager.getSecondBestHighscore(modul)
+                            - dataManager.getHighscore(player, modul)) / 1000d)
+                    + "** geschlagen";
         }
         for (Player players : LobbyManager.getInstance().getLobby(1).getAllPlayers()) {
-            if(beatenIdList.isEmpty()) {
-                players.sendMessage("§b" + dataManager.getUsername(player) +
-                        " §ahat bei "
-                        + modulName +
-                        " §aeine Zeit von §e"
-                        + format.format(
-                        (dataManager.getHighscore(player, modul)) / 1000d)
-                        + " §aaufgestellt");
-            } else {
-                players.sendMessage("§b" + dataManager.getUsername(player) +
-                        " §ahat den Rekord bei "
-                        + modulName +
-                        " §avon " + ChatColor.AQUA + beatennames + " §aum §e"
-                        + format.format(
-                        (dataManager.getSecondBestHighscore(modul)
-                                - dataManager.getHighscore(player, modul)) / 1000d)
-                        + " §ageschlagen");
-            }
+            players.sendMessage(breakMessage);
             players.playSound(players.getLocation(), Sound.FIREWORK_LARGE_BLAST2, 1000, 1);
         }
+        discordWebhook(discordMessage, title,color);
         for (String id : beatenIdList) {
             Player players = Bukkit.getPlayer(UUID.fromString(id));
             String breakmsg = "§b" + dataManager.getUsername(player) +
@@ -1240,6 +1282,55 @@ public class ModulLobbyPlayerSession implements Listener {
             time = "0" + time;
         time = color + time.substring(0, time.length() - 3) + "." + time.substring(time.length() - 3);
         return time;
+    }
+
+    private void discordWebhook(String message,String title,ChatColor chatColor) {
+        int color;
+        switch (chatColor) {
+            case GREEN:
+                color=Integer.parseInt("55FF55", 16);
+                break;
+            case YELLOW:
+                color=Integer.parseInt("FFFF55", 16);
+                break;
+            case RED:
+                color=Integer.parseInt("FF5555", 16);
+                break;
+            case DARK_PURPLE:
+                color=Integer.parseInt("AA00AA", 16);
+                break;
+            case WHITE:
+                color=Integer.parseInt("FFFFFF", 16);
+                break;
+            default:
+                color=Integer.parseInt("000000", 16);
+                break;
+        }
+        try {
+            HttpsURLConnection connection = (HttpsURLConnection) new URL("https://discord.com/api/webhooks/1370072766589571133/OmPvy686trUOFMwPzfBSQRSYoDJyfNhg_2JeyB-LC-R58oG1MQW-JH647UsyGoZSdZx5").openConnection();
+            connection.setRequestMethod("POST");
+            connection.setRequestProperty("Content-Type", "application/json");
+            connection.setRequestProperty("User-Agent", "Mozilla/5.0 (X11; U; Linux i686) Gecko/20071127 Firefox/2.0.0.11");
+            connection.setDoOutput(true);
+            try (final OutputStream outputStream = connection.getOutputStream()) {
+                // Handle backslashes.
+                String preparedCommand = message.replaceAll("\\\\", "");
+                if (preparedCommand.endsWith(" *")) preparedCommand = preparedCommand.substring(0, preparedCommand.length() - 2) + "*";
+
+                outputStream.write(("{\n" +
+                        "  \"embeds\": [\n" +
+                        "    {\n" +
+                        "      \"title\": \""+title+"\",\n" +
+                        "      \"description\": \""+ preparedCommand+"  :tada:"+"\",\n" +
+                        "      \"color\": "+color+"\n" +
+                        "    }\n" +
+                        "  ]\n" +
+                        "}").getBytes(StandardCharsets.UTF_8));
+            }
+            connection.getInputStream();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public boolean getHide(){

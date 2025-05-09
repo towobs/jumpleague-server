@@ -13,9 +13,12 @@ import org.bukkit.*;
 import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
+import org.bukkit.util.BlockVector;
 
 import java.io.File;
 import java.io.IOException;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.logging.Level;
 
@@ -116,101 +119,7 @@ public final class JLWorld {
             pasteLocation.add(xOffset, 1, 0);
         }
     }
-
-
-        /*
-        int easy= lobby.getEasy();
-        int medium = lobby.getMedium();
-        int hard= lobby.getHard();
-        int ultra= lobby.getUltra();
-        int spielerAnzahl= lobby.getSpielerAnzahl();
-        Integer[] easyModulNummern = rdmNummern(Modul.easyAnzahl);
-        Integer[] mediumModulNummern = rdmNummern(Modul.mediumAnzahl);
-        Integer[] hardModulNummern = rdmNummern(Modul.hardAnzahl);
-        Integer[] ultraModulNummern = rdmNummern(Modul.ultraAnzahl);
-        Location originLocation=JumpLeagueServer.getInstance().getWorld().getSpawnLocation();
-        originLocation.add(10000000 + 1600 * lobby.getJnrId(), 0, 0);
-        int maxX = 0;
-        float prozent=0;
-        JumpLeagueServer.sendActionBarMessage(player,ChatColor.YELLOW + "Generiere Module ");
-        Collection<? extends Player> players = lobby.getAllPlayers();
-        int[][][] blocks = new int[3][easy+medium+hard+ultra+1][spielerAnzahl];
-        int[] fall=new int[easy+medium+hard+ultra];
-        for(int j = 0; j < spielerAnzahl; j++) {
-            Location pasteLocation= originLocation.clone();
-            pasteLocation.setX((maxX +19)*j + pasteLocation.getBlockX());
-            blocks[0][0][j] = pasteLocation.getBlockX();
-            blocks[1][0][j] = pasteLocation.getBlockY();
-            blocks[2][0][j]= pasteLocation.getBlockZ();
-            float  prozentTeil = 100f / spielerAnzahl / (easy + medium + hard + ultra);
-            for (int i = 0; i < easy; i++) {
-                Clipboard clipboard = FaweUtil.loadAndPaste("Easy/" + easyModulNummern[i] + ".schematic", pasteLocation).getClipboard();
-                assert clipboard != null;
-                maxX = Math.max(maxX, clipboard.getDimensions().getBlockX());
-                fall[i] = clipboard.getMinimumPoint().subtract(clipboard.getOrigin()).getBlockY() + pasteLocation.getBlockY() - 2;
-                hologram(ChatColor.GREEN + "Modul #" + (i + 1), pasteLocation, 0.2, players);
-                hologram("§7Schwierigkeit: §aEINFACH", pasteLocation, 0.5, players);
-                if(i==0) {
-                    FaweUtil.setBlock(Material.WOOD_PLATE,pasteLocation);
-                    FaweUtil.setBlock(Material.GOLD_BLOCK,pasteLocation.clone().add(0,-1,0));
-                }
-                pasteLocation.add(ziel[easyModulNummern[i] - 1][0], ziel[easyModulNummern[i] - 1][1], ziel[easyModulNummern[i] - 1][2]);
-                blocks[0][i+1][j] = pasteLocation.getBlockX();
-                blocks[1][i+1][j] = pasteLocation.getBlockY();
-                blocks[2][i+1][j] = pasteLocation.getBlockZ();
-                prozent+= prozentTeil;
-            }
-            JumpLeagueServer.sendActionBarMessage(player,ChatColor.YELLOW + "Generiere Module .");
-            for (int i = easy; i < easy + medium; i++) {
-                Clipboard clipboard = FaweUtil.loadAndPaste("Medium/" + mediumModulNummern[i - easy] + ".schematic", pasteLocation).getClipboard();
-                assert clipboard != null;
-                maxX = Math.max(maxX, clipboard.getDimensions().getBlockX());
-                fall[i] = clipboard.getMinimumPoint().subtract(clipboard.getOrigin()).getBlockY() + pasteLocation.getBlockY() - 2;
-                hologram(ChatColor.GREEN + "Modul #" + (i + 1), pasteLocation, 0.2, players);
-                hologram("§7Schwierigkeit: §eMITTEL", pasteLocation, 0.5, players);
-                pasteLocation.add(ziel[mediumModulNummern[i - easy] - 1 + easyAnzahl][0], ziel[mediumModulNummern[i - easy] - 1 + easyAnzahl][1], ziel[mediumModulNummern[i - easy] - 1 + easyAnzahl][2]);
-                blocks[0][i+1][j] = pasteLocation.getBlockX();
-                blocks[1][i+1][j] = pasteLocation.getBlockY();
-                blocks[2][i+1][j] = pasteLocation.getBlockZ();
-                prozent+= prozentTeil;
-            }
-            JumpLeagueServer.sendActionBarMessage(player,ChatColor.YELLOW + "Generiere Module . .");
-            for (int i = easy + medium; i < easy + medium + hard; i++) {
-                Clipboard clipboard = FaweUtil.loadAndPaste("Hard/" + hardModulNummern[i - easy - medium] + ".schematic", pasteLocation).getClipboard();
-                assert clipboard != null;
-                maxX = Math.max(maxX, clipboard.getDimensions().getBlockX());
-                fall[i] = clipboard.getMinimumPoint().subtract(clipboard.getOrigin()).getBlockY() + pasteLocation.getBlockY() - 2;
-                hologram(ChatColor.GREEN + "Modul #" + (i + 1), pasteLocation, 0.2, players);
-                hologram("§7Schwierigkeit: §cSCHWER", pasteLocation, 0.5, players);
-                pasteLocation.add(ziel[hardModulNummern[i - easy - medium] - 1 + easyAnzahl + mediumAnzahl][0], ziel[hardModulNummern[i - easy - medium] - 1 + easyAnzahl + mediumAnzahl][1], ziel[hardModulNummern[i - easy - medium] - 1 + easyAnzahl + mediumAnzahl][2]);
-                blocks[0][i+1][j] = pasteLocation.getBlockX();
-                blocks[1][i+1][j] = pasteLocation.getBlockY();
-                blocks[2][i+1][j] = pasteLocation.getBlockZ();
-                prozent+= prozentTeil;
-            }
-            JumpLeagueServer.sendActionBarMessage(player,ChatColor.YELLOW + "Generiere Module . . .");
-            for (int i = easy + medium + hard; i < easy + medium + hard + ultra; i++) {
-                Clipboard clipboard = FaweUtil.loadAndPaste("Ultra/" + ultraModulNummern[i - easy - medium - hard] + ".schematic", pasteLocation).getClipboard();
-                assert clipboard != null;
-                maxX = Math.max(maxX, clipboard.getDimensions().getBlockX());
-                fall[i] = clipboard.getMinimumPoint().subtract(clipboard.getOrigin()).getBlockY() + pasteLocation.getBlockY() - 2;
-                hologram(ChatColor.GREEN + "Modul #" + (i + 1), pasteLocation, 0.2, players);
-                hologram("§7Schwierigkeit: §5ULTRA", pasteLocation, 0.5, players);
-                pasteLocation.add(ziel[ultraModulNummern[i - easy - medium - hard] - 1 + easyAnzahl + mediumAnzahl + hardAnzahl][0], ziel[ultraModulNummern[i - easy - medium - hard] - 1 + easyAnzahl + mediumAnzahl + hardAnzahl][1], ziel[ultraModulNummern[i - easy - medium - hard] - 1 + easyAnzahl + mediumAnzahl + hardAnzahl][2]);
-                blocks[0][i+1][j] = pasteLocation.getBlockX();
-                blocks[1][i+1][j] = pasteLocation.getBlockY();
-                blocks[2][i+1][j] = pasteLocation.getBlockZ();
-                prozent+= prozentTeil;
-            }
-        }
-        lobby.setBlocks(blocks);
-        lobby.setFall(fall);
-        lobby.setLootChests(ChestLoot.getChests(easy,medium,hard,ultra,spielerAnzahl));
-        JumpLeagueServer.sendActionBarMessage(player,ChatColor.GREEN + "Module generiert");
-
-         */
-
-
+    
     public static void hologram(String text, Location pasteLocation, double ver, Collection<? extends Player> players) {
         // ArmorStand
         WorldServer s=((CraftWorld) pasteLocation.getWorld()).getHandle();
@@ -261,21 +170,25 @@ public final class JLWorld {
                 fall[j] = clipboard.getMinimumPoint().subtract(clipboard.getOrigin()).getBlockY() + pasteLocation.getBlockY() - 2;
                 hologram(ChatColor.GREEN + "Modul #" + (j + 1), pasteLocation, 0.2, players);
                 switch (modul.getDifficulty()) {
-                    case EASY: hologram("§7Schwierigkeit: §aEINFACH", pasteLocation, 0.5, players);
-                    break;
-                    case MEDIUM: hologram("§7Schwierigkeit: §eMITTEL", pasteLocation, 0.5, players);
-                        JumpLeagueServer.sendActionBarMessage(host,ChatColor.YELLOW + "Generiere Module .");
-                    break;
-                    case HARD: hologram("§7Schwierigkeit: §cSCHWER", pasteLocation, 0.5, players);
-                        JumpLeagueServer.sendActionBarMessage(host,ChatColor.YELLOW + "Generiere Module . .");
-                    break;
-                    case ULTRA: hologram("§7Schwierigkeit: §5ULTRA", pasteLocation, 0.5, players);
-                        JumpLeagueServer.sendActionBarMessage(host,ChatColor.YELLOW + "Generiere Module . . .");
-                    break;
+                    case EASY:
+                        hologram("§7Schwierigkeit: §aEINFACH", pasteLocation, 0.5, players);
+                        break;
+                    case MEDIUM:
+                        hologram("§7Schwierigkeit: §eMITTEL", pasteLocation, 0.5, players);
+                        JumpLeagueServer.sendActionBarMessage(host, ChatColor.YELLOW + "Generiere Module .");
+                        break;
+                    case HARD:
+                        hologram("§7Schwierigkeit: §cSCHWER", pasteLocation, 0.5, players);
+                        JumpLeagueServer.sendActionBarMessage(host, ChatColor.YELLOW + "Generiere Module . .");
+                        break;
+                    case ULTRA:
+                        hologram("§7Schwierigkeit: §5ULTRA", pasteLocation, 0.5, players);
+                        JumpLeagueServer.sendActionBarMessage(host, ChatColor.YELLOW + "Generiere Module . . .");
+                        break;
                 }
-                FaweUtil.setBlock(Material.WOOD_PLATE, pasteLocation);
-                FaweUtil.setBlock(Material.GOLD_BLOCK, pasteLocation.subtract(0, 1, 0));
-                pasteLocation.add(0, 1, 0);
+                if (j == 0) {
+                    FaweUtil.loadAndPaste("checkpoint.schematic", pasteLocation);
+                }
                 pasteLocation.add(modul.getOffset());
                 blocks[0][j+1][i] = pasteLocation.getBlockX();
                 blocks[1][j+1][i] = pasteLocation.getBlockY();
