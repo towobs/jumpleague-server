@@ -1,1 +1,0 @@
-"C:\Users\doepz\.jdks\corretto-1.8.0_452\bin\java.exe" -Xmx5120M -Xms5120M -jar spigot.jar
