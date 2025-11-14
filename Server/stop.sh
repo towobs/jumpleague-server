@@ -1,1 +1,0 @@
-sudo screen -S Minecraft -X stuff 'minecraft:stop \n'

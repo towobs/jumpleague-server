@@ -2,6 +2,7 @@ package de.tobs.jumpleague.data;
 
 import de.tobs.jumpleague.JumpLeagueServer;
 import de.tobs.jumpleague.data.enums.Modul;
+import de.tobs.jumpleague.data.sql.PostGreSQLManager;
 import de.tobs.jumpleague.data.sql.SqLiteManager;
 import org.bukkit.Bukkit;
 import org.bukkit.craftbukkit.v1_8_R3.util.MojangNameLookup;
@@ -24,6 +25,7 @@ import java.util.logging.Level;
 public class DataManager {
     private static DataManager instance;
     private final SqLiteManager sqLiteManager;
+    //private final PostGreSQLManager postGreSQLManager;
     private final Map<String, PlayerData> playerDataMap;
     private final AtomicInteger jnrId;
     private Map<Integer,List<String>> rankedIdLists;
@@ -32,8 +34,8 @@ public class DataManager {
     /**
      * Er synchronisiert sich bei Erstellung mit den Daten in der DB und erstellt einen Scheduler der regelmaessig die Usernames updatet.
      */
-    @SuppressWarnings("unchecked")
     private DataManager() {
+        //this.postGreSQLManager=new PostGreSQLManager();
         this.sqLiteManager = new SqLiteManager();
         this.playerDataMap = new HashMap<>();
         this.rankedIdLists = new HashMap<>();
@@ -82,6 +84,7 @@ public class DataManager {
                 int modul=cachedRowSet.getInt("MODULE");
                 int highscore=cachedRowSet.getInt("TIME");
                 playerDataMap.get(playerId).setHighscore(modul, highscore);
+                //postGreSQLManager.insertTime(playerId, modul, highscore/50);
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -175,7 +178,7 @@ public class DataManager {
         PlayerData playerData = playerDataMap.get(playerId);
         playerData.setHighscore(modul, highscore);
         sqLiteManager.insertHighscore(playerId,modul,highscore);
-
+        //postGreSQLManager.insertTime(playerId, modul, highscore/50);
         Bukkit.getLogger().log(Level.INFO,"Spieler: "+playerId+" Modul: "+ modul + " Highscore: " + highscore + " added");
     }
 
