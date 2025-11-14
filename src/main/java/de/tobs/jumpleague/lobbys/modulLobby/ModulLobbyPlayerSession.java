@@ -1061,6 +1061,16 @@ public class ModulLobbyPlayerSession implements Listener {
         }
 
         ticks++;
+    /*
+        switch (ticks) {
+            case 1:
+            case 2:
+            case 3: player.sendMessage(event.getFrom().getX() + " " + event.getFrom().getY() + " " + event.getFrom().getZ());
+                player.sendMessage(event.getTo().getX() + " " + event.getTo().getY() + " " + event.getTo().getZ());
+                break;
+        }
+
+     */
 
         if (ticks == 1) {
             player.playSound(player.getLocation(), Sound.NOTE_PLING, 1000, 1);
@@ -1307,7 +1317,7 @@ public class ModulLobbyPlayerSession implements Listener {
                 break;
         }
         try {
-            HttpsURLConnection connection = (HttpsURLConnection) new URL("https://discord.com/api/webhooks/1370072766589571133/OmPvy686trUOFMwPzfBSQRSYoDJyfNhg_2JeyB-LC-R58oG1MQW-JH647UsyGoZSdZx5").openConnection();
+            HttpsURLConnection connection = (HttpsURLConnection) new URL("https://discord.com/api/webhooks/1370467885427851349/FxfJ-X4BjLH6FHaOdt0tbhOnFzZAXrtsM-PncytAM1LvwWGBykiIZGLP0c83BqnX_VzX").openConnection();
             connection.setRequestMethod("POST");
             connection.setRequestProperty("Content-Type", "application/json");
             connection.setRequestProperty("User-Agent", "Mozilla/5.0 (X11; U; Linux i686) Gecko/20071127 Firefox/2.0.0.11");
