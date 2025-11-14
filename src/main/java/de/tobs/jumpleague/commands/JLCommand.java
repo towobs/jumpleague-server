@@ -25,8 +25,6 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scoreboard.DisplaySlot;
 
-import java.text.DecimalFormat;
-import java.text.DecimalFormatSymbols;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
@@ -85,11 +83,6 @@ public class JLCommand implements CommandExecutor {
                             });
                 } else if (Objects.equals(args[0], "modul")) {
                     LobbyManager.getInstance().changeLobby(player, 1);
-                }else if (Objects.equals(args[0], "paste")) {
-                    //FaweUtil.loadAndPaste(new File(Modul.modulSaveFile, "27.schematic"),player.getLocation());
-                }  else if (Objects.equals(args[0], "jl")) {
-                } else if (Objects.equals(args[0], "playerdata")) {
-
                 } else if (Objects.equals(args[0], "highscoresound")) {
                     player.playSound(player.getLocation(), Sound.LEVEL_UP, 1000, 1);
                     player.playSound(player.getLocation(), Sound.FIREWORK_BLAST, 1000, 1);
@@ -126,6 +119,7 @@ public class JLCommand implements CommandExecutor {
                             return true;
                     }
                 }else if (Objects.equals(args[0], "schematicsave")){
+                    player.sendMessage("schematic");
                     /*
                     for (int modulNummer = 0; modulNummer < Modul.modulAnzahl; modulNummer++) {
                         String diffFile;
@@ -171,9 +165,12 @@ public class JLCommand implements CommandExecutor {
                 }
             case 3:
                 if (Objects.equals(args[0], "modulchange")) {
-                    /*
                     String spielerid = null;
                     String modulname = player.getScoreboard().getObjective(DisplaySlot.SIDEBAR).getDisplayName();
+                    if(modulname.equals("§fKürzeste Runde")){
+                        player.sendMessage("§cHier leider nicht möglich!");
+                        return true;
+                    }
                     String diff = modulname.split(" ")[0].substring(2);
                     String nummer = modulname.split(" ")[1];
                     int modulnummer = 0;
@@ -210,84 +207,15 @@ public class JLCommand implements CommandExecutor {
                     player.sendMessage("§b"
                             + DataManager.getInstance().getHighscore(spielerid, modulnummer)
                             + " bei " + modulname + "§b von " + args[1] + " zu " + args[2] + " geändert");
+                    player.playSound(player.getLocation(), Sound.FIREWORK_BLAST, 1000, 1);
                     int highscore = Integer.parseInt(args[2]);
-                    DataManager.getInstance().setHighscore(spielerid, modulnummer,
-                            highscore);
-                    for (String id : DataManager.getInstance().getIds()) {
-                        //DataManager.getInstance().updateModulLobbyData(id, modulnummer);
-                    }
+                    DataManager.getInstance().setHighscore(spielerid, modulnummer, highscore);
+                    DataManager.getInstance().updateRankedIds();
                     ModulLobby modulLobby = (ModulLobby) LobbyManager.getInstance().getLobby(1);
                     for (ModulLobbyPlayerSession session : modulLobby.getSessions()) {
                         session.getScoreboard().update();
                     }
-                    player.sendMessage("§aDu hast einen neuen §eHighscore §aaufgestellt!");
-                    player.playSound(player.getLocation(), Sound.FIREWORK_BLAST, 1000, 1);
-                    // Wenn 1.
-                    if (highscore != 0 && highscore < DataManager.getInstance()
-                            .getSecondBestHighscore(modulnummer)) {
-                        DataManager dataManager = DataManager.getInstance();
-                        String diff1;
-                        int ver = 0;
-                        if (modulnummer < Modul.easyAnzahl) {
-                            diff1 = "§aEASY ";
-                        } else if (modulnummer < Modul.easyAnzahl + Modul.mediumAnzahl) {
-                            diff1 = "§eMEDIUM ";
-                            ver = Modul.easyAnzahl;
-                        } else if (modulnummer < Modul.easyAnzahl + Modul.mediumAnzahl
-                                + Modul.hardAnzahl) {
-                            diff1 = "§cHARD ";
-                            ver = Modul.easyAnzahl + Modul.mediumAnzahl;
-                        } else {
-                            diff1 = "§5ULTRA ";
-                            ver = Modul.easyAnzahl + Modul.mediumAnzahl
-                                    + Modul.hardAnzahl;
-                        }
-                        DecimalFormat format = new DecimalFormat("#0.000", new DecimalFormatSymbols(Locale.US));
-                        String beatennames = "";
-                        List<String> beatenIdList = new ArrayList<>();
-                        int j = 0;
-                        for (String id : dataManager.getRankedIds(player.getUniqueId().toString(), modulnummer)) {
-                            if (dataManager.getHighscore(id, modulnummer) == dataManager
-                                    .getSecondBestHighscore(modulnummer)) {
-                                if (j > 0) {
-                                    beatennames += "§a,";
-                                }
-
-                                beatennames += "§b" + dataManager.getUsername(id);
-                                beatenIdList.add(id);
-                                j++;
-                            }
-                        }
-                        for (Player players : LobbyManager.getInstance().getLobby(1).getAllPlayers()) {
-                            players.sendMessage("§b" + dataManager.getUsername(player) +
-                                    " §ahat den Rekord bei "
-                                    + diff1 + (modulnummer + 1 - ver) +
-                                    " §avon " + ChatColor.AQUA + beatennames + " §aum §e"
-                                    + format.format(
-                                            (dataManager.getSecondBestHighscore(modulnummer)
-                                                    - dataManager.getHighscore(player, modulnummer)) / 1000d)
-                                    + " §ageschlagen");
-                            player.playSound(player.getLocation(), Sound.FIREWORK_LARGE_BLAST2, 1000, 1);
-                        }
-                        for (String id : beatenIdList) {
-                            Player players = Bukkit.getPlayer(UUID.fromString(id));
-                            if (players != null) {
-                                if (LobbyManager.getInstance().isPlayerInLobby(players, 1)) {
-                                    String breakmsg = "§b" + dataManager.getUsername(player) +
-                                            " §chat deinen Rekord bei "
-                                            + diff + (modulnummer + 1 - ver) +
-                                            " §cum §e"
-                                            + format.format(
-                                                    (dataManager.getSecondBestHighscore(modulnummer)
-                                                            - dataManager.getHighscore(player, modulnummer)) / 1000d)
-                                            + " §cgeschlagen";
-                                    players.sendMessage(breakmsg);
-                                }
-                            }
-                        }
-                    }
-
-                     */
+                    DataManager.getInstance().updateModulLobbyData();
                 } else
                     sender.sendMessage("/jl help");
                 return true;
