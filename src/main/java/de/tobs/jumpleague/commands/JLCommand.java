@@ -171,12 +171,9 @@ public class JLCommand implements CommandExecutor {
                 }
             case 3:
                 if (Objects.equals(args[0], "modulchange")) {
+                    /*
                     String spielerid = null;
                     String modulname = player.getScoreboard().getObjective(DisplaySlot.SIDEBAR).getDisplayName();
-                    if(modulname.equals("§fKürzeste Runde")){
-                        player.sendMessage("§cHier leider nicht möglich!");
-                        return true;
-                    }
                     String diff = modulname.split(" ")[0].substring(2);
                     String nummer = modulname.split(" ")[1];
                     int modulnummer = 0;
@@ -213,15 +210,84 @@ public class JLCommand implements CommandExecutor {
                     player.sendMessage("§b"
                             + DataManager.getInstance().getHighscore(spielerid, modulnummer)
                             + " bei " + modulname + "§b von " + args[1] + " zu " + args[2] + " geändert");
-                    player.playSound(player.getLocation(), Sound.FIREWORK_BLAST, 1000, 1);
                     int highscore = Integer.parseInt(args[2]);
-                    DataManager.getInstance().setHighscore(spielerid, modulnummer, highscore);
-                    DataManager.getInstance().updateRankedIds();
+                    DataManager.getInstance().setHighscore(spielerid, modulnummer,
+                            highscore);
+                    for (String id : DataManager.getInstance().getIds()) {
+                        //DataManager.getInstance().updateModulLobbyData(id, modulnummer);
+                    }
                     ModulLobby modulLobby = (ModulLobby) LobbyManager.getInstance().getLobby(1);
                     for (ModulLobbyPlayerSession session : modulLobby.getSessions()) {
                         session.getScoreboard().update();
                     }
-                    DataManager.getInstance().updateModulLobbyData();
+                    player.sendMessage("§aDu hast einen neuen §eHighscore §aaufgestellt!");
+                    player.playSound(player.getLocation(), Sound.FIREWORK_BLAST, 1000, 1);
+                    // Wenn 1.
+                    if (highscore != 0 && highscore < DataManager.getInstance()
+                            .getSecondBestHighscore(modulnummer)) {
+                        DataManager dataManager = DataManager.getInstance();
+                        String diff1;
+                        int ver = 0;
+                        if (modulnummer < Modul.easyAnzahl) {
+                            diff1 = "§aEASY ";
+                        } else if (modulnummer < Modul.easyAnzahl + Modul.mediumAnzahl) {
+                            diff1 = "§eMEDIUM ";
+                            ver = Modul.easyAnzahl;
+                        } else if (modulnummer < Modul.easyAnzahl + Modul.mediumAnzahl
+                                + Modul.hardAnzahl) {
+                            diff1 = "§cHARD ";
+                            ver = Modul.easyAnzahl + Modul.mediumAnzahl;
+                        } else {
+                            diff1 = "§5ULTRA ";
+                            ver = Modul.easyAnzahl + Modul.mediumAnzahl
+                                    + Modul.hardAnzahl;
+                        }
+                        DecimalFormat format = new DecimalFormat("#0.000", new DecimalFormatSymbols(Locale.US));
+                        String beatennames = "";
+                        List<String> beatenIdList = new ArrayList<>();
+                        int j = 0;
+                        for (String id : dataManager.getRankedIds(player.getUniqueId().toString(), modulnummer)) {
+                            if (dataManager.getHighscore(id, modulnummer) == dataManager
+                                    .getSecondBestHighscore(modulnummer)) {
+                                if (j > 0) {
+                                    beatennames += "§a,";
+                                }
+
+                                beatennames += "§b" + dataManager.getUsername(id);
+                                beatenIdList.add(id);
+                                j++;
+                            }
+                        }
+                        for (Player players : LobbyManager.getInstance().getLobby(1).getAllPlayers()) {
+                            players.sendMessage("§b" + dataManager.getUsername(player) +
+                                    " §ahat den Rekord bei "
+                                    + diff1 + (modulnummer + 1 - ver) +
+                                    " §avon " + ChatColor.AQUA + beatennames + " §aum §e"
+                                    + format.format(
+                                            (dataManager.getSecondBestHighscore(modulnummer)
+                                                    - dataManager.getHighscore(player, modulnummer)) / 1000d)
+                                    + " §ageschlagen");
+                            player.playSound(player.getLocation(), Sound.FIREWORK_LARGE_BLAST2, 1000, 1);
+                        }
+                        for (String id : beatenIdList) {
+                            Player players = Bukkit.getPlayer(UUID.fromString(id));
+                            if (players != null) {
+                                if (LobbyManager.getInstance().isPlayerInLobby(players, 1)) {
+                                    String breakmsg = "§b" + dataManager.getUsername(player) +
+                                            " §chat deinen Rekord bei "
+                                            + diff + (modulnummer + 1 - ver) +
+                                            " §cum §e"
+                                            + format.format(
+                                                    (dataManager.getSecondBestHighscore(modulnummer)
+                                                            - dataManager.getHighscore(player, modulnummer)) / 1000d)
+                                            + " §cgeschlagen";
+                                    players.sendMessage(breakmsg);
+                                }
+                            }
+                        }
+                    }
+
+                     */
                 } else
                     sender.sendMessage("/jl help");
                 return true;
