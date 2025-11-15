@@ -6,10 +6,7 @@ import org.bukkit.Bukkit;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.Objects;
 import java.util.logging.Level;
 
@@ -44,6 +41,14 @@ public class PostGreSQLManager {
             ps.setInt(2,modulId);
             ps.setInt(3,ticks);
             ps.executeUpdate();
+        } catch (SQLException e) {
+            Bukkit.getLogger().log(Level.SEVERE,e.toString());
+        }
+    }
+
+    public void sendSQL(String sql){
+        try (Statement stmt = connection.createStatement()) {
+            stmt.executeUpdate(sql);
         } catch (SQLException e) {
             Bukkit.getLogger().log(Level.SEVERE,e.toString());
         }

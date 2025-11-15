@@ -1,6 +1,7 @@
 package de.tobs.jumpleague.commands;
 
 
+import de.tobs.jumpleague.data.sql.PostGreSQLManager;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.ChestLoot;
 import de.tobs.jumpleague.JumpLeagueServer;
 import de.tobs.jumpleague.JLWorld;
@@ -33,7 +34,7 @@ import java.util.*;
  * Dev Commands mit /jl
  */
 public class JLCommand implements CommandExecutor {
-
+    private PostGreSQLManager postGreSQLManager;
     /**
      * Definition der Commands
      *
@@ -75,12 +76,15 @@ public class JLCommand implements CommandExecutor {
                     JumpLeagueServer.getInstance().saveConfig();
                     player.sendMessage("Config gespeichert!");
                 } else if (Objects.equals(args[0], "test")) {
+                    /*
                     Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),() ->{
                         Instant start = Instant.now();
                         //Modul.buildModules(WorldGen.getWorld().getSpawnLocation(), 3,3,3,1,1,200,player);
                         Instant end = Instant.now();
                         System.out.println(Duration.between(start, end));
                             });
+
+                     */
                 } else if (Objects.equals(args[0], "modul")) {
                     LobbyManager.getInstance().changeLobby(player, 1);
                 } else if (Objects.equals(args[0], "highscoresound")) {

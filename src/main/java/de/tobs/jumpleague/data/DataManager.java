@@ -25,7 +25,7 @@ import java.util.logging.Level;
 public class DataManager {
     private static DataManager instance;
     private final SqLiteManager sqLiteManager;
-    //private final PostGreSQLManager postGreSQLManager;
+    private final PostGreSQLManager postGreSQLManager;
     private final Map<String, PlayerData> playerDataMap;
     private final AtomicInteger jnrId;
     private Map<Integer,List<String>> rankedIdLists;
@@ -35,7 +35,7 @@ public class DataManager {
      * Er synchronisiert sich bei Erstellung mit den Daten in der DB und erstellt einen Scheduler der regelmaessig die Usernames updatet.
      */
     private DataManager() {
-        //this.postGreSQLManager=new PostGreSQLManager();
+        this.postGreSQLManager=new PostGreSQLManager();
         this.sqLiteManager = new SqLiteManager();
         this.playerDataMap = new HashMap<>();
         this.rankedIdLists = new HashMap<>();
@@ -79,13 +79,22 @@ public class DataManager {
      */
     private void addHighscoresFromDB() {
         try (CachedRowSet cachedRowSet=sqLiteManager.loadHighscoreDataFromDB()){
+            StringBuilder insertTimesSQL= new StringBuilder("INSERT INTO times (uuid,parkour,ticks) VALUES ");
             while (cachedRowSet.next()) {
                 String playerId=cachedRowSet.getString("UUID");
                 int modul=cachedRowSet.getInt("MODULE");
                 int highscore=cachedRowSet.getInt("TIME");
                 playerDataMap.get(playerId).setHighscore(modul, highscore);
-                //postGreSQLManager.insertTime(playerId, modul, highscore/50);
+                insertTimesSQL.append("(('")
+                        .append(playerId)
+                        .append("')::uuid,")
+                        .append(modul)
+                        .append(",")
+                        .append(highscore / 50).append(")").append(",");
             }
+            insertTimesSQL.deleteCharAt(insertTimesSQL.length()-1);
+            insertTimesSQL.append(" ON CONFLICT (uuid,parkour) DO UPDATE SET ticks=EXCLUDED.ticks;");
+            postGreSQLManager.sendSQL(insertTimesSQL.toString());
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
@@ -178,7 +187,7 @@ public class DataManager {
         PlayerData playerData = playerDataMap.get(playerId);
         playerData.setHighscore(modul, highscore);
         sqLiteManager.insertHighscore(playerId,modul,highscore);
-        //postGreSQLManager.insertTime(playerId, modul, highscore/50);
+        postGreSQLManager.insertTime(playerId, modul, highscore/50);
         Bukkit.getLogger().log(Level.INFO,"Spieler: "+playerId+" Modul: "+ modul + " Highscore: " + highscore + " added");
     }
 
