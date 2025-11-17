@@ -1,7 +1,5 @@
 package de.tobs.jumpleague.gui;
 
-import de.tobs.jumpleague.JumpLeagueServer;
-import de.tobs.jumpleague.lobbys.LobbyManager;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
@@ -15,15 +13,12 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.function.Consumer;
 
 public abstract class GUI implements Listener {
     protected final Inventory inventory;
 
-    public GUI(int size,String name) {
+    public GUI(int size, String name) {
         inventory = Bukkit.createInventory(null, size, name);
     }
 
@@ -32,7 +27,7 @@ public abstract class GUI implements Listener {
         if (event.getWhoClicked().getType() != EntityType.PLAYER) return;
         Player player = (Player) event.getWhoClicked();
         if (event.getClickedInventory() == null) return;
-        if(!event.getClickedInventory().getTitle().equals(inventory.getTitle())) return;
+        if (!event.getClickedInventory().getTitle().equals(inventory.getTitle())) return;
         event.setCancelled(true);
         guiAction(player, event.getSlot(), event.getCurrentItem());
     }
@@ -51,7 +46,7 @@ public abstract class GUI implements Listener {
     }
 
     protected ItemStack getGUIItem(Material material, String name, List<String> lore, short color, boolean enchantment) {
-        ItemStack item = new ItemStack(material, 1,color);
+        ItemStack item = new ItemStack(material, 1, color);
         ItemMeta meta = item.getItemMeta();
         assert meta != null;
         meta.setDisplayName(name);

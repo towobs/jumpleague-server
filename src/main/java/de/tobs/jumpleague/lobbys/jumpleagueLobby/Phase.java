@@ -2,9 +2,16 @@ package de.tobs.jumpleague.lobbys.jumpleagueLobby;
 
 import de.tobs.jumpleague.JumpLeagueServer;
 import de.tobs.jumpleague.lobbys.LobbyManager;
-import net.minecraft.server.v1_8_R3.*;
-import org.bukkit.*;
+import net.minecraft.server.v1_8_R3.BlockPosition;
+import net.minecraft.server.v1_8_R3.ChatComponentText;
+import net.minecraft.server.v1_8_R3.Container;
+import net.minecraft.server.v1_8_R3.ContainerEnchantTable;
+import net.minecraft.server.v1_8_R3.EntityPlayer;
+import net.minecraft.server.v1_8_R3.PacketPlayOutOpenWindow;
+import org.bukkit.Bukkit;
+import org.bukkit.DyeColor;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.craftbukkit.v1_8_R3.event.CraftEventFactory;
 import org.bukkit.enchantments.Enchantment;
@@ -26,7 +33,7 @@ public abstract class Phase implements Listener {
 
     protected Phase(JumpLeagueLobby lobby) {
         this.lobby = lobby;
-        this.lobbyId=lobby.getLobbyId();
+        this.lobbyId = lobby.getLobbyId();
     }
 
     public abstract void onEnable();

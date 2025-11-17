@@ -8,7 +8,8 @@ import org.bukkit.entity.Player;
 
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
-import java.util.*;
+import java.util.List;
+import java.util.Locale;
 
 /**
  * JLData
@@ -35,8 +36,8 @@ public class ModulScoreboard extends ScoreboardBuilder {
 
     @Override
     public void update() {
-        if(modulId== ModulLobby.extraId) {
-            setDisplayName(ChatColor.WHITE +"Kürzeste Runde");
+        if (modulId == ModulLobby.extraId) {
+            setDisplayName(ChatColor.WHITE + "Kürzeste Runde");
         } else {
             Modul modul = Modul.getModul(modulId);
             setDisplayName(modul.getDifficulty().getColor() + modul.getDifficulty().name() + " " + (modul.getDiffId() + 1));
@@ -50,10 +51,10 @@ public class ModulScoreboard extends ScoreboardBuilder {
             setScorePre("§6" + format.format(highscore / 1000d), 13);
         }
 
-        for (int i = 10; i > 0 ; i--) {
+        for (int i = 10; i > 0; i--) {
             List<String> rankedIds = DataManager.getInstance().getRankedIds(player.getUniqueId().toString(), modulId);
-            if(rankedIds.size() > 10-i) {
-                String id = rankedIds.get(10-i);
+            if (rankedIds.size() > 10 - i) {
+                String id = rankedIds.get(10 - i);
                 String zeit = format
                         .format(DataManager.getInstance().getHighscore(id, modulId) / 1000d);
                 setScorePre("§6" + zeit + " ", i);

@@ -1,16 +1,19 @@
 package de.tobs.jumpleague.lobbys.modulLobby;
 
-import de.tobs.jumpleague.JumpLeagueServer;
 import de.tobs.jumpleague.JLWorld;
-import de.tobs.jumpleague.data.enums.Modul;
+import de.tobs.jumpleague.JumpLeagueServer;
 import de.tobs.jumpleague.data.DataManager;
+import de.tobs.jumpleague.data.enums.Modul;
 import de.tobs.jumpleague.gui.MainGUI;
 import de.tobs.jumpleague.lobbys.LobbyManager;
 import de.tobs.jumpleague.scoreboard.ModulScoreboard;
-import org.bukkit.*;
+import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
-import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -18,12 +21,10 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -36,9 +37,13 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
-import java.time.Duration;
-import java.time.Instant;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 public class ModulLobbyPlayerSession implements Listener {
@@ -67,7 +72,7 @@ public class ModulLobbyPlayerSession implements Listener {
     private Location[] checkpoints = new Location[9];
     private final int[] cpHighscores = new int[9];
     private int currentCp;
-    private int cpCooldown=0;
+    private int cpCooldown = 0;
 
 
     public ModulLobbyPlayerSession(Player player, int modul, ModulLobby modulLobby) {
@@ -83,23 +88,23 @@ public class ModulLobbyPlayerSession implements Listener {
         scoreboard.setModulId(modul);
         scoreboard.update();
         this.modul = modul;
-        if(modul==ModulLobby.extraId) {
+        if (modul == ModulLobby.extraId) {
             currentCp = 0;
-            this.startLocation=new Location(JLWorld.getWorld(),JLWorld.shortestModulesX+0.5,50,0.5);
-            BlockVector vector = new BlockVector(-0.5,0,-0.5);
-            int i=0;
+            this.startLocation = new Location(JLWorld.getWorld(), JLWorld.shortestModulesX + 0.5, 50, 0.5);
+            BlockVector vector = new BlockVector(-0.5, 0, -0.5);
+            int i = 0;
             for (Modul module : JLWorld.SHORTEST_MODULES) {
                 vector.add(module.getOffset());
-                if(i<checkpoints.length) {
-                    checkpoints[i]=startLocation.clone().add(vector);
+                if (i < checkpoints.length) {
+                    checkpoints[i] = startLocation.clone().add(vector);
                 }
                 i++;
             }
-            this.zielLocation=startLocation.clone().add(vector);
+            this.zielLocation = startLocation.clone().add(vector);
         } else {
             this.startLocation = JLWorld.getWorld().getSpawnLocation().add(0.5 + modul * 100, 0,
                     0.5);
-            BlockVector offset=Modul.getModul(modul).getOffset();
+            BlockVector offset = Modul.getModul(modul).getOffset();
             this.zielLocation = new Location(JLWorld.getWorld(),
                     startLocation.getBlockX() + offset.getBlockX(),
                     startLocation.getBlockY() + offset.getBlockY(),
@@ -206,7 +211,7 @@ public class ModulLobbyPlayerSession implements Listener {
                             for (int i = 1; i < 10; i++) {
                                 Bukkit.getScheduler()
                                         .scheduleSyncDelayedTask(JumpLeagueServer.getInstance(), () -> JumpLeagueServer
-                                                .sendActionBarMessage(player, "§eDie Reset-Position wurde geändert"),
+                                                        .sendActionBarMessage(player, "§eDie Reset-Position wurde geändert"),
                                                 i);
                             }
                         } else
@@ -214,11 +219,11 @@ public class ModulLobbyPlayerSession implements Listener {
                         break;
                     case "§aSpieler sind sichtbar":
                         disableHideItem(player);
-                        hide=true;
+                        hide = true;
                         break;
                     case "§7Spieler sind versteckt":
                         enableHideItem(player);
-                        hide=false;
+                        hide = false;
                         break;
                 }
                 break;
@@ -239,13 +244,13 @@ public class ModulLobbyPlayerSession implements Listener {
         running = false;
         finished = false;
         cpCooldown = 0;
-        if(modul== ModulLobby.extraId) {
-            currentCp=0;
+        if (modul == ModulLobby.extraId) {
+            currentCp = 0;
         }
     }
 
     private void menuItem(Player player) {
-        Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),()->{
+        Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(), () -> {
             player.openInventory(createMenuInventory(player));
         });
     }
@@ -316,85 +321,93 @@ public class ModulLobbyPlayerSession implements Listener {
         if (event.getClickedInventory() == null)
             return;
         int slot = event.getSlot();
-        Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),()->{
+        Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(), () -> {
             switch (event.getView().getTitle()) {
-            case "Modul Training":
-                switch (slot) {
-                    case 0:{
-                        Inventory inv=MainGUI.getInstance().getInventory(player);
-                        Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> player.openInventory(inv));
-                        break;}
-                    case 2:{
-                        Inventory inv = createDifficultyInventory(player, 0, 0);
-                        Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> player.openInventory(inv));
-                        break;}
-                    case 3:{
-                        Inventory inv = createDifficultyInventory(player, 1, 0);
-                        Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> player.openInventory(inv));
-                        break;}
-                    case 4:{
-                        Inventory inv = createDifficultyInventory(player, 2, 0);
-                        Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> player.openInventory(inv));
-                        break;}
-                    case 5:{
-                        Inventory inv = createDifficultyInventory(player, 3, 0);
-                        Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> player.openInventory(inv));
-                        break;}
-                    case 6:{
-                        Inventory inv = createExtraInventory(player);
-                        Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> player.openInventory(inv));
-                        break;}
-                    case 7:{
-                        ItemStack item;
-                        if (event.getCurrentItem().getItemMeta().getDisplayName().equals("§r§bRekorde Ranking")) {
-                            item= getNetherStar("§r§bAlleinige Rekorde Ranking", getSingleRecordLore(player));
-                        } else {
-                            item= rekordeRanking(player);
+                case "Modul Training":
+                    switch (slot) {
+                        case 0: {
+                            Inventory inv = MainGUI.getInstance().getInventory(player);
+                            Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(), () -> player.openInventory(inv));
+                            break;
                         }
-                        event.getClickedInventory().setItem(7, item);
-                        Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),()->{
-                            player.openInventory(event.getClickedInventory());
-                        });
-                        break;}
-                    case 8:{
-                        ItemStack item;
-                        if (event.getCurrentItem().getItemMeta().getDisplayName().equals("§r§bPunkte Ranking")) {
-                            item= getNetherStar("§r§bGesamt-Zeit unter 3h", getGesamtZeitLore(player));
-                        } else {
-                            item = punkteRanking(player);
+                        case 2: {
+                            Inventory inv = createDifficultyInventory(player, 0, 0);
+                            Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(), () -> player.openInventory(inv));
+                            break;
                         }
-                        event.getClickedInventory().setItem(8, item);
-                        Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),()->{
-                            player.openInventory(event.getClickedInventory());
-                        });
+                        case 3: {
+                            Inventory inv = createDifficultyInventory(player, 1, 0);
+                            Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(), () -> player.openInventory(inv));
+                            break;
+                        }
+                        case 4: {
+                            Inventory inv = createDifficultyInventory(player, 2, 0);
+                            Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(), () -> player.openInventory(inv));
+                            break;
+                        }
+                        case 5: {
+                            Inventory inv = createDifficultyInventory(player, 3, 0);
+                            Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(), () -> player.openInventory(inv));
+                            break;
+                        }
+                        case 6: {
+                            Inventory inv = createExtraInventory(player);
+                            Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(), () -> player.openInventory(inv));
+                            break;
+                        }
+                        case 7: {
+                            ItemStack item;
+                            if (event.getCurrentItem().getItemMeta().getDisplayName().equals("§r§bRekorde Ranking")) {
+                                item = getNetherStar("§r§bAlleinige Rekorde Ranking", getSingleRecordLore(player));
+                            } else {
+                                item = rekordeRanking(player);
+                            }
+                            event.getClickedInventory().setItem(7, item);
+                            Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(), () -> {
+                                player.openInventory(event.getClickedInventory());
+                            });
+                            break;
+                        }
+                        case 8: {
+                            ItemStack item;
+                            if (event.getCurrentItem().getItemMeta().getDisplayName().equals("§r§bPunkte Ranking")) {
+                                item = getNetherStar("§r§bGesamt-Zeit unter 3h", getGesamtZeitLore(player));
+                            } else {
+                                item = punkteRanking(player);
+                            }
+                            event.getClickedInventory().setItem(8, item);
+                            Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(), () -> {
+                                player.openInventory(event.getClickedInventory());
+                            });
 
-                        break;}
-                }
-                break;
-            case "Modul auswählen             EASY":
-                modulMenuAction(player, 0, 0, slot, event.getCurrentItem());
-                break;
-            case "Modul auswählen           MEDIUM":
-                modulMenuAction(player,Modul.easyAnzahl, 1, slot, event.getCurrentItem());
-                break;
-            case "Modul auswählen             HARD":
-                modulMenuAction(player, Modul.easyAnzahl
-                        + Modul.mediumAnzahl, 2, slot, event.getCurrentItem());
-                break;
-            case "Modul auswählen            ULTRA":
-                modulMenuAction(player, Modul.easyAnzahl
-                        + Modul.mediumAnzahl
-                        + Modul.hardAnzahl, 3, slot, event.getCurrentItem());
-                break;
-            case "JnR auswählen              EXTRA":
-                switch (slot) {
-                    case 0:
-                        Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> changeModul(player,ModulLobby.extraId));
-                        break;
+                            break;
+                        }
+                    }
+                    break;
+                case "Modul auswählen             EASY":
+                    modulMenuAction(player, 0, 0, slot, event.getCurrentItem());
+                    break;
+                case "Modul auswählen           MEDIUM":
+                    modulMenuAction(player, Modul.easyAnzahl, 1, slot, event.getCurrentItem());
+                    break;
+                case "Modul auswählen             HARD":
+                    modulMenuAction(player, Modul.easyAnzahl
+                            + Modul.mediumAnzahl, 2, slot, event.getCurrentItem());
+                    break;
+                case "Modul auswählen            ULTRA":
+                    modulMenuAction(player, Modul.easyAnzahl
+                            + Modul.mediumAnzahl
+                            + Modul.hardAnzahl, 3, slot, event.getCurrentItem());
+                    break;
+                case "JnR auswählen              EXTRA":
+                    switch (slot) {
+                        case 0:
+                            Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(), () -> changeModul(player, ModulLobby.extraId));
+                            break;
 
-                }
-                break;
-        }
+                    }
+                    break;
+            }
         });
     }
 
@@ -402,11 +415,11 @@ public class ModulLobbyPlayerSession implements Listener {
         switch (currentItem.getType()) {
             case WOOL:
             case STAINED_CLAY:
-                Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> changeModul(player, offset +Integer.parseInt(currentItem.getItemMeta().getDisplayName().substring(4)) - 1));
+                Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(), () -> changeModul(player, offset + Integer.parseInt(currentItem.getItemMeta().getDisplayName().substring(4)) - 1));
                 break;
             case STAINED_GLASS_PANE:
                 if (currentItem.getDurability() == 15) {
-                    Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> player.openInventory(createDifficultyInventory(player, difficulty, slot % 9)));
+                    Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(), () -> player.openInventory(createDifficultyInventory(player, difficulty, slot % 9)));
                 }
                 break;
         }
@@ -420,13 +433,13 @@ public class ModulLobbyPlayerSession implements Listener {
         lore.add("§r§7Persönliche Bestzeit:");
         int latestmoduleHiscore = 0;
         for (int i = 1; i < 10; i++) {
-            ChatColor color=ChatColor.GRAY;
+            ChatColor color = ChatColor.GRAY;
             switch (i) {
                 case 1:
                 case 2:
                 case 3:
-                   color = ChatColor.GREEN;
-                   break;
+                    color = ChatColor.GREEN;
+                    break;
                 case 4:
                 case 5:
                 case 6:
@@ -438,18 +451,18 @@ public class ModulLobbyPlayerSession implements Listener {
                     color = ChatColor.RED;
                     break;
             }
-            if (manager.getHighscore(player, ModulLobby.extraId+i) == 0) {
-                lore.add("§r"+ color+"Modul "+ i +"§7: §r§c---");
+            if (manager.getHighscore(player, ModulLobby.extraId + i) == 0) {
+                lore.add("§r" + color + "Modul " + i + "§7: §r§c---");
             } else {
-                lore.add("§r"+ color +"§7Modul "+ i +"§7: §r§7[§6" + manager.getRank(playerId,ModulLobby.extraId+i) + ".§7] §6"
-                        + format.format((manager.getHighscore(player, ModulLobby.extraId+i)-latestmoduleHiscore) / 1000d));
+                lore.add("§r" + color + "§7Modul " + i + "§7: §r§7[§6" + manager.getRank(playerId, ModulLobby.extraId + i) + ".§7] §6"
+                        + format.format((manager.getHighscore(player, ModulLobby.extraId + i) - latestmoduleHiscore) / 1000d));
             }
-            latestmoduleHiscore = manager.getHighscore(player, ModulLobby.extraId+i);
+            latestmoduleHiscore = manager.getHighscore(player, ModulLobby.extraId + i);
         }
         if (manager.getHighscore(player, ModulLobby.extraId) == 0) {
-            lore.add("§r"+ ChatColor.AQUA+"Finish  "+"§7: §r§c---");
+            lore.add("§r" + ChatColor.AQUA + "Finish  " + "§7: §r§c---");
         } else {
-            lore.add("§r"+ ChatColor.AQUA+"Finish  "+ "§7: §r§7[§6" + manager.getRank(playerId,ModulLobby.extraId) + ".§7] §6"
+            lore.add("§r" + ChatColor.AQUA + "Finish  " + "§7: §r§7[§6" + manager.getRank(playerId, ModulLobby.extraId) + ".§7] §6"
                     + format.format(manager.getHighscore(player, ModulLobby.extraId) / 1000d));
         }
         lore.add("");
@@ -461,7 +474,7 @@ public class ModulLobbyPlayerSession implements Listener {
                     .format(manager.getHighscore(manager.getRankedIds(player.getUniqueId().toString(), ModulLobby.extraId).get(0), ModulLobby.extraId) / 1000d));
             lore.add("§r§7Von:");
             List<String> firsts = manager.getRankedIds(player.getUniqueId().toString(), ModulLobby.extraId);
-            firsts.removeIf(id -> manager.getRank(id,ModulLobby.extraId) != 1);
+            firsts.removeIf(id -> manager.getRank(id, ModulLobby.extraId) != 1);
             if (!Objects.equals(playerId, firsts.get(0))) {
                 Collections.shuffle(firsts);
                 for (int j = 0; j < firsts.size(); j++) {
@@ -489,8 +502,8 @@ public class ModulLobbyPlayerSession implements Listener {
             }
 
         }
-        int color=0;
-        String name=ChatColor.WHITE +"Kürzeste Runde";
+        int color = 0;
+        String name = ChatColor.WHITE + "Kürzeste Runde";
         if (DataManager.getInstance().getHighscore(player, ModulLobby.extraId) != 0) {
             if (DataManager.getInstance()
                     .getRank(playerId, ModulLobby.extraId) == 1) {
@@ -502,14 +515,14 @@ public class ModulLobbyPlayerSession implements Listener {
             inv.setItem(0, getClay(color, name, lore));
         }
         for (int i = 1; i < 9; i++) {
-            inv.setItem(i,getGlassPane(1,"§r"));
+            inv.setItem(i, getGlassPane(1, "§r"));
         }
         return inv;
     }
 
     private Inventory createMenuInventory(Player player) {
         Inventory inv = Bukkit.createInventory(null, 9, "Modul Training");
-        inv.setItem(0, getNavigator("§r§7Navigation",new ArrayList<>()));
+        inv.setItem(0, getNavigator("§r§7Navigation", new ArrayList<>()));
         inv.setItem(2, getWool(5, "§r§aEASY", getDifficultyLore(player, 0), false));
         inv.setItem(3, getWool(4, "§r§eMEDIUM", getDifficultyLore(player, 1), false));
         inv.setItem(4, getWool(14, "§r§cHARD", getDifficultyLore(player, 2), false));
@@ -525,7 +538,7 @@ public class ModulLobbyPlayerSession implements Listener {
                     .format(manager.getHighscore(manager.getRankedIds(player.getUniqueId().toString(), ModulLobby.extraId).get(0), ModulLobby.extraId) / 1000d));
             lore.add("§r§7Von:");
             List<String> firsts = manager.getRankedIds(player.getUniqueId().toString(), ModulLobby.extraId);
-            firsts.removeIf(id -> manager.getRank(id,ModulLobby.extraId) != 1);
+            firsts.removeIf(id -> manager.getRank(id, ModulLobby.extraId) != 1);
             if (!Objects.equals(playerId, firsts.get(0))) {
                 Collections.shuffle(firsts);
                 for (int j = 0; j < firsts.size(); j++) {
@@ -553,7 +566,7 @@ public class ModulLobbyPlayerSession implements Listener {
             }
 
         }
-        inv.setItem(6, getWool(0, "§r"+ChatColor.WHITE +"EXTRA", lore, false));
+        inv.setItem(6, getWool(0, "§r" + ChatColor.WHITE + "EXTRA", lore, false));
         inv.setItem(7, rekordeRanking(player));
         inv.setItem(8, punkteRanking(player));
         return inv;
@@ -604,22 +617,22 @@ public class ModulLobbyPlayerSession implements Listener {
         Collections.swap(ids, 0, ids.indexOf(player.getUniqueId().toString()));
         for (String id : ids.stream().sorted(Comparator.comparingInt(id -> manager.getPunkte(id)))
                 .collect(Collectors.toList())) {
-            int playerpoints=manager.getPunkte(id);
-            String color="  ";
-            if(playerpoints < 2000){
-                color="§a";
-            }else if(playerpoints < 4000){
-                color="§e";
-            }else if(playerpoints < 6000){
-                color="§c";
-            }else if(playerpoints < 8000){
-                color="§5";
-            }else if(playerpoints < 10000){
-                color="§6";
-            }else{
-                color="§b";
+            int playerpoints = manager.getPunkte(id);
+            String color = "  ";
+            if (playerpoints < 2000) {
+                color = "§a";
+            } else if (playerpoints < 4000) {
+                color = "§e";
+            } else if (playerpoints < 6000) {
+                color = "§c";
+            } else if (playerpoints < 8000) {
+                color = "§5";
+            } else if (playerpoints < 10000) {
+                color = "§6";
+            } else {
+                color = "§b";
             }
-            lore.add("§r"+ color + playerpoints + " " + ChatColor.WHITE + manager.getUsername(id));
+            lore.add("§r" + color + playerpoints + " " + ChatColor.WHITE + manager.getUsername(id));
         }
         Collections.reverse(lore);
         if (lore.size() > 10) {
@@ -697,7 +710,7 @@ public class ModulLobbyPlayerSession implements Listener {
         List<String> timelist = ids.stream()
                 .sorted(Comparator.comparingInt(id -> manager.getTimesAll(id)))
                 .collect(Collectors.toList());
-        timelist.removeIf(id -> manager.getTimesAll(id)== 0);
+        timelist.removeIf(id -> manager.getTimesAll(id) == 0);
 
         int time = manager.getTimesAll(playerId);
 
@@ -758,9 +771,9 @@ public class ModulLobbyPlayerSession implements Listener {
         DataManager manager = DataManager.getInstance();
         List<String> ids = manager.getIds();
         Collections.swap(ids, 0, ids.indexOf(player.getUniqueId().toString()));
-        for (String id : ids.stream().sorted(Comparator.comparingInt(id -> manager.getRecords(id,d)))
+        for (String id : ids.stream().sorted(Comparator.comparingInt(id -> manager.getRecords(id, d)))
                 .collect(Collectors.toList())) {
-            lore.add("§r§6" + manager.getRecords(id,d) + " " + ChatColor.WHITE
+            lore.add("§r§6" + manager.getRecords(id, d) + " " + ChatColor.WHITE
                     + manager.getUsername(id));
         }
 
@@ -771,15 +784,15 @@ public class ModulLobbyPlayerSession implements Listener {
         lore.add("");
 
         List<String> timelist = ids.stream()
-                .sorted(Comparator.comparingInt(id -> manager.getTimes(id,d)))
+                .sorted(Comparator.comparingInt(id -> manager.getTimes(id, d)))
                 .collect(Collectors.toList());
-        timelist.removeIf(id -> manager.getTimes(id,d) == 0);
+        timelist.removeIf(id -> manager.getTimes(id, d) == 0);
         int besttime = 0;
 
         if (!timelist.isEmpty()) {
-            besttime = manager.getTimes(timelist.get(0),d);
+            besttime = manager.getTimes(timelist.get(0), d);
         }
-        int time = manager.getTimes(playerId,d);
+        int time = manager.getTimes(playerId, d);
 
         int tbesttime = 0;
         int begin = 0;
@@ -871,7 +884,7 @@ public class ModulLobbyPlayerSession implements Listener {
             bestzeit += timeString.split("\\.")[1];
             lore.add(bestzeit);
         }
-        lore.add(ChatColor.GRAY + "Deine Rekorde: " + ChatColor.GOLD + manager.getRecords(playerId,d));
+        lore.add(ChatColor.GRAY + "Deine Rekorde: " + ChatColor.GOLD + manager.getRecords(playerId, d));
 
         return lore;
     }
@@ -936,7 +949,7 @@ public class ModulLobbyPlayerSession implements Listener {
             if (manager.getHighscore(player, modulNr) == 0) {
                 lore.add("§r§c---");
             } else {
-                lore.add("§r§7[§6" + manager.getRank(playerId,modulNr) + ".§7] §6"
+                lore.add("§r§7[§6" + manager.getRank(playerId, modulNr) + ".§7] §6"
                         + format.format(manager.getHighscore(player, modulNr) / 1000d));
             }
             lore.add("");
@@ -948,7 +961,7 @@ public class ModulLobbyPlayerSession implements Listener {
                         .format(manager.getHighscore(manager.getRankedIds(player.getUniqueId().toString(), modulNr).get(0), modulNr) / 1000d));
                 lore.add("§r§7Von:");
                 List<String> firsts = manager.getRankedIds(player.getUniqueId().toString(), modulNr);
-                firsts.removeIf(id -> manager.getRank(id,modulNr) != 1);
+                firsts.removeIf(id -> manager.getRank(id, modulNr) != 1);
                 if (!Objects.equals(playerId, firsts.get(0))) {
                     Collections.shuffle(firsts);
                     for (int j = 0; j < firsts.size(); j++) {
@@ -979,7 +992,7 @@ public class ModulLobbyPlayerSession implements Listener {
 
             if (DataManager.getInstance().getHighscore(player, modulNr) != 0) {
                 if (DataManager.getInstance()
-                        .getRank(playerId,modulNr) == 1) {
+                        .getRank(playerId, modulNr) == 1) {
                     inv.setItem(i, getWool(color, name, lore, true));
                 } else {
                     inv.setItem(i, getWool(color, name, lore, false));
@@ -1036,7 +1049,7 @@ public class ModulLobbyPlayerSession implements Listener {
         return item;
     }
 
-    private ItemStack getNavigator(String name,List<String> lore) {
+    private ItemStack getNavigator(String name, List<String> lore) {
         ItemStack item = new ItemStack(Material.COMPASS);
         ItemMeta meta = item.getItemMeta();
         assert meta != null;
@@ -1075,8 +1088,8 @@ public class ModulLobbyPlayerSession implements Listener {
         if (ticks == 1) {
             player.playSound(player.getLocation(), Sound.NOTE_PLING, 1000, 1);
         }
-        String time = getTime(ticks-1);
-        if(cpCooldown==0) {
+        String time = getTime(ticks - 1);
+        if (cpCooldown == 0) {
             JumpLeagueServer.sendActionBarMessage(player, time);
         }
 
@@ -1089,24 +1102,24 @@ public class ModulLobbyPlayerSession implements Listener {
         }
         LastLoc = event.getTo();
 
-        if(modul==ModulLobby.extraId) {
-            if(cpCooldown>0) cpCooldown--;
+        if (modul == ModulLobby.extraId) {
+            if (cpCooldown > 0) cpCooldown--;
 
-            if(currentCp<9) {
+            if (currentCp < 9) {
                 if (Math.abs(event.getTo().getX() - checkpoints[currentCp].getX() - 0.5) <= 0.675
                         && Math.abs(event.getTo().getY() - checkpoints[currentCp].getY()) <= 0.25
                         && Math.abs(event.getTo().getZ() - checkpoints[currentCp].getZ() - 0.5) <= 0.675) {
                     player.playSound(player.getLocation(), Sound.LEVEL_UP, 1000, 1);
-                    cpHighscores[currentCp]=(ticks - 1) * 50;
-                    int oldHighscore =DataManager.getInstance().getHighscore(player,modul+currentCp+1);
-                    if(oldHighscore!=0) {
-                        cpCooldown=20;
-                        if(cpHighscores[currentCp]>oldHighscore) {
-                            JumpLeagueServer.sendActionBarMessage(player, getTime(ChatColor.RED+"+",String.valueOf(cpHighscores[currentCp]-oldHighscore)));
-                        }  else if (cpHighscores[currentCp]==oldHighscore){
-                            JumpLeagueServer.sendActionBarMessage(player,ChatColor.GRAY +"0.000");
-                        } else if(cpHighscores[currentCp]<oldHighscore) {
-                            JumpLeagueServer.sendActionBarMessage(player, getTime(ChatColor.GREEN+"-",String.valueOf(oldHighscore-cpHighscores[currentCp])));
+                    cpHighscores[currentCp] = (ticks - 1) * 50;
+                    int oldHighscore = DataManager.getInstance().getHighscore(player, modul + currentCp + 1);
+                    if (oldHighscore != 0) {
+                        cpCooldown = 20;
+                        if (cpHighscores[currentCp] > oldHighscore) {
+                            JumpLeagueServer.sendActionBarMessage(player, getTime(ChatColor.RED + "+", String.valueOf(cpHighscores[currentCp] - oldHighscore)));
+                        } else if (cpHighscores[currentCp] == oldHighscore) {
+                            JumpLeagueServer.sendActionBarMessage(player, ChatColor.GRAY + "0.000");
+                        } else if (cpHighscores[currentCp] < oldHighscore) {
+                            JumpLeagueServer.sendActionBarMessage(player, getTime(ChatColor.GREEN + "-", String.valueOf(oldHighscore - cpHighscores[currentCp])));
                         }
                     }
                     currentCp++;
@@ -1125,7 +1138,7 @@ public class ModulLobbyPlayerSession implements Listener {
     }
 
     private void reachedCheckpoint(Player player, String time) {
-        if(modul==ModulLobby.extraId){
+        if (modul == ModulLobby.extraId) {
             player.sendMessage("§aDu hast die Runde in " + time + " Sekunden §ageschafft");
         } else {
             player.sendMessage("§aDu hast das Modul in " + time + " Sekunden §ageschafft");
@@ -1144,9 +1157,9 @@ public class ModulLobbyPlayerSession implements Listener {
 
     private void newHighscore(Player player, int highscore) {
         DataManager.getInstance().setHighscore(player, modul, highscore);
-        if(modul==ModulLobby.extraId) {
+        if (modul == ModulLobby.extraId) {
             for (int i = 0; i < cpHighscores.length; i++) {
-                DataManager.getInstance().setHighscore(player,modul+1+i,cpHighscores[i]);
+                DataManager.getInstance().setHighscore(player, modul + 1 + i, cpHighscores[i]);
             }
         }
         DataManager.getInstance().updateRankedIds();
@@ -1195,12 +1208,12 @@ public class ModulLobbyPlayerSession implements Listener {
         }
         for (int i = 0; i < beatenIdList.size(); i++) {
             if (i > 0) {
-                if(i!=beatenIdList.size()-1){
+                if (i != beatenIdList.size() - 1) {
                     beatennames += "§a, ";
-                    discordbeatenNames+="**,** ";
+                    discordbeatenNames += "**,** ";
                 } else {
                     beatennames += " §aund ";
-                    discordbeatenNames+=" **und** ";
+                    discordbeatenNames += " **und** ";
                 }
             }
             beatennames += "§b" + dataManager.getUsername(beatenIdList.get(i));
@@ -1208,9 +1221,9 @@ public class ModulLobbyPlayerSession implements Listener {
         }
         String modulName;
         String title;
-        if(modul == ModulLobby.extraId) {
-            modulName ="der " +ChatColor.GOLD +"kürzesten Runde";
-            color=ChatColor.WHITE;
+        if (modul == ModulLobby.extraId) {
+            modulName = "der " + ChatColor.GOLD + "kürzesten Runde";
+            color = ChatColor.WHITE;
             title = "KÜRZESTE RUNDE";
         } else {
             modulName = diff + (modul + 1 - ver);
@@ -1218,7 +1231,7 @@ public class ModulLobbyPlayerSession implements Listener {
         }
         String breakMessage;
         String discordMessage;
-        if(beatenIdList.isEmpty()) {
+        if (beatenIdList.isEmpty()) {
             breakMessage = "§b" + dataManager.getUsername(player) +
                     " §ahat bei "
                     + modulName +
@@ -1226,7 +1239,7 @@ public class ModulLobbyPlayerSession implements Listener {
                     + format.format(
                     (dataManager.getHighscore(player, modul)) / 1000d)
                     + " §aaufgestellt";
-            discordMessage="**" + dataManager.getUsername(player) +
+            discordMessage = "**" + dataManager.getUsername(player) +
                     "** hat eine Zeit von **"
                     + format.format(
                     (dataManager.getHighscore(player, modul)) / 1000d)
@@ -1240,7 +1253,7 @@ public class ModulLobbyPlayerSession implements Listener {
                     (dataManager.getSecondBestHighscore(modul)
                             - dataManager.getHighscore(player, modul)) / 1000d)
                     + " §ageschlagen";
-            discordMessage="**" + dataManager.getUsername(player) +
+            discordMessage = "**" + dataManager.getUsername(player) +
                     "** hat den Rekord von **" + discordbeatenNames + "** um **"
                     + format.format(
                     (dataManager.getSecondBestHighscore(modul)
@@ -1251,7 +1264,7 @@ public class ModulLobbyPlayerSession implements Listener {
             players.sendMessage(breakMessage);
             players.playSound(players.getLocation(), Sound.FIREWORK_LARGE_BLAST2, 1000, 1);
         }
-        discordWebhook(discordMessage, title,color);
+        discordWebhook(discordMessage, title, color);
         for (String id : beatenIdList) {
             Player players = Bukkit.getPlayer(UUID.fromString(id));
             String breakmsg = "§b" + dataManager.getUsername(player) +
@@ -1283,7 +1296,7 @@ public class ModulLobbyPlayerSession implements Listener {
         return time;
     }
 
-    private String getTime(String color,String time) {
+    private String getTime(String color, String time) {
         if (time.length() == 1)
             time = "000" + time;
         if (time.length() == 2)
@@ -1294,26 +1307,26 @@ public class ModulLobbyPlayerSession implements Listener {
         return time;
     }
 
-    private void discordWebhook(String message,String title,ChatColor chatColor) {
+    private void discordWebhook(String message, String title, ChatColor chatColor) {
         int color;
         switch (chatColor) {
             case GREEN:
-                color=Integer.parseInt("55FF55", 16);
+                color = Integer.parseInt("55FF55", 16);
                 break;
             case YELLOW:
-                color=Integer.parseInt("FFFF55", 16);
+                color = Integer.parseInt("FFFF55", 16);
                 break;
             case RED:
-                color=Integer.parseInt("FF5555", 16);
+                color = Integer.parseInt("FF5555", 16);
                 break;
             case DARK_PURPLE:
-                color=Integer.parseInt("AA00AA", 16);
+                color = Integer.parseInt("AA00AA", 16);
                 break;
             case WHITE:
-                color=Integer.parseInt("FFFFFF", 16);
+                color = Integer.parseInt("FFFFFF", 16);
                 break;
             default:
-                color=Integer.parseInt("000000", 16);
+                color = Integer.parseInt("000000", 16);
                 break;
         }
         try {
@@ -1325,14 +1338,15 @@ public class ModulLobbyPlayerSession implements Listener {
             try (final OutputStream outputStream = connection.getOutputStream()) {
                 // Handle backslashes.
                 String preparedCommand = message.replaceAll("\\\\", "");
-                if (preparedCommand.endsWith(" *")) preparedCommand = preparedCommand.substring(0, preparedCommand.length() - 2) + "*";
+                if (preparedCommand.endsWith(" *"))
+                    preparedCommand = preparedCommand.substring(0, preparedCommand.length() - 2) + "*";
 
                 outputStream.write(("{\n" +
                         "  \"embeds\": [\n" +
                         "    {\n" +
-                        "      \"title\": \""+title+"\",\n" +
-                        "      \"description\": \""+ preparedCommand+"  :tada:"+"\",\n" +
-                        "      \"color\": "+color+"\n" +
+                        "      \"title\": \"" + title + "\",\n" +
+                        "      \"description\": \"" + preparedCommand + "  :tada:" + "\",\n" +
+                        "      \"color\": " + color + "\n" +
                         "    }\n" +
                         "  ]\n" +
                         "}").getBytes(StandardCharsets.UTF_8));
@@ -1343,7 +1357,7 @@ public class ModulLobbyPlayerSession implements Listener {
         }
     }
 
-    public boolean getHide(){
+    public boolean getHide() {
         return hide;
     }
 

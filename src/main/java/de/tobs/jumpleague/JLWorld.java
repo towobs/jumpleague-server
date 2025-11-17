@@ -9,16 +9,19 @@ import net.minecraft.server.v1_8_R3.EntityArmorStand;
 import net.minecraft.server.v1_8_R3.PacketPlayOutSpawnEntityLiving;
 import net.minecraft.server.v1_8_R3.WorldServer;
 import org.apache.commons.io.FileUtils;
-import org.bukkit.*;
+import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
+import org.bukkit.Difficulty;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.WorldCreator;
 import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
-import org.bukkit.util.BlockVector;
 
 import java.io.File;
 import java.io.IOException;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.Collection;
 import java.util.logging.Level;
 
@@ -58,7 +61,7 @@ public final class JLWorld {
                     new File(Bukkit.getWorldContainer(), "Welten/JumpLeagueWorld"));
             FileUtils.deleteDirectory(new File(Bukkit.getWorldContainer(), "Void"));
         } catch (IOException e) {
-            Bukkit.getLogger().log(Level.SEVERE,e.toString());
+            Bukkit.getLogger().log(Level.SEVERE, e.toString());
         }
     }
 
@@ -71,7 +74,7 @@ public final class JLWorld {
             FileUtils.deleteDirectory(new File(Bukkit.getWorldContainer(), "JumpLeagueWorld"));
             FileUtils.copyDirectory(new File(Bukkit.getWorldContainer(), "Welten"), Bukkit.getWorldContainer());
         } catch (IOException e) {
-            Bukkit.getLogger().log(Level.SEVERE,e.toString());
+            Bukkit.getLogger().log(Level.SEVERE, e.toString());
         }
 
         World voidWorld = new WorldCreator("JumpLeagueWorld").createWorld();
@@ -88,25 +91,25 @@ public final class JLWorld {
     private static void erstelleServerWelt(World world) {
         world.setSpawnLocation(0, 50, 0);
         world.setDifficulty(Difficulty.PEACEFUL);
-        world.setGameRuleValue("keepInventory","true");
-        world.setGameRuleValue("doMobSpawning","false");
-        world.setGameRuleValue("doFireTick","false");
-        world.setGameRuleValue("randomTickSpeed","0");
+        world.setGameRuleValue("keepInventory", "true");
+        world.setGameRuleValue("doMobSpawning", "false");
+        world.setGameRuleValue("doFireTick", "false");
+        world.setGameRuleValue("randomTickSpeed", "0");
 
         boolean modules = true;
-        if(modules) {
+        if (modules) {
             //Module für Modulserver und ziel Array
             generateAllModulesInOrder(world.getSpawnLocation(), 100);
-            generateShortestModules(new Location(world, shortestModulesX,50,0));
+            generateShortestModules(new Location(world, shortestModulesX, 50, 0));
         } else {
             //MainLobby, WarteLobby und DM Lobby
-            FaweUtil.loadAndPaste("Map/MainLobby.schematic",world.getSpawnLocation().add(1000000,0,0));
+            FaweUtil.loadAndPaste("Map/MainLobby.schematic", world.getSpawnLocation().add(1000000, 0, 0));
             for (int i = 0; i < 50; i++) {
                 System.out.println(i);
-                FaweUtil.loadAndPaste("Map/WarteLobby.schematic",world.getSpawnLocation().add(1100000,0,10000*i));
-                FaweUtil.loadAndPaste("Map/Dust2.schematic",world.getSpawnLocation().add(1200000,0,10000*i));
-                FaweUtil.loadAndPaste("Map/Mystic.schematic",world.getSpawnLocation().add(1300000,0,10000*i));
-                FaweUtil.loadAndPaste("Map/Raid.schematic",world.getSpawnLocation().add(1400000,0,10000*i));
+                FaweUtil.loadAndPaste("Map/WarteLobby.schematic", world.getSpawnLocation().add(1100000, 0, 10000 * i));
+                FaweUtil.loadAndPaste("Map/Dust2.schematic", world.getSpawnLocation().add(1200000, 0, 10000 * i));
+                FaweUtil.loadAndPaste("Map/Mystic.schematic", world.getSpawnLocation().add(1300000, 0, 10000 * i));
+                FaweUtil.loadAndPaste("Map/Raid.schematic", world.getSpawnLocation().add(1400000, 0, 10000 * i));
             }
         }
     }
@@ -114,17 +117,17 @@ public final class JLWorld {
     private static void generateAllModulesInOrder(Location pasteLocation, int xOffset) {
         for (Modul modul : Modul.VALUES) {
             FaweUtil.loadAndPaste(modul.getPath(), pasteLocation);
-            FaweUtil.setBlock(Material.WOOD_PLATE,pasteLocation);
-            FaweUtil.setBlock(Material.GOLD_BLOCK,pasteLocation.subtract(0, 1, 0));
+            FaweUtil.setBlock(Material.WOOD_PLATE, pasteLocation);
+            FaweUtil.setBlock(Material.GOLD_BLOCK, pasteLocation.subtract(0, 1, 0));
             pasteLocation.add(xOffset, 1, 0);
         }
     }
-    
+
     public static void hologram(String text, Location pasteLocation, double ver, Collection<? extends Player> players) {
         // ArmorStand
-        WorldServer s=((CraftWorld) pasteLocation.getWorld()).getHandle();
+        WorldServer s = ((CraftWorld) pasteLocation.getWorld()).getHandle();
         EntityArmorStand as = new EntityArmorStand(s);
-        as.setLocation(pasteLocation.getBlockX()+0.5d,pasteLocation.getBlockY()+1-ver,pasteLocation.getBlockZ()+3.5d,pasteLocation.getYaw(),pasteLocation.getPitch());
+        as.setLocation(pasteLocation.getBlockX() + 0.5d, pasteLocation.getBlockY() + 1 - ver, pasteLocation.getBlockZ() + 3.5d, pasteLocation.getYaw(), pasteLocation.getPitch());
         as.setSmall(true);
         as.setGravity(false); // Make sure it doesn't fall
         as.setInvisible(true);
@@ -132,7 +135,7 @@ public final class JLWorld {
         as.setCustomNameVisible(true); // This makes the text appear no matter if your looking at the entity or not
         PacketPlayOutSpawnEntityLiving packet = new PacketPlayOutSpawnEntityLiving(as);
         for (Player player : players) {
-            ((CraftPlayer)player).getHandle().playerConnection.sendPacket(packet);
+            ((CraftPlayer) player).getHandle().playerConnection.sendPacket(packet);
         }
     }
 
@@ -140,29 +143,29 @@ public final class JLWorld {
 
         for (Modul modul : SHORTEST_MODULES) {
             FaweUtil.loadAndPaste(modul.getPath(), pasteLocation);
-            FaweUtil.setBlock(Material.WOOD_PLATE,pasteLocation);
-            FaweUtil.setBlock(Material.GOLD_BLOCK,pasteLocation.subtract(0, 1, 0));
+            FaweUtil.setBlock(Material.WOOD_PLATE, pasteLocation);
+            FaweUtil.setBlock(Material.GOLD_BLOCK, pasteLocation.subtract(0, 1, 0));
             pasteLocation.add(0, 1, 0);
             pasteLocation.add(modul.getOffset());
         }
     }
 
-    public static void generateModules(JumpLeagueLobby lobby,Location originLocation,Player host) {
-        Modul[] module=Modul.randomModule(lobby.getEasy(),lobby.getMedium(),lobby.getHard(),lobby.getUltra());
+    public static void generateModules(JumpLeagueLobby lobby, Location originLocation, Player host) {
+        Modul[] module = Modul.randomModule(lobby.getEasy(), lobby.getMedium(), lobby.getHard(), lobby.getUltra());
         int maxX = 0;
-        float prozent=0;
-        JumpLeagueServer.sendActionBarMessage(host,ChatColor.YELLOW + "Generiere Module ");
+        float prozent = 0;
+        JumpLeagueServer.sendActionBarMessage(host, ChatColor.YELLOW + "Generiere Module ");
         Collection<? extends Player> players = lobby.getAllPlayers();
-        int[][][] blocks = new int[3][lobby.getEasy()+lobby.getMedium()+lobby.getHard()+lobby.getUltra()+1][lobby.getSpielerAnzahl()];
-        int[] fall=new int[lobby.getEasy()+lobby.getMedium()+lobby.getHard()+lobby.getUltra()];
-        for(int i = 0; i < lobby.getSpielerAnzahl(); i++) {
-            Location pasteLocation= originLocation.clone();
-            pasteLocation.setX((maxX +19)*i + pasteLocation.getBlockX());
+        int[][][] blocks = new int[3][lobby.getEasy() + lobby.getMedium() + lobby.getHard() + lobby.getUltra() + 1][lobby.getSpielerAnzahl()];
+        int[] fall = new int[lobby.getEasy() + lobby.getMedium() + lobby.getHard() + lobby.getUltra()];
+        for (int i = 0; i < lobby.getSpielerAnzahl(); i++) {
+            Location pasteLocation = originLocation.clone();
+            pasteLocation.setX((maxX + 19) * i + pasteLocation.getBlockX());
             blocks[0][0][i] = pasteLocation.getBlockX();
             blocks[1][0][i] = pasteLocation.getBlockY();
-            blocks[2][0][i]= pasteLocation.getBlockZ();
-            float  prozentTeil = 100f / lobby.getSpielerAnzahl() / (lobby.getEasy()+lobby.getMedium()+lobby.getHard()+lobby.getUltra());
-            int j=0;
+            blocks[2][0][i] = pasteLocation.getBlockZ();
+            float prozentTeil = 100f / lobby.getSpielerAnzahl() / (lobby.getEasy() + lobby.getMedium() + lobby.getHard() + lobby.getUltra());
+            int j = 0;
             for (Modul modul : module) {
                 Clipboard clipboard = FaweUtil.loadAndPaste(modul.getPath(), pasteLocation).getClipboard();
                 assert clipboard != null;
@@ -190,18 +193,18 @@ public final class JLWorld {
                     FaweUtil.loadAndPaste("checkpoint.schematic", pasteLocation);
                 }
                 pasteLocation.add(modul.getOffset());
-                blocks[0][j+1][i] = pasteLocation.getBlockX();
-                blocks[1][j+1][i] = pasteLocation.getBlockY();
-                blocks[2][j+1][i] = pasteLocation.getBlockZ();
-                prozent+= prozentTeil;
+                blocks[0][j + 1][i] = pasteLocation.getBlockX();
+                blocks[1][j + 1][i] = pasteLocation.getBlockY();
+                blocks[2][j + 1][i] = pasteLocation.getBlockZ();
+                prozent += prozentTeil;
                 j++;
             }
         }
 
         lobby.setBlocks(blocks);
         lobby.setFall(fall);
-        lobby.setLootChests(ChestLoot.getChests(lobby.getEasy(),lobby.getMedium(),lobby.getHard(),lobby.getUltra(),lobby.getSpielerAnzahl()));
-        JumpLeagueServer.sendActionBarMessage(host,ChatColor.GREEN + "Module generiert");
+        lobby.setLootChests(ChestLoot.getChests(lobby.getEasy(), lobby.getMedium(), lobby.getHard(), lobby.getUltra(), lobby.getSpielerAnzahl()));
+        JumpLeagueServer.sendActionBarMessage(host, ChatColor.GREEN + "Module generiert");
     }
 
     public static World getWorld() {

@@ -1,13 +1,17 @@
 package de.tobs.jumpleague.lobbys.jumpleagueLobby;
 
-import de.tobs.jumpleague.JumpLeagueServer;
 import de.tobs.jumpleague.JLWorld;
+import de.tobs.jumpleague.JumpLeagueServer;
 import de.tobs.jumpleague.data.enums.PvPArena;
 import de.tobs.jumpleague.gui.MainGUI;
 import de.tobs.jumpleague.lobbys.LobbyManager;
 import de.tobs.jumpleague.scoreboard.PreGameScoreboard;
 import de.tobs.jumpleague.timer.Countdown;
-import org.bukkit.*;
+import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
+import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -31,9 +35,9 @@ import java.util.Objects;
 
 public class PreGamePhase extends Phase {
 
-    private final Location preGameSpawn = JLWorld.getWorld().getSpawnLocation().add(1100000,0,0);
-    private PreGameScoreboard scoreboard=null;
-    private boolean starting=false;
+    private final Location preGameSpawn = JLWorld.getWorld().getSpawnLocation().add(1100000, 0, 0);
+    private PreGameScoreboard scoreboard = null;
+    private boolean starting = false;
 
     protected PreGamePhase(JumpLeagueLobby lobby) {
         super(lobby);
@@ -43,7 +47,7 @@ public class PreGamePhase extends Phase {
     @Override
     public void onEnable() {
         JumpLeagueLobby lobby = (JumpLeagueLobby) LobbyManager.getInstance().getLobby(lobbyId);
-        if(lobby != null){
+        if (lobby != null) {
             /*
             if(lobby.getPvpId()!=-1) {
                 switch (lobby.getPvpArena()) {
@@ -87,7 +91,7 @@ public class PreGamePhase extends Phase {
                 player.teleport(preGameSpawn);
                 giveNavigator(player);
                 giveConfigItems(player);
-                if(scoreboard==null) this.scoreboard=new PreGameScoreboard(player,lobbyId);
+                if (scoreboard == null) this.scoreboard = new PreGameScoreboard(player, lobbyId);
                 player.setScoreboard(scoreboard.getScoreboard());
                 scoreboard.update();
                 for (Player hidePlayers : lobby.getAllPlayers()) {
@@ -111,7 +115,7 @@ public class PreGamePhase extends Phase {
         player.teleport(preGameSpawn);
         giveNavigator(player);
         giveConfigItems(player);
-        if(scoreboard==null) this.scoreboard=new PreGameScoreboard(player,lobbyId);
+        if (scoreboard == null) this.scoreboard = new PreGameScoreboard(player, lobbyId);
         player.setScoreboard(scoreboard.getScoreboard());
         scoreboard.update();
     }
@@ -136,18 +140,18 @@ public class PreGamePhase extends Phase {
 
     @Override
     public void leaveLobby(Player player) {
-        Bukkit.getScheduler().runTaskLater(JumpLeagueServer.getInstance(),()->{
+        Bukkit.getScheduler().runTaskLater(JumpLeagueServer.getInstance(), () -> {
             scoreboard.resetScores();
             scoreboard.update();
-        },5L);
+        }, 5L);
     }
 
     public void start(Player player) {
-        if(starting) {
-            player.sendMessage(ChatColor.RED +"Die Runde wurde bereits gestartet");
+        if (starting) {
+            player.sendMessage(ChatColor.RED + "Die Runde wurde bereits gestartet");
             return;
         }
-        starting=true;
+        starting = true;
         for (Player allPlayer : lobby.getAllPlayers()) {
             allPlayer.getInventory().clear(0);
             allPlayer.getInventory().clear(4);
@@ -161,7 +165,7 @@ public class PreGamePhase extends Phase {
 
         lobby.setSpielerAnzahl(i);
         lobby.newJnrId();
-        Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),() ->{
+        Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(), () -> {
             Instant start = Instant.now();
             /*
             JumpLeagueServer.getInstance().getChunkManager().loadChunkRegion(625000-13+(100* lobby.getJnrId()),625000+12+(4*lobby.getSpielerAnzahl())+(100* lobby.getJnrId()),-12,45);
@@ -179,17 +183,17 @@ public class PreGamePhase extends Phase {
             }
 
              */
-            JLWorld.generateModules(lobby,JLWorld.getWorld().getSpawnLocation().add(10000000 + 1600 * lobby.getJnrId(), 0, 0),player);
+            JLWorld.generateModules(lobby, JLWorld.getWorld().getSpawnLocation().add(10000000 + 1600 * lobby.getJnrId(), 0, 0), player);
             //JumpLeagueModule.buildModules(WorldGen.getWorld().getSpawnLocation(), 3,3,3,1, spielerAnzahl,lobby.getJnrId(),player);
             Instant end = Instant.now();
             System.out.println(Duration.between(start, end));
-            new Countdown(5,0L, "§bDie Runde startet in §e", " §bSekunden", "§bDie Runde beginnt!", lobbyId) {
+            new Countdown(5, 0L, "§bDie Runde startet in §e", " §bSekunden", "§bDie Runde beginnt!", lobbyId) {
                 @Override
                 public void countdownAction() {
-                    if(!lobby.getAllPlayers().isEmpty()) {
+                    if (!lobby.getAllPlayers().isEmpty()) {
                         lobby.nextPhase();
                     } else {
-                        starting=false;
+                        starting = false;
                         lobby.getDataManager().reset();
                     }
                 }
@@ -270,10 +274,10 @@ public class PreGamePhase extends Phase {
 
     private Inventory createMapInventory() {
         Inventory inv = Bukkit.createInventory(null, 9, "Map auswählen");
-        List<String> dust2Lore=new ArrayList<>();
-        List<String> mysticLore=new ArrayList<>();
-        List<String> raidLore=new ArrayList<>();
-        switch(lobby.getPvpArena()){
+        List<String> dust2Lore = new ArrayList<>();
+        List<String> mysticLore = new ArrayList<>();
+        List<String> raidLore = new ArrayList<>();
+        switch (lobby.getPvpArena()) {
             case Dust2:
                 dust2Lore.add("ausgewählt");
                 break;
@@ -284,9 +288,9 @@ public class PreGamePhase extends Phase {
                 raidLore.add("ausgewählt");
                 break;
         }
-        inv.setItem(2, getGUIItem(Material.SANDSTONE, ChatColor.RESET.toString()+ChatColor.GRAY +"Dust 2",dust2Lore,(short) 1,lobby.getPvpArena()==PvPArena.Dust2));
-        inv.setItem(4, getGUIItem(Material.SMOOTH_BRICK, ChatColor.RESET.toString()+ChatColor.GRAY+"Mystic",mysticLore,lobby.getPvpArena()==PvPArena.Mystic));
-        inv.setItem(6, getGUIItem(Material.WOOL, ChatColor.RESET.toString()+ChatColor.GRAY+"Raid",raidLore, (short) 7,lobby.getPvpArena()==PvPArena.Raid));
+        inv.setItem(2, getGUIItem(Material.SANDSTONE, ChatColor.RESET.toString() + ChatColor.GRAY + "Dust 2", dust2Lore, (short) 1, lobby.getPvpArena() == PvPArena.Dust2));
+        inv.setItem(4, getGUIItem(Material.SMOOTH_BRICK, ChatColor.RESET.toString() + ChatColor.GRAY + "Mystic", mysticLore, lobby.getPvpArena() == PvPArena.Mystic));
+        inv.setItem(6, getGUIItem(Material.WOOL, ChatColor.RESET.toString() + ChatColor.GRAY + "Raid", raidLore, (short) 7, lobby.getPvpArena() == PvPArena.Raid));
         return inv;
     }
 
@@ -304,29 +308,29 @@ public class PreGamePhase extends Phase {
             case "Map auswählen":
                 switch (event.getSlot()) {
                     case 2:
-                        if(lobby.getPvpArena()!=PvPArena.Dust2){
+                        if (lobby.getPvpArena() != PvPArena.Dust2) {
                             lobby.setPvpArena(PvPArena.Dust2);
                             scoreboard.update();
                         } else {
-                           player.sendMessage(ChatColor.RED +"Diese Map ist bereits ausgewählt");
+                            player.sendMessage(ChatColor.RED + "Diese Map ist bereits ausgewählt");
                         }
                         player.closeInventory();
                         break;
                     case 4:
-                        if(lobby.getPvpArena()!=PvPArena.Mystic){
-                        lobby.setPvpArena(PvPArena.Mystic);
-                        scoreboard.update();
+                        if (lobby.getPvpArena() != PvPArena.Mystic) {
+                            lobby.setPvpArena(PvPArena.Mystic);
+                            scoreboard.update();
                         } else {
-                            player.sendMessage(ChatColor.RED +"Diese Map ist bereits ausgewählt");
+                            player.sendMessage(ChatColor.RED + "Diese Map ist bereits ausgewählt");
                         }
                         player.closeInventory();
                         break;
                     case 6:
-                        if(lobby.getPvpArena()!=PvPArena.Raid){
-                        lobby.setPvpArena(PvPArena.Raid);
-                        scoreboard.update();
+                        if (lobby.getPvpArena() != PvPArena.Raid) {
+                            lobby.setPvpArena(PvPArena.Raid);
+                            scoreboard.update();
                         } else {
-                            player.sendMessage(ChatColor.RED +"Diese Map ist bereits ausgewählt");
+                            player.sendMessage(ChatColor.RED + "Diese Map ist bereits ausgewählt");
                         }
                         player.closeInventory();
                         break;
@@ -343,8 +347,8 @@ public class PreGamePhase extends Phase {
         event.setCancelled(true);
     }
 
-    public void giveConfigItems(Player player){
-        if(Objects.equals(player.getUniqueId().toString(), lobby.getHostId()) || Objects.equals(player.getUniqueId().toString(), lobby.getModId())) {
+    public void giveConfigItems(Player player) {
+        if (Objects.equals(player.getUniqueId().toString(), lobby.getHostId()) || Objects.equals(player.getUniqueId().toString(), lobby.getModId())) {
             giveMapSelect(player);
             giveStartItem(player);
         } else {
@@ -370,7 +374,7 @@ public class PreGamePhase extends Phase {
     }
 
     private ItemStack getGUIItem(Material material, String name, List<String> lore, short color, boolean enchantment) {
-        ItemStack item = new ItemStack(material, 1,color);
+        ItemStack item = new ItemStack(material, 1, color);
         ItemMeta meta = item.getItemMeta();
         assert meta != null;
         meta.setDisplayName(name);

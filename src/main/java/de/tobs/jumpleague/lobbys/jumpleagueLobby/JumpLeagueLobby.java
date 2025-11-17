@@ -12,7 +12,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
 import org.bukkit.inventory.Inventory;
 
-import java.util.*;
+import java.util.Collection;
+import java.util.Objects;
+import java.util.UUID;
 
 public class JumpLeagueLobby extends Lobby {
     private Phase currentPhase;
@@ -34,16 +36,16 @@ public class JumpLeagueLobby extends Lobby {
     public JumpLeagueLobby(int lobbyId, String hostId) {
         super(lobbyId, LobbyType.JL);
         this.hostId = hostId;
-        this.allowJoining=true;
+        this.allowJoining = true;
         dataManager = new LobbyDataManager();
-        modId= null;
-        pvpArena=PvPArena.Dust2;
-        jnrId=-1;
-        easy=3;
-        medium=3;
-        hard=3;
-        ultra=1;
-        spielerAnzahl=0;
+        modId = null;
+        pvpArena = PvPArena.Dust2;
+        jnrId = -1;
+        easy = 3;
+        medium = 3;
+        hard = 3;
+        ultra = 1;
+        spielerAnzahl = 0;
         setPhase(new PreGamePhase(this));
     }
 
@@ -59,14 +61,14 @@ public class JumpLeagueLobby extends Lobby {
     public void leaveLobby(Player player) {
         super.leaveLobby(player);
         currentPhase.leaveLobby(player);
-        if(Objects.equals(player.getUniqueId().toString(), modId) ||(modId==null && Objects.equals(player.getUniqueId().toString(), hostId))) {
+        if (Objects.equals(player.getUniqueId().toString(), modId) || (modId == null && Objects.equals(player.getUniqueId().toString(), hostId))) {
             for (Player players : getAllPlayers()) {
-                if(!Objects.equals(players.getUniqueId().toString(), modId) && !Objects.equals(players.getUniqueId().toString(), hostId)){
+                if (!Objects.equals(players.getUniqueId().toString(), modId) && !Objects.equals(players.getUniqueId().toString(), hostId)) {
                     setModId(players.getUniqueId().toString());
                     return;
                 }
             }
-            modId=null;
+            modId = null;
         }
         LobbyManager.getInstance().getLobby(lobbyId).getAllPlayers().stream().filter(p -> !Objects.equals(p.getUniqueId().toString(), player.getUniqueId().toString()))
                 .forEach(p -> p.sendMessage("§7« §b" + player.getName() + " §7hat die Runde verlassen"));
@@ -113,14 +115,14 @@ public class JumpLeagueLobby extends Lobby {
     public void setJoiningAllowed(boolean allowJoining) {
         this.allowJoining = allowJoining;
         for (Player player : getAllPlayers()) {
-            if(isJoiningAllowed()) {
-                JumpLeagueServer.sendActionBarMessage(player, ChatColor.GREEN+"open");
+            if (isJoiningAllowed()) {
+                JumpLeagueServer.sendActionBarMessage(player, ChatColor.GREEN + "open");
             } else {
-                JumpLeagueServer.sendActionBarMessage(player, ChatColor.RED +"closed");
+                JumpLeagueServer.sendActionBarMessage(player, ChatColor.RED + "closed");
             }
         }
-        if(isInPhase(PreGamePhase.class)) {
-            ((PreGamePhase)getCurrentPhase()).getScoreboard().update();
+        if (isInPhase(PreGamePhase.class)) {
+            ((PreGamePhase) getCurrentPhase()).getScoreboard().update();
         }
     }
 
@@ -139,7 +141,7 @@ public class JumpLeagueLobby extends Lobby {
     public void setPvpArena(PvPArena pvpArena) {
         this.pvpArena = pvpArena;
         for (Player players : getAllPlayers()) {
-            players.sendMessage(ChatColor.GREEN +"Die Deathmatch-Map ist nun "+ ChatColor.YELLOW + pvpArena.name());
+            players.sendMessage(ChatColor.GREEN + "Die Deathmatch-Map ist nun " + ChatColor.YELLOW + pvpArena.name());
         }
     }
 
@@ -148,13 +150,13 @@ public class JumpLeagueLobby extends Lobby {
         players.removeIf(player -> Objects.equals(player.getUniqueId().toString(), this.modId));
         this.modId = modId;
         for (Player player : players) {
-            if(Objects.equals(player.getUniqueId().toString(), modId)){
+            if (Objects.equals(player.getUniqueId().toString(), modId)) {
                 player.sendMessage(ChatColor.YELLOW + "Du" + ChatColor.GREEN + " bist jetzt Teil der Rundenleitung");
             } else {
                 player.sendMessage(ChatColor.YELLOW + Bukkit.getPlayer(UUID.fromString(modId)).getName() + ChatColor.GREEN + " ist jetzt Teil der Rundenleitung");
             }
-            if(isInPhase(PreGamePhase.class)){
-                PreGamePhase phase= (PreGamePhase) getCurrentPhase();
+            if (isInPhase(PreGamePhase.class)) {
+                PreGamePhase phase = (PreGamePhase) getCurrentPhase();
                 phase.giveConfigItems(player);
             }
         }
@@ -168,22 +170,22 @@ public class JumpLeagueLobby extends Lobby {
         this.jnrId = DataManager.getInstance().getJnrId();
     }
 
-    public int[] getCpBlock(int modul, int row){
-        int[] block= new int[3];
-        block[0] =blocks[0][modul][row];
-        block[1] =blocks[1][modul][row];
-        block[2] =blocks[2][modul][row];
+    public int[] getCpBlock(int modul, int row) {
+        int[] block = new int[3];
+        block[0] = blocks[0][modul][row];
+        block[1] = blocks[1][modul][row];
+        block[2] = blocks[2][modul][row];
         return block;
     }
 
-    public int getResetLevel(int modul){
-        if(modul==10){
+    public int getResetLevel(int modul) {
+        if (modul == 10) {
             modul--;
         }
         return fall[modul];
     }
 
-    public Inventory getLootChest(int modul, int row){
+    public Inventory getLootChest(int modul, int row) {
         return lootChests[row][modul];
     }
 

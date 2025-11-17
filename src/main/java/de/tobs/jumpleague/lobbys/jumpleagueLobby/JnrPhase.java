@@ -1,13 +1,19 @@
 package de.tobs.jumpleague.lobbys.jumpleagueLobby;
 
-import de.tobs.jumpleague.JumpLeagueServer;
 import de.tobs.jumpleague.JLWorld;
+import de.tobs.jumpleague.JumpLeagueServer;
 import de.tobs.jumpleague.gui.MainGUI;
 import de.tobs.jumpleague.lobbys.LobbyManager;
 import de.tobs.jumpleague.scoreboard.JnrScoreboard;
 import de.tobs.jumpleague.timer.Countdown;
 import de.tobs.jumpleague.timer.Timer;
-import org.bukkit.*;
+import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
+import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.SkullType;
+import org.bukkit.Sound;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -17,7 +23,12 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.player.*;
+import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerInteractAtEntityEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerPickupItemEvent;
+import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -32,13 +43,13 @@ public class JnrPhase extends Phase {
     private final LobbyDataManager dataManager;
     private final Timer timer;
     private Countdown countdown;
-    private JnrScoreboard scoreboard =null;
-    private boolean finish=false;
+    private JnrScoreboard scoreboard = null;
+    private boolean finish = false;
     private boolean pvp;
 
     protected JnrPhase(JumpLeagueLobby lobby) {
         super(lobby);
-        this.pvp=true;
+        this.pvp = true;
         specSpawn = new Location(JLWorld.getWorld(),
                 lobby.getCpBlock(0, 0)[0] + 0.5,
                 lobby.getCpBlock(0, 0)[1],
@@ -59,14 +70,14 @@ public class JnrPhase extends Phase {
     public void onEnable() {
         int i = 0;
         for (Player player : lobby.getAllPlayers()) {
-            if(i ==0) {
-                scoreboard = new JnrScoreboard(player,lobbyId);
-                Team specTeam =scoreboard.getScoreboard().registerNewTeam("Spectator");
-                specTeam.setPrefix(ChatColor.ITALIC+ ""+ChatColor.GRAY);
+            if (i == 0) {
+                scoreboard = new JnrScoreboard(player, lobbyId);
+                Team specTeam = scoreboard.getScoreboard().registerNewTeam("Spectator");
+                specTeam.setPrefix(ChatColor.ITALIC + "" + ChatColor.GRAY);
                 specTeam.setNameTagVisibility(NameTagVisibility.NEVER); //vielleicht anders
                 specTeam.setCanSeeFriendlyInvisibles(true);
             }
-            if(dataManager.isPlayer(player)) {
+            if (dataManager.isPlayer(player)) {
                 player.getInventory().clear();
                 player.setSaturation(Float.MAX_VALUE);
                 player.getInventory().setHelmet(unbr(Material.LEATHER_HELMET));
@@ -92,7 +103,7 @@ public class JnrPhase extends Phase {
                 setSpec(player);
             }
         }
-        countdown = new Countdown(5,i, "", "", "", lobbyId) {
+        countdown = new Countdown(5, i, "", "", "", lobbyId) {
             @Override
             public void countdownAction() {
                 dataManager.setAllPlayerModules(1);
@@ -103,13 +114,13 @@ public class JnrPhase extends Phase {
 
     @Override
     public void onDisable() {
-        if(countdown!=null) {
+        if (countdown != null) {
             countdown.stop();
         }
-        if(timer!=null && timer.isRunning()) {
+        if (timer != null && timer.isRunning()) {
             timer.stop();
         }
-        if(scoreboard!=null) {
+        if (scoreboard != null) {
             scoreboard.stop();
         }
         for (Player players : lobby.getAllPlayers()) {
@@ -122,7 +133,7 @@ public class JnrPhase extends Phase {
         setSpec(player);
     }
 
-    private void setSpec(Player player){
+    private void setSpec(Player player) {
         player.setGameMode(GameMode.ADVENTURE);
         player.getInventory().clear();
         player.getInventory().setHelmet(null);
@@ -138,7 +149,7 @@ public class JnrPhase extends Phase {
         player.sendTitle("", null);
         giveNavigator(player);
         giveSpecItem(player);
-        player.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY,Integer.MAX_VALUE,0,false,false));
+        player.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, Integer.MAX_VALUE, 0, false, false));
         Team specTeam = scoreboard.getScoreboard().getTeam("Spectator");
         specTeam.addPlayer(player);
         for (Player players : lobby.getAllPlayers()) {
@@ -157,20 +168,20 @@ public class JnrPhase extends Phase {
 
     @Override
     public void leaveLobby(Player player) {
-        if(!dataManager.isPlayer(player)) return;
+        if (!dataManager.isPlayer(player)) return;
         dataManager.removePlayer(player);
         scoreboard.resetScores();
         scoreboard.update();
         //Runde bei keinem Spieler stoppen
-        if(dataManager.size()==0){
-            pvp=false;
+        if (dataManager.size() == 0) {
+            pvp = false;
             lobby.nextPhase();
         }
     }
 
     @Override
     public Phase getNextPhase() {
-        if(pvp){
+        if (pvp) {
             return new PvPPhase(lobby);
         } else return new PreGamePhase(lobby);
     }
@@ -181,14 +192,14 @@ public class JnrPhase extends Phase {
         if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
         //Spec rausfiltern
-        if(!dataManager.isPlayer(player)) return;
+        if (!dataManager.isPlayer(player)) return;
 
         int reihe = dataManager.getModulRow(player);
         int modul = dataManager.getModul(player);
         int fails = dataManager.getFails(player);
         //Kein Bewegen beim Countdown
         if (modul == 0) {
-            int[] block = lobby.getCpBlock(modul,reihe);
+            int[] block = lobby.getCpBlock(modul, reihe);
             if (player.getLocation().getBlockZ() > block[2]) {
                 event.setTo(event.getFrom().subtract(0, 0, 0.1));
             }
@@ -204,24 +215,24 @@ public class JnrPhase extends Phase {
         }
 
         //Reset bei Fail
-        if (modul >0 && player.getLocation().getY() <= lobby.getResetLevel(modul-1)) {
+        if (modul > 0 && player.getLocation().getY() <= lobby.getResetLevel(modul - 1)) {
             player.playSound(player.getLocation(), Sound.LAVA_POP, 1000, 1);
-            if(modul < 11) {
-                player.teleport(new Location(player.getWorld(), lobby.getCpBlock(modul-1,reihe)[0] + 0.5, lobby.getCpBlock(modul-1,reihe)[1], lobby.getCpBlock(modul-1,reihe)[2] + 0.5));
-                dataManager.setFails(player,fails+1);
+            if (modul < 11) {
+                player.teleport(new Location(player.getWorld(), lobby.getCpBlock(modul - 1, reihe)[0] + 0.5, lobby.getCpBlock(modul - 1, reihe)[1], lobby.getCpBlock(modul - 1, reihe)[2] + 0.5));
+                dataManager.setFails(player, fails + 1);
                 dataManager.printInfo(player);
             } else {
-                player.teleport(new Location(player.getWorld(), lobby.getCpBlock(modul-2,reihe)[0] + 0.5, lobby.getCpBlock(modul-2,reihe)[1], lobby.getCpBlock(modul-2,reihe)[2] + 0.5));
+                player.teleport(new Location(player.getWorld(), lobby.getCpBlock(modul - 2, reihe)[0] + 0.5, lobby.getCpBlock(modul - 2, reihe)[1], lobby.getCpBlock(modul - 2, reihe)[2] + 0.5));
             }
         }
         //Checkpoints
-        if(modul != 0 && modul < 11 && (player.getLocation().add(0,-1,0).getBlock().getType() == Material.EMERALD_BLOCK || player.getLocation().add(0,-1,0).getBlock().getType() == Material.GOLD_BLOCK)){
-            if(player.getLocation().getBlockX() == lobby.getCpBlock(modul,reihe)[0] && player.getLocation().getBlockZ() == lobby.getCpBlock(modul,reihe)[2]){
+        if (modul != 0 && modul < 11 && (player.getLocation().add(0, -1, 0).getBlock().getType() == Material.EMERALD_BLOCK || player.getLocation().add(0, -1, 0).getBlock().getType() == Material.GOLD_BLOCK)) {
+            if (player.getLocation().getBlockX() == lobby.getCpBlock(modul, reihe)[0] && player.getLocation().getBlockZ() == lobby.getCpBlock(modul, reihe)[2]) {
                 player.playSound(player.getLocation(), Sound.LEVEL_UP, 1000, 1);
                 player.sendMessage("§aDu hast §eModul #" + modul + " §ageschafft");
-                dataManager.setModul(player,modul+1);
+                dataManager.setModul(player, modul + 1);
                 dataManager.printInfo(player);
-                if(modul==10) {
+                if (modul == 10) {
                     player.getInventory().setBoots(unbr(Material.DIAMOND_BOOTS));
                     if (fails == 0) {
                         player.getInventory().setHelmet(unbr(Material.DIAMOND_HELMET));
@@ -236,18 +247,18 @@ public class JnrPhase extends Phase {
                     }
                     if (!finish) {
                         finish = true;
-                        if(timer.getSec() > 10) {
+                        if (timer.getSec() > 10) {
                             timer.setTime(0, 10);
                         }
                     }
                     if (dataManager.isWinnable()) {
-                        if(timer.getSec() > 5) {
+                        if (timer.getSec() > 5) {
                             timer.setTime(0, 5);
                         }
                     }
                 } else {
-                    if (player.getLocation().getY() >= lobby.getResetLevel(modul-1)+100) {
-                        player.teleport(new Location(player.getWorld(), lobby.getCpBlock(modul,reihe)[0] + 0.5, lobby.getCpBlock(modul,reihe)[1], lobby.getCpBlock(modul,reihe)[2] + 0.5));
+                    if (player.getLocation().getY() >= lobby.getResetLevel(modul - 1) + 100) {
+                        player.teleport(new Location(player.getWorld(), lobby.getCpBlock(modul, reihe)[0] + 0.5, lobby.getCpBlock(modul, reihe)[1], lobby.getCpBlock(modul, reihe)[2] + 0.5));
                         player.playSound(player.getLocation(), Sound.LEVEL_UP, 1000, 1);
                     }
                 }
@@ -291,7 +302,7 @@ public class JnrPhase extends Phase {
         if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
         event.setCancelled(true);
-        if(!dataManager.isPlayer(player)) {
+        if (!dataManager.isPlayer(player)) {
             switch (event.getAction()) {
                 case RIGHT_CLICK_BLOCK:
                 case RIGHT_CLICK_AIR: {
@@ -304,9 +315,9 @@ public class JnrPhase extends Phase {
                             player.openInventory(MainGUI.getInstance().getInventory(player));
                             break;
                         case "§dTeleport":
-                            Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),() -> {
-                                Inventory inv= createSpecInventory();
-                                Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> player.openInventory(inv));
+                            Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(), () -> {
+                                Inventory inv = createSpecInventory();
+                                Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(), () -> player.openInventory(inv));
                             });
                             break;
                     }
@@ -347,7 +358,7 @@ public class JnrPhase extends Phase {
                     event.setCancelled(false);
                     break;
                 case ENDER_CHEST:
-                    player.openInventory(getLootInventory(event.getClickedBlock().getLocation().getBlockZ(),dataManager.getModulRow(player),dataManager.getModul(player)));
+                    player.openInventory(getLootInventory(event.getClickedBlock().getLocation().getBlockZ(), dataManager.getModulRow(player), dataManager.getModul(player)));
                     break;
                 case WOOD_BUTTON:
                 case STONE_BUTTON:
@@ -390,20 +401,20 @@ public class JnrPhase extends Phase {
 
         event.setCancelled(true);
 
-        if(event.getRightClicked() instanceof Player) {
-            if(dataManager.isPlayer((Player) event.getRightClicked())) {
+        if (event.getRightClicked() instanceof Player) {
+            if (dataManager.isPlayer((Player) event.getRightClicked())) {
                 spec.setGameMode(GameMode.SPECTATOR);
                 spec.setSpectatorTarget(event.getRightClicked());
                 return;
             }
         }
 
-        if(event.getPlayer().getItemInHand().getType() == Material.COMPASS) {
+        if (event.getPlayer().getItemInHand().getType() == Material.COMPASS) {
             spec.openInventory(MainGUI.getInstance().getInventory(spec));
-        } else if(event.getPlayer().getItemInHand().getType() == Material.EYE_OF_ENDER){
-            Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),() -> {
-                Inventory inv= createSpecInventory();
-                Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> spec.openInventory(inv));
+        } else if (event.getPlayer().getItemInHand().getType() == Material.EYE_OF_ENDER) {
+            Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(), () -> {
+                Inventory inv = createSpecInventory();
+                Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(), () -> spec.openInventory(inv));
             });
         }
     }
@@ -414,7 +425,7 @@ public class JnrPhase extends Phase {
         if (!LobbyManager.getInstance().isPlayerInLobby(spec, lobbyId))
             return;
         if (dataManager.isPlayer(spec)) return;
-        if(spec.getGameMode()==GameMode.SPECTATOR) {
+        if (spec.getGameMode() == GameMode.SPECTATOR) {
             spec.setGameMode(GameMode.ADVENTURE);
             spec.setAllowFlight(true);
             spec.setFlying(true);
@@ -428,17 +439,17 @@ public class JnrPhase extends Phase {
         Player player = (Player) event.getWhoClicked();
         if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
-        if(dataManager.isPlayer(player)) return;
+        if (dataManager.isPlayer(player)) return;
         event.setCancelled(true);
         if (event.getClickedInventory() == null)
             return;
         switch (event.getView().getTitle()) {
             case "Spieler auswählen":
-                if(event.getCurrentItem() == null) return;
-                if(event.getCurrentItem().getType() != Material.SKULL_ITEM) return;
+                if (event.getCurrentItem() == null) return;
+                if (event.getCurrentItem().getType() != Material.SKULL_ITEM) return;
                 Player targetPlayer = Bukkit.getPlayer(event.getCurrentItem().getItemMeta().getDisplayName().substring(2));
-                if(targetPlayer==null){
-                    player.sendMessage(ChatColor.RED +"Der Spieler ist nicht mehr in der Runde");
+                if (targetPlayer == null) {
+                    player.sendMessage(ChatColor.RED + "Der Spieler ist nicht mehr in der Runde");
                 } else {
                     player.teleport(targetPlayer);
                 }
@@ -454,15 +465,15 @@ public class JnrPhase extends Phase {
         return item;
     }
 
-    private Inventory getLootInventory(int clickedZ,int reihe, int modul) {
-        if(clickedZ<= lobby.getCpBlock(modul-1, reihe)[2]) {
-            return lobby.getLootChest(modul-2,reihe);
+    private Inventory getLootInventory(int clickedZ, int reihe, int modul) {
+        if (clickedZ <= lobby.getCpBlock(modul - 1, reihe)[2]) {
+            return lobby.getLootChest(modul - 2, reihe);
         }
-        if(clickedZ> lobby.getCpBlock(modul, reihe)[2]) {
-            return lobby.getLootChest(modul,reihe);
+        if (clickedZ > lobby.getCpBlock(modul, reihe)[2]) {
+            return lobby.getLootChest(modul, reihe);
         }
-        if(clickedZ> lobby.getCpBlock(modul-1, reihe)[2] && clickedZ<= lobby.getCpBlock(modul, reihe)[2]) {
-            return lobby.getLootChest(modul-1,reihe);
+        if (clickedZ > lobby.getCpBlock(modul - 1, reihe)[2] && clickedZ <= lobby.getCpBlock(modul, reihe)[2]) {
+            return lobby.getLootChest(modul - 1, reihe);
         }
         return null;
     }
@@ -488,9 +499,9 @@ public class JnrPhase extends Phase {
 
     private Inventory createSpecInventory() {
         Inventory inv = Bukkit.createInventory(null, 18, "Spieler auswählen");
-        int slot=0;
+        int slot = 0;
         for (Player player : lobby.getAllPlayers()) {
-            if(dataManager.isPlayer(player)) {
+            if (dataManager.isPlayer(player)) {
                 ItemStack skull = getSkull(player.getName());
                 inv.setItem(slot, skull);
                 slot++;
@@ -500,7 +511,7 @@ public class JnrPhase extends Phase {
     }
 
     private ItemStack getSkull(String owner) {
-        ItemStack item = new ItemStack(Material.SKULL_ITEM, 1,(byte) SkullType.PLAYER.ordinal());
+        ItemStack item = new ItemStack(Material.SKULL_ITEM, 1, (byte) SkullType.PLAYER.ordinal());
         SkullMeta meta = (SkullMeta) item.getItemMeta();
         assert meta != null;
         meta.setOwner(owner);
@@ -514,7 +525,7 @@ public class JnrPhase extends Phase {
         Player player = event.getPlayer();
         if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
-        if(dataManager.isPlayer(player)) return;
+        if (dataManager.isPlayer(player)) return;
         event.setCancelled(true);
     }
 
@@ -523,7 +534,7 @@ public class JnrPhase extends Phase {
         Player player = event.getPlayer();
         if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
-        if(dataManager.isPlayer(player)) return;
+        if (dataManager.isPlayer(player)) return;
         event.setCancelled(true);
     }
 
@@ -539,8 +550,8 @@ public class JnrPhase extends Phase {
         Player damager = (Player) event.getDamager();
         if (!LobbyManager.getInstance().isPlayerInLobby(damager, lobbyId))
             return;
-        if(!dataManager.isPlayer(player)) return;
-        if(dataManager.isPlayer(damager)) return;
+        if (!dataManager.isPlayer(player)) return;
+        if (dataManager.isPlayer(damager)) return;
         event.setCancelled(true);
         damager.setGameMode(GameMode.SPECTATOR);
         damager.setSpectatorTarget(player);

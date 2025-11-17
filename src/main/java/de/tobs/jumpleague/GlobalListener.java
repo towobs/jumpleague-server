@@ -2,12 +2,16 @@ package de.tobs.jumpleague;
 
 import de.tobs.jumpleague.data.DataManager;
 import de.tobs.jumpleague.lobbys.LobbyManager;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.*;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockFadeEvent;
+import org.bukkit.event.block.BlockFormEvent;
+import org.bukkit.event.block.BlockGrowEvent;
+import org.bukkit.event.block.BlockPhysicsEvent;
+import org.bukkit.event.block.EntityBlockFormEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.inventory.CraftItemEvent;
@@ -65,7 +69,7 @@ public class GlobalListener implements Listener {
     }
 
     @EventHandler
-    public void noPhysics(EntityChangeBlockEvent event){
+    public void noPhysics(EntityChangeBlockEvent event) {
         event.setCancelled(true);
         event.getBlock().getState().update(false, false);
     }
@@ -91,16 +95,16 @@ public class GlobalListener implements Listener {
     @EventHandler
     public void hotSwap(PlayerInteractAtEntityEvent event) {
         event.setCancelled(true);
-        if(event.getPlayer().getItemInHand()==null) return;
-        switch (event.getPlayer().getItemInHand().getType()){
+        if (event.getPlayer().getItemInHand() == null) return;
+        switch (event.getPlayer().getItemInHand().getType()) {
             case LEATHER_HELMET:
             case GOLD_HELMET:
             case CHAINMAIL_HELMET:
             case IRON_HELMET:
             case DIAMOND_HELMET:
                 event.setCancelled(true);
-                ItemStack wornHelmet =event.getPlayer().getInventory().getHelmet();
-                ItemStack newHelmet =event.getPlayer().getItemInHand();
+                ItemStack wornHelmet = event.getPlayer().getInventory().getHelmet();
+                ItemStack newHelmet = event.getPlayer().getItemInHand();
                 event.getPlayer().getInventory().setHelmet(newHelmet);
                 event.getPlayer().setItemInHand(wornHelmet);
                 break;
@@ -110,8 +114,8 @@ public class GlobalListener implements Listener {
             case IRON_CHESTPLATE:
             case DIAMOND_CHESTPLATE:
                 event.setCancelled(true);
-                ItemStack wornChestplate =event.getPlayer().getInventory().getChestplate();
-                ItemStack newChestplate =event.getPlayer().getItemInHand();
+                ItemStack wornChestplate = event.getPlayer().getInventory().getChestplate();
+                ItemStack newChestplate = event.getPlayer().getItemInHand();
                 event.getPlayer().getInventory().setChestplate(newChestplate);
                 event.getPlayer().setItemInHand(wornChestplate);
                 break;
@@ -121,8 +125,8 @@ public class GlobalListener implements Listener {
             case IRON_LEGGINGS:
             case DIAMOND_LEGGINGS:
                 event.setCancelled(true);
-                ItemStack wornLeggings =event.getPlayer().getInventory().getLeggings();
-                ItemStack newLeggings =event.getPlayer().getItemInHand();
+                ItemStack wornLeggings = event.getPlayer().getInventory().getLeggings();
+                ItemStack newLeggings = event.getPlayer().getItemInHand();
                 event.getPlayer().getInventory().setLeggings(newLeggings);
                 event.getPlayer().setItemInHand(wornLeggings);
                 break;
@@ -132,8 +136,8 @@ public class GlobalListener implements Listener {
             case IRON_BOOTS:
             case DIAMOND_BOOTS:
                 event.setCancelled(true);
-                ItemStack wornBoots =event.getPlayer().getInventory().getBoots();
-                ItemStack newBoots =event.getPlayer().getItemInHand();
+                ItemStack wornBoots = event.getPlayer().getInventory().getBoots();
+                ItemStack newBoots = event.getPlayer().getItemInHand();
                 event.getPlayer().getInventory().setBoots(newBoots);
                 event.getPlayer().setItemInHand(wornBoots);
                 break;
@@ -143,8 +147,8 @@ public class GlobalListener implements Listener {
 
     @EventHandler
     public void hotSwap(PlayerInteractEvent event) {
-        if(event.getAction()==Action.RIGHT_CLICK_AIR ||event.getAction()==Action.RIGHT_CLICK_BLOCK){
-            if(event.getClickedBlock()!=null) {
+        if (event.getAction() == Action.RIGHT_CLICK_AIR || event.getAction() == Action.RIGHT_CLICK_BLOCK) {
+            if (event.getClickedBlock() != null) {
                 switch (event.getClickedBlock().getType()) {
                     case TRAP_DOOR:
                     case WOOD_DOOR:
@@ -169,16 +173,16 @@ public class GlobalListener implements Listener {
                         return;
                 }
             }
-            if(event.getItem()==null) return;
-            switch (event.getItem().getType()){
+            if (event.getItem() == null) return;
+            switch (event.getItem().getType()) {
                 case LEATHER_HELMET:
                 case GOLD_HELMET:
                 case CHAINMAIL_HELMET:
                 case IRON_HELMET:
                 case DIAMOND_HELMET:
                     event.setCancelled(true);
-                    ItemStack wornHelmet =event.getPlayer().getInventory().getHelmet();
-                    ItemStack newHelmet =event.getItem();
+                    ItemStack wornHelmet = event.getPlayer().getInventory().getHelmet();
+                    ItemStack newHelmet = event.getItem();
                     event.getPlayer().getInventory().setHelmet(newHelmet);
                     event.getPlayer().setItemInHand(wornHelmet);
                     break;
@@ -188,8 +192,8 @@ public class GlobalListener implements Listener {
                 case IRON_CHESTPLATE:
                 case DIAMOND_CHESTPLATE:
                     event.setCancelled(true);
-                    ItemStack wornChestplate =event.getPlayer().getInventory().getChestplate();
-                    ItemStack newChestplate =event.getItem();
+                    ItemStack wornChestplate = event.getPlayer().getInventory().getChestplate();
+                    ItemStack newChestplate = event.getItem();
                     event.getPlayer().getInventory().setChestplate(newChestplate);
                     event.getPlayer().setItemInHand(wornChestplate);
                     break;
@@ -199,8 +203,8 @@ public class GlobalListener implements Listener {
                 case IRON_LEGGINGS:
                 case DIAMOND_LEGGINGS:
                     event.setCancelled(true);
-                    ItemStack wornLeggings =event.getPlayer().getInventory().getLeggings();
-                    ItemStack newLeggings =event.getItem();
+                    ItemStack wornLeggings = event.getPlayer().getInventory().getLeggings();
+                    ItemStack newLeggings = event.getItem();
                     event.getPlayer().getInventory().setLeggings(newLeggings);
                     event.getPlayer().setItemInHand(wornLeggings);
                     break;
@@ -210,8 +214,8 @@ public class GlobalListener implements Listener {
                 case IRON_BOOTS:
                 case DIAMOND_BOOTS:
                     event.setCancelled(true);
-                    ItemStack wornBoots =event.getPlayer().getInventory().getBoots();
-                    ItemStack newBoots =event.getItem();
+                    ItemStack wornBoots = event.getPlayer().getInventory().getBoots();
+                    ItemStack newBoots = event.getItem();
                     event.getPlayer().getInventory().setBoots(newBoots);
                     event.getPlayer().setItemInHand(wornBoots);
                     break;

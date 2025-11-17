@@ -11,6 +11,7 @@ public enum ModulDifficulty {
     HARD(ChatColor.RED),
     ULTRA(ChatColor.DARK_PURPLE);
     private final ChatColor color;
+
     ModulDifficulty(ChatColor color) {
         this.color = color;
     }

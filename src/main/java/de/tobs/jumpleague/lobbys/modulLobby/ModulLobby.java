@@ -11,12 +11,14 @@ import org.bukkit.event.HandlerList;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import java.util.*;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Objects;
 
 public class ModulLobby extends Lobby {
     private final List<ModulLobbyPlayerSession> sessions;
 
-    public final static int extraId=10000;
+    public final static int extraId = 10000;
 
     public ModulLobby(int lobbyId) {
         super(lobbyId, LobbyType.MODUL);
@@ -26,7 +28,7 @@ public class ModulLobby extends Lobby {
     @Override
     public void joinLobby(Player player) {
         super.joinLobby(player);
-        Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> {
+        Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(), () -> {
             player.getInventory().setItem(0, getResetItem());
             player.getInventory().setItem(2, getPracItem());
             player.getInventory().setItem(4, getHideItem());

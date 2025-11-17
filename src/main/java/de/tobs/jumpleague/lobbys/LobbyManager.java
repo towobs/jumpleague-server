@@ -7,7 +7,9 @@ import de.tobs.jumpleague.lobbys.modulLobby.ModulLobbyPlayerSession;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
-import java.util.*;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
@@ -23,54 +25,54 @@ public class LobbyManager {
 
     private LobbyManager() {
         lobbys = new LinkedList<>();
-        jlLobbyId= new AtomicInteger(initJLLobbyId);
+        jlLobbyId = new AtomicInteger(initJLLobbyId);
         anfragenManager = AnfragenManager.getInstance();
     }
 
     public static LobbyManager getInstance() {
-        if(instance == null) {
+        if (instance == null) {
             instance = new LobbyManager();
         }
         return instance;
     }
 
     public void createLobby(Lobby lobby) {
-        if(getLobby(lobby.getLobbyId())!=null) {
+        if (getLobby(lobby.getLobbyId()) != null) {
             throw new IllegalArgumentException("LobbyId schon vorhanden");
         }
         lobbys.add(lobby);
     }
 
     public void closeLobby(int lobbyId) {
-        Lobby lobby= getLobby(lobbyId);
-        if(lobby==null) return;
+        Lobby lobby = getLobby(lobbyId);
+        if (lobby == null) return;
         lobby.getAllPlayers().forEach(player -> changeLobby(player, defaultLobbyId));
         lobby.closeLobby();
         this.lobbys.remove(lobby);
     }
 
     public void changeLobby(Player player, int lobbyId) {
-        if(isPlayerInLobby(player,lobbyId)) {
+        if (isPlayerInLobby(player, lobbyId)) {
             player.sendMessage(ChatColor.RED + "Du bist bereits in dieser Lobby");
             return;
         }
         leavePreviousLobby(player);
         boolean newLobbyExists = joinNewLobby(player, lobbyId);
-        if(!newLobbyExists){
+        if (!newLobbyExists) {
             joinNewLobby(player, defaultLobbyId);
         }
     }
 
     private void leavePreviousLobby(Player player) {
         int lobbyId = DataManager.getInstance().getLobbyId(player);
-        Lobby lobby= getLobby(lobbyId);
-        if(lobby==null) return;
+        Lobby lobby = getLobby(lobbyId);
+        if (lobby == null) return;
         lobby.leaveLobby(player);
     }
 
     private boolean joinNewLobby(Player player, int lobbyId) {
-        Lobby lobby= getLobby(lobbyId);
-        if(lobby==null) return false;
+        Lobby lobby = getLobby(lobbyId);
+        if (lobby == null) return false;
 
         DataManager.getInstance().setLobby(player, lobbyId);
         lobby.joinLobby(player);
@@ -94,7 +96,7 @@ public class LobbyManager {
     public JumpLeagueLobby getJLLobby(String hostId) {
         for (Lobby lobby : lobbys) {
             if (lobby.getLobbyType() == LobbyType.JL) {
-                if(Objects.equals(((JumpLeagueLobby) lobby).getHostId(), hostId)){
+                if (Objects.equals(((JumpLeagueLobby) lobby).getHostId(), hostId)) {
                     return (JumpLeagueLobby) lobby;
                 }
             }
@@ -129,8 +131,8 @@ public class LobbyManager {
     }
 
     public void joinServer(Player player) {
-        if(getJLLobby(player.getUniqueId().toString()) ==null) {
-            LobbyManager.getInstance().createLobby( new JumpLeagueLobby(jlLobbyId.getAndIncrement(), player.getUniqueId().toString()));
+        if (getJLLobby(player.getUniqueId().toString()) == null) {
+            LobbyManager.getInstance().createLobby(new JumpLeagueLobby(jlLobbyId.getAndIncrement(), player.getUniqueId().toString()));
         }
         joinNewLobby(player, defaultLobbyId);
     }

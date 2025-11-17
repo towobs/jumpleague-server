@@ -3,7 +3,11 @@ package de.tobs.jumpleague.lobbys.jumpleagueLobby;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-import java.util.*;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 public class LobbyDataManager {
 
@@ -14,7 +18,7 @@ public class LobbyDataManager {
     }
 
     public void addPlayer(Player player, int modulRow) {
-        playersInfo.put(player.getUniqueId().toString(), new Integer[] { modulRow, 0, 0, 0, 3 });
+        playersInfo.put(player.getUniqueId().toString(), new Integer[]{modulRow, 0, 0, 0, 3});
     }
 
     public void removePlayer(Player player) {
@@ -94,7 +98,7 @@ public class LobbyDataManager {
         return playersInfo.keySet();
     }
 
-    public void reset(){
-        playersInfo=new HashMap<>();
+    public void reset() {
+        playersInfo = new HashMap<>();
     }
 }

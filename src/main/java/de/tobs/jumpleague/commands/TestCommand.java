@@ -14,12 +14,10 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-import java.util.*;
-
 /**
  * Die Klasse {@code FaweUtil} implementiert das {@code CommandExecutor} Interface,
  * um das Verhalten des "test"-Befehls festzulegen.
- *<p>
+ * <p>
  * Dieser Befehl dient dazu, bestimmte Teile des Codes zur Laufzeit zu testen.
  */
 public class TestCommand implements CommandExecutor {
@@ -62,11 +60,12 @@ public class TestCommand implements CommandExecutor {
                     }
                     case "db": {
                         for (int i = 1; i < 100; i++) {
-                            DataManager.getInstance().setHighscore(player,0,50*i);
+                            DataManager.getInstance().setHighscore(player, 0, 50 * i);
                         }
                         return true;
                     }
-                    default:   return false;
+                    default:
+                        return false;
                 }
             case 2:
             case 3:
@@ -81,7 +80,7 @@ public class TestCommand implements CommandExecutor {
             Schematic load = FaweUtil.loadSchematic(modul.getPath());
             assert load != null;
             assert load.getClipboard() != null;
-            System.out.println(modul.getDifficulty() + " "+(modul.getDiffId()+1));
+            System.out.println(modul.getDifficulty() + " " + (modul.getDiffId() + 1));
             printSign(load.getClipboard());
             FaweUtil.saveClipboard(load.getClipboard(), modul.getPath(), player.getWorld());
         }
@@ -96,16 +95,16 @@ public class TestCommand implements CommandExecutor {
                         CompoundTag data = clipboard.getBlock(new Vector(i, j, k)).getNbtData();
                         assert data != null;
                         for (int l = 1; l < 5; l++) {
-                            if(data.getString("Text"+l) != null && !data.getString("Text"+l).contains("extra")) {
-                                data.getValue().replace("Text"+l,new StringTag("\"\""));
+                            if (data.getString("Text" + l) != null && !data.getString("Text" + l).contains("extra")) {
+                                data.getValue().replace("Text" + l, new StringTag("\"\""));
                             }
-                            System.out.println(data.getString("Text"+l));
+                            System.out.println(data.getString("Text" + l));
                         }
                         clipboard.getBlock(new Vector(i, j, k)).setNbtData(new CompoundTag(data.getValue()));
                         CompoundTag data2 = clipboard.getBlock(new Vector(i, j, k)).getNbtData();
                         for (int l = 1; l < 5; l++) {
                             assert data2 != null;
-                            System.out.println(data2.getString("Text"+l));
+                            System.out.println(data2.getString("Text" + l));
                         }
                     }
                 }
@@ -114,54 +113,54 @@ public class TestCommand implements CommandExecutor {
     }
 
     @SuppressWarnings("deprecation")
-    private void testLoadAndPasteSchematic (Player player){
-            Schematic load = FaweUtil.loadAndPaste("Easy/88.schematic", player.getLocation());
-            Clipboard clipboard = load.getClipboard();
-            assert clipboard != null;
+    private void testLoadAndPasteSchematic(Player player) {
+        Schematic load = FaweUtil.loadAndPaste("Easy/88.schematic", player.getLocation());
+        Clipboard clipboard = load.getClipboard();
+        assert clipboard != null;
 
-            for (int i = 0; i <= clipboard.getMaximumPoint().getBlockX() - clipboard.getMinimumPoint().getBlockX(); i++) {
-                for (int j = 0; j <= clipboard.getMaximumPoint().getBlockY() - clipboard.getMinimumPoint().getBlockY(); j++) {
-                    for (int k = 0; k <= clipboard.getMaximumPoint().getBlockZ() - clipboard.getMinimumPoint().getBlockZ(); k++) {
-                        if (new Vector(i, j, k).equals(new Vector(0, 0, 28)) ||
-                                new Vector(i, j, k).equals(new Vector(0, 2, 5)) ||
-                                new Vector(i, j, k).equals(new Vector(0, 2, 8)) ||
-                                new Vector(i, j, k).equals(new Vector(0, 2, 12)) ||
-                                new Vector(i, j, k).equals(new Vector(0, 2, 19)) ||
-                                new Vector(i, j, k).equals(new Vector(0, 2, 23)) ||
-                                new Vector(i, j, k).equals(new Vector(1, 3, 15))) {
-                            if (clipboard.getBlock(new Vector(i, j, k).add(clipboard.getMinimumPoint())).getType() != Material.STAINED_GLASS.getId()) {
-                                player.sendMessage("Fehler bei " + i + "," + j + "," + k);
-                                return;
-                            }
-                        } else if (new Vector(i, j, k).equals(new Vector(0, 2, 2))) {
-                            if (clipboard.getBlock(new Vector(i, j, k).add(clipboard.getMinimumPoint())).getType() != Material.SMOOTH_BRICK.getId()) {
-                                player.sendMessage("Fehler bei " + i + "," + j + "," + k);
-                                return;
-                            }
-                        } else if (new Vector(i, j, k).equals(new Vector(0, 0, 31))) {
-                            if (clipboard.getBlock(new Vector(i, j, k).add(clipboard.getMinimumPoint())).getType() != Material.GOLD_BLOCK.getId()) {
-                                player.sendMessage("Fehler bei " + i + "," + j + "," + k);
-                                return;
-                            }
-                        } else if (new Vector(i, j, k).equals(new Vector(0, 1, 31))) {
-                            if (clipboard.getBlock(new Vector(i, j, k).add(clipboard.getMinimumPoint())).getType() != Material.WOOD_PLATE.getId()) {
-                                player.sendMessage("Fehler bei " + i + "," + j + "," + k);
-                                return;
-                            }
-                        } else if (new Vector(i, j, k).equals(new Vector(1, 2, 15))) {
-                            if (clipboard.getBlock(new Vector(i, j, k).add(clipboard.getMinimumPoint())).getType() != Material.ENDER_CHEST.getId()) {
-                                player.sendMessage("Fehler bei " + i + "," + j + "," + k);
-                                return;
-                            }
-                        } else {
-                            if (clipboard.getBlock(new Vector(i, j, k).add(clipboard.getMinimumPoint())).getType() != Material.AIR.getId()) {
-                                player.sendMessage("Fehler bei " + i + "," + j + "," + k);
-                                return;
-                            }
+        for (int i = 0; i <= clipboard.getMaximumPoint().getBlockX() - clipboard.getMinimumPoint().getBlockX(); i++) {
+            for (int j = 0; j <= clipboard.getMaximumPoint().getBlockY() - clipboard.getMinimumPoint().getBlockY(); j++) {
+                for (int k = 0; k <= clipboard.getMaximumPoint().getBlockZ() - clipboard.getMinimumPoint().getBlockZ(); k++) {
+                    if (new Vector(i, j, k).equals(new Vector(0, 0, 28)) ||
+                            new Vector(i, j, k).equals(new Vector(0, 2, 5)) ||
+                            new Vector(i, j, k).equals(new Vector(0, 2, 8)) ||
+                            new Vector(i, j, k).equals(new Vector(0, 2, 12)) ||
+                            new Vector(i, j, k).equals(new Vector(0, 2, 19)) ||
+                            new Vector(i, j, k).equals(new Vector(0, 2, 23)) ||
+                            new Vector(i, j, k).equals(new Vector(1, 3, 15))) {
+                        if (clipboard.getBlock(new Vector(i, j, k).add(clipboard.getMinimumPoint())).getType() != Material.STAINED_GLASS.getId()) {
+                            player.sendMessage("Fehler bei " + i + "," + j + "," + k);
+                            return;
+                        }
+                    } else if (new Vector(i, j, k).equals(new Vector(0, 2, 2))) {
+                        if (clipboard.getBlock(new Vector(i, j, k).add(clipboard.getMinimumPoint())).getType() != Material.SMOOTH_BRICK.getId()) {
+                            player.sendMessage("Fehler bei " + i + "," + j + "," + k);
+                            return;
+                        }
+                    } else if (new Vector(i, j, k).equals(new Vector(0, 0, 31))) {
+                        if (clipboard.getBlock(new Vector(i, j, k).add(clipboard.getMinimumPoint())).getType() != Material.GOLD_BLOCK.getId()) {
+                            player.sendMessage("Fehler bei " + i + "," + j + "," + k);
+                            return;
+                        }
+                    } else if (new Vector(i, j, k).equals(new Vector(0, 1, 31))) {
+                        if (clipboard.getBlock(new Vector(i, j, k).add(clipboard.getMinimumPoint())).getType() != Material.WOOD_PLATE.getId()) {
+                            player.sendMessage("Fehler bei " + i + "," + j + "," + k);
+                            return;
+                        }
+                    } else if (new Vector(i, j, k).equals(new Vector(1, 2, 15))) {
+                        if (clipboard.getBlock(new Vector(i, j, k).add(clipboard.getMinimumPoint())).getType() != Material.ENDER_CHEST.getId()) {
+                            player.sendMessage("Fehler bei " + i + "," + j + "," + k);
+                            return;
+                        }
+                    } else {
+                        if (clipboard.getBlock(new Vector(i, j, k).add(clipboard.getMinimumPoint())).getType() != Material.AIR.getId()) {
+                            player.sendMessage("Fehler bei " + i + "," + j + "," + k);
+                            return;
                         }
                     }
                 }
             }
-            player.sendMessage("Schematic erfolgreich geladen!");
+        }
+        player.sendMessage("Schematic erfolgreich geladen!");
     }
 }

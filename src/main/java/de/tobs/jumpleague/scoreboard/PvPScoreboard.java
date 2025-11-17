@@ -11,9 +11,9 @@ import java.util.UUID;
 public class PvPScoreboard extends ScoreboardBuilder {
     private final int lobbyId;
 
-    public PvPScoreboard(Player player,int lobbyId) {
+    public PvPScoreboard(Player player, int lobbyId) {
         super(player);
-        this.lobbyId=lobbyId;
+        this.lobbyId = lobbyId;
     }
 
     @Override
@@ -23,25 +23,25 @@ public class PvPScoreboard extends ScoreboardBuilder {
     @Override
     public void update() {
         JumpLeagueLobby lobby = (JumpLeagueLobby) LobbyManager.getInstance().getLobby(this.lobbyId);
-        if(lobby.isJoiningAllowed()) {
+        if (lobby.isJoiningAllowed()) {
             setDisplayName("§r§bJumpLeague");
         } else {
-            setDisplayName("§r" +ChatColor.GOLD +"JumpLeague");
+            setDisplayName("§r" + ChatColor.GOLD + "JumpLeague");
         }
         setScorePre("", 14);
         setScore("", 14);
-        int i=13;
+        int i = 13;
         for (String ids : lobby.getDataManager().getIDs()) {
-            String name =Bukkit.getPlayer(UUID.fromString(ids)).getName();
-            setScorePre(ChatColor.GREEN + name.substring(0,name.length()-2), i);
-            setScore( ChatColor.GREEN +name.substring(name.length()-2) +" " + heartMsg(lobby.getDataManager().getLives(ids)) +" ", i);
+            String name = Bukkit.getPlayer(UUID.fromString(ids)).getName();
+            setScorePre(ChatColor.GREEN + name.substring(0, name.length() - 2), i);
+            setScore(ChatColor.GREEN + name.substring(name.length() - 2) + " " + heartMsg(lobby.getDataManager().getLives(ids)) + " ", i);
             i--;
         }
         setScorePre("", i);
         setScore("", i);
     }
 
-    private String heartMsg(int hearts){
+    private String heartMsg(int hearts) {
 
         switch (hearts) {
             case 1:

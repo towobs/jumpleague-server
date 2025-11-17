@@ -26,32 +26,32 @@ public abstract class Lobby {
     public void joinLobby(Player player) {
         reset(player);
         // Tablist
-            for (Player players : Bukkit.getOnlinePlayers()) {
-                if(DataManager.getInstance().getLobbyId(players)==lobbyId){
-                    //Zeige den Spieler allen in der Lobby
-                    if(lobbyId!=1) {
-                        players.showPlayer(player);
-                        player.showPlayer(players);
-                    }
+        for (Player players : Bukkit.getOnlinePlayers()) {
+            if (DataManager.getInstance().getLobbyId(players) == lobbyId) {
+                //Zeige den Spieler allen in der Lobby
+                if (lobbyId != 1) {
+                    players.showPlayer(player);
+                    player.showPlayer(players);
+                }
+            } else {
+                //Verstecke den Spieler für alle anderen
+                players.hidePlayer(player);
+                player.hidePlayer(players);
+            }
+        }
+        //Verstecke den Spieler für Spieler die das Hide-Item aktiviert haben
+        if (lobbyId == 1) {
+            ModulLobby lobby = ((ModulLobby) this);
+            for (ModulLobbyPlayerSession session : lobby.getSessions()) {
+                Player modulPlayer = Bukkit.getPlayer(UUID.fromString(session.getPlayerId()));
+                if (modulPlayer == null) continue;
+                if (session.getHide()) {
+                    modulPlayer.hidePlayer(player);
                 } else {
-                    //Verstecke den Spieler für alle anderen
-                    players.hidePlayer(player);
-                    player.hidePlayer(players);
+                    modulPlayer.showPlayer(player);
                 }
             }
-            //Verstecke den Spieler für Spieler die das Hide-Item aktiviert haben
-            if(lobbyId==1) {
-                ModulLobby lobby =((ModulLobby) this);
-                for (ModulLobbyPlayerSession session : lobby.getSessions()) {
-                    Player modulPlayer =Bukkit.getPlayer(UUID.fromString(session.getPlayerId()));
-                    if(modulPlayer==null) continue;
-                    if(session.getHide()) {
-                        modulPlayer.hidePlayer(player);
-                    } else {
-                        modulPlayer.showPlayer(player);
-                    }
-                }
-            }
+        }
     }
 
     public void leaveLobby(Player player) {
@@ -68,6 +68,7 @@ public abstract class Lobby {
      * - Keine Potion-Effekte
      * - Kein Fliegen
      * - Kein Scoreboard, Actionbar/Title-Message
+     *
      * @param player Der Spieler der resettet wird
      */
     @SuppressWarnings("deprecation")

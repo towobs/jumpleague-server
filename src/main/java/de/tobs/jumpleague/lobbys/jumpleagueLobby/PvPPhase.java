@@ -1,13 +1,18 @@
 package de.tobs.jumpleague.lobbys.jumpleagueLobby;
 
-import de.tobs.jumpleague.JumpLeagueServer;
 import de.tobs.jumpleague.JLWorld;
+import de.tobs.jumpleague.JumpLeagueServer;
 import de.tobs.jumpleague.gui.MainGUI;
 import de.tobs.jumpleague.lobbys.LobbyManager;
 import de.tobs.jumpleague.scoreboard.PvPScoreboard;
 import de.tobs.jumpleague.timer.Countdown;
 import de.tobs.jumpleague.timer.Timer;
-import org.bukkit.*;
+import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
+import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.SkullType;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.EntityType;
@@ -24,7 +29,12 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
-import org.bukkit.event.player.*;
+import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerInteractAtEntityEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerPickupItemEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -35,9 +45,17 @@ import org.bukkit.scoreboard.NameTagVisibility;
 import org.bukkit.scoreboard.Team;
 import org.bukkit.util.Vector;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Random;
+import java.util.UUID;
 
-public class PvPPhase extends Phase{
+public class PvPPhase extends Phase {
     private final LobbyDataManager dataManager;
     private final Location specSpawn;
     private final List<Location> spawns;
@@ -45,22 +63,22 @@ public class PvPPhase extends Phase{
     private final List<String> nopvp = new ArrayList<>();
     private final Map<Location, Inventory> enderchests = new HashMap<>();
     private final Map<Inventory, Integer> removedItems = new HashMap<>();
-    private boolean pvp=false;
-    private PvPScoreboard scoreboard =null;
-    private final Timer timer=null;
+    private boolean pvp = false;
+    private PvPScoreboard scoreboard = null;
+    private final Timer timer = null;
     private Countdown countdown;
 
     private final List<Block> blockToRemove;
 
     protected PvPPhase(JumpLeagueLobby lobby) {
         super(lobby);
-        specSpawn=lobby.getPvpArena().getSpecSpawn().toLocation(JLWorld.getWorld()).add(0,0,10000*(lobbyId-10));
-        spawns=new ArrayList<>();
-        blockToRemove=new ArrayList<>();
-        List<Vector> vectors =Arrays.asList(lobby.getPvpArena().getSpawns());
+        specSpawn = lobby.getPvpArena().getSpecSpawn().toLocation(JLWorld.getWorld()).add(0, 0, 10000 * (lobbyId - 10));
+        spawns = new ArrayList<>();
+        blockToRemove = new ArrayList<>();
+        List<Vector> vectors = Arrays.asList(lobby.getPvpArena().getSpawns());
         Collections.shuffle(vectors);
         for (Vector vector : vectors) {
-            spawns.add(vector.toLocation(JLWorld.getWorld()).add(0,0,10000*(lobbyId-10)));
+            spawns.add(vector.toLocation(JLWorld.getWorld()).add(0, 0, 10000 * (lobbyId - 10)));
         }
         dataManager = lobby.getDataManager();
     }
@@ -69,12 +87,12 @@ public class PvPPhase extends Phase{
     public void onEnable() {
         int i = 0;
         for (Player player : lobby.getAllPlayers()) {
-            if(i ==0) {
-                scoreboard = new PvPScoreboard(player,lobbyId);
+            if (i == 0) {
+                scoreboard = new PvPScoreboard(player, lobbyId);
                 scoreboard.resetScores();
                 scoreboard.update();
-                Team specTeam =scoreboard.getScoreboard().registerNewTeam("SpectatorPvP");
-                specTeam.setPrefix(ChatColor.ITALIC+ ""+ChatColor.GRAY);
+                Team specTeam = scoreboard.getScoreboard().registerNewTeam("SpectatorPvP");
+                specTeam.setPrefix(ChatColor.ITALIC + "" + ChatColor.GRAY);
                 specTeam.setNameTagVisibility(NameTagVisibility.NEVER); //vielleicht anders
                 specTeam.setCanSeeFriendlyInvisibles(true);
             }
@@ -84,7 +102,7 @@ public class PvPPhase extends Phase{
             Bukkit.getScheduler().runTaskLater(JumpLeagueServer.getInstance(), () -> {
                 Location pvpSpawn = spawns.get(finalI);
                 pvpSpawn.getChunk().load(true);
-                if(dataManager.isPlayer(player)) {
+                if (dataManager.isPlayer(player)) {
                     player.setHealth(20);
                     player.setFoodLevel(20);
                     player.setSaturation(5);
@@ -97,7 +115,7 @@ public class PvPPhase extends Phase{
                         for (Player players : lobby.getAllPlayers()) {
                             player.showPlayer(players);
                         }
-                            },(finalI+12));
+                    }, (finalI + 12));
                 } else {
                     lobby.joinLobby(player);
                     player.teleport(specSpawn);
@@ -105,10 +123,10 @@ public class PvPPhase extends Phase{
             }, i);
             i++;
         }
-        countdown = new Countdown(5,i, "§bDas Deathmatch startet in §e", " §bSekunden", "§bDas Deathmatch beginnt!", lobbyId) {
+        countdown = new Countdown(5, i, "§bDas Deathmatch startet in §e", " §bSekunden", "§bDas Deathmatch beginnt!", lobbyId) {
             @Override
             public void countdownAction() {
-                pvp=true;
+                pvp = true;
             }
         };
 
@@ -116,21 +134,21 @@ public class PvPPhase extends Phase{
 
     @Override
     public void onDisable() {
-        if(countdown!=null) {
+        if (countdown != null) {
             countdown.stop();
         }
-        if(timer!=null && timer.isRunning()) {
+        if (timer != null && timer.isRunning()) {
             timer.stop();
         }
         for (Player players : lobby.getAllPlayers()) {
             players.getOpenInventory().close();
         }
 
-        int i=1;
+        int i = 1;
         for (Block block : blockToRemove) {
-            Bukkit.getScheduler().runTaskLater(JumpLeagueServer.getInstance(),()->{
-               block.setType(Material.AIR);
-            },i);
+            Bukkit.getScheduler().runTaskLater(JumpLeagueServer.getInstance(), () -> {
+                block.setType(Material.AIR);
+            }, i);
             i++;
         }
     }
@@ -144,7 +162,7 @@ public class PvPPhase extends Phase{
         player.getInventory().setBoots(null);
         giveNavigator(player);
         giveSpecItem(player);
-        player.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY,Integer.MAX_VALUE,0,false,false));
+        player.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, Integer.MAX_VALUE, 0, false, false));
         Team specTeam = scoreboard.getScoreboard().getTeam("SpectatorPvP");
         specTeam.addPlayer(player);
         for (Player players : lobby.getAllPlayers()) {
@@ -164,7 +182,7 @@ public class PvPPhase extends Phase{
 
     @Override
     public void leaveLobby(Player player) {
-        if(!dataManager.isPlayer(player)) return;
+        if (!dataManager.isPlayer(player)) return;
         dataManager.removePlayer(player);
         scoreboard.resetScores();
         scoreboard.update();
@@ -174,12 +192,12 @@ public class PvPPhase extends Phase{
             players.sendMessage("§e" + player.getName() + "§b ist ausgeschieden.");
         }
 
-        if(dataManager.size()==1){
+        if (dataManager.size() == 1) {
             for (String winId : dataManager.getIDs()) {
-                String winner= Bukkit.getPlayer(UUID.fromString(winId)).getName();
+                String winner = Bukkit.getPlayer(UUID.fromString(winId)).getName();
                 for (Player players : lobby.getAllPlayers()) {
-                    if(Objects.equals(players.getUniqueId().toString(), winId)){
-                        players.sendMessage(ChatColor.YELLOW +"Du hast die Runde gewonnen");
+                    if (Objects.equals(players.getUniqueId().toString(), winId)) {
+                        players.sendMessage(ChatColor.YELLOW + "Du hast die Runde gewonnen");
                         players.sendTitle(ChatColor.YELLOW + "Du hast die Runde gewonnen", null);
                     } else {
                         players.sendMessage(ChatColor.YELLOW + Bukkit.getPlayer(UUID.fromString(winId)).getName() + " hat die Runde gewonnen");
@@ -187,7 +205,7 @@ public class PvPPhase extends Phase{
                     }
                 }
             }
-            Bukkit.getScheduler().runTaskLater(JumpLeagueServer.getInstance(),lobby::nextPhase,5*20L);
+            Bukkit.getScheduler().runTaskLater(JumpLeagueServer.getInstance(), lobby::nextPhase, 5 * 20L);
         } else {
             for (Player players : lobby.getAllPlayers()) {
                 players.sendMessage("§e" + dataManager.size() + "§b verbleibende Spieler.");
@@ -198,11 +216,11 @@ public class PvPPhase extends Phase{
 
     @EventHandler
     public void onInteract(PlayerInteractEvent event) {
-        Player player =event.getPlayer();
+        Player player = event.getPlayer();
         if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
         event.setCancelled(true);
-        if(dataManager.isPlayer(player)) {
+        if (dataManager.isPlayer(player)) {
             //Player
             if (event.getAction() == Action.RIGHT_CLICK_BLOCK) {
                 switch (event.getClickedBlock().getType()) {
@@ -272,19 +290,19 @@ public class PvPPhase extends Phase{
                                 break;
                             case FLINT_AND_STEEL:
                             case FIREBALL:
-                                if(event.getBlockFace()== BlockFace.UP){
-                                    if(event.getClickedBlock().getType()!=Material.CAKE_BLOCK && event.getClickedBlock().getType()!=Material.WEB){
+                                if (event.getBlockFace() == BlockFace.UP) {
+                                    if (event.getClickedBlock().getType() != Material.CAKE_BLOCK && event.getClickedBlock().getType() != Material.WEB) {
                                         event.setCancelled(false);
                                     }
                                 }
                                 break;
                             case TNT:
-                                TNTPrimed tnt = (TNTPrimed) event.getClickedBlock().getLocation().add(0,1.5,0).getWorld().spawnEntity(event.getClickedBlock().getLocation().add(0,1,0),EntityType.PRIMED_TNT);
+                                TNTPrimed tnt = (TNTPrimed) event.getClickedBlock().getLocation().add(0, 1.5, 0).getWorld().spawnEntity(event.getClickedBlock().getLocation().add(0, 1, 0), EntityType.PRIMED_TNT);
                                 tnt.setFuseTicks(40);
-                                if(event.getPlayer().getItemInHand().getAmount()==1) {
+                                if (event.getPlayer().getItemInHand().getAmount() == 1) {
                                     event.getPlayer().setItemInHand(null);
-                                } else{
-                                    event.getPlayer().getItemInHand().setAmount(event.getPlayer().getItemInHand().getAmount()-1);
+                                } else {
+                                    event.getPlayer().getItemInHand().setAmount(event.getPlayer().getItemInHand().getAmount() - 1);
                                 }
                                 break;
                         }
@@ -312,7 +330,7 @@ public class PvPPhase extends Phase{
                 }
             }
 
-            if(event.getAction() == Action.LEFT_CLICK_BLOCK) {
+            if (event.getAction() == Action.LEFT_CLICK_BLOCK) {
                 event.setCancelled(false);
             }
 
@@ -330,9 +348,9 @@ public class PvPPhase extends Phase{
                             player.openInventory(MainGUI.getInstance().getInventory(player));
                             break;
                         case "§dTeleport":
-                            Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),() -> {
-                                Inventory inv= createSpecInventory();
-                                Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> player.openInventory(inv));
+                            Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(), () -> {
+                                Inventory inv = createSpecInventory();
+                                Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(), () -> player.openInventory(inv));
                             });
                             break;
                     }
@@ -343,17 +361,17 @@ public class PvPPhase extends Phase{
 
     @EventHandler
     public void onPlace(BlockPlaceEvent event) {
-        Player player =event.getPlayer();
+        Player player = event.getPlayer();
         if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
-        if(!dataManager.isPlayer(player)) return;
-        if(event.getBlockPlaced().getType()==Material.WORKBENCH) {
-            player.setItemInHand(new ItemStack(Material.WORKBENCH,1));
+        if (!dataManager.isPlayer(player)) return;
+        if (event.getBlockPlaced().getType() == Material.WORKBENCH) {
+            player.setItemInHand(new ItemStack(Material.WORKBENCH, 1));
         }
-        if(event.getBlockPlaced().getType()==Material.ENCHANTMENT_TABLE) {
-            player.setItemInHand(new ItemStack(Material.ENCHANTMENT_TABLE,1));
+        if (event.getBlockPlaced().getType() == Material.ENCHANTMENT_TABLE) {
+            player.setItemInHand(new ItemStack(Material.ENCHANTMENT_TABLE, 1));
         }
-            //Player
+        //Player
         blockToRemove.add(event.getBlockPlaced());
 
     }
@@ -364,7 +382,7 @@ public class PvPPhase extends Phase{
         if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
         event.setCancelled(true);
-        if(event.getBlock()==null) return;
+        if (event.getBlock() == null) return;
 
         switch (event.getBlock().getType()) {
             case WEB:
@@ -378,55 +396,55 @@ public class PvPPhase extends Phase{
 
     @EventHandler
     public void onDeath(PlayerDeathEvent event) {
-        Player player =event.getEntity();
+        Player player = event.getEntity();
         if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
-        if(!dataManager.isPlayer(player)) return;
+        if (!dataManager.isPlayer(player)) return;
 
         event.setDeathMessage(null);
         nopvp.add(player.getUniqueId().toString());
         Bukkit.getScheduler().runTaskLater(JumpLeagueServer.getInstance(), () -> nopvp.remove(player.getUniqueId().toString()), 100);
-        player.setVelocity(new Vector(0,0,0));
+        player.setVelocity(new Vector(0, 0, 0));
         Bukkit.getScheduler().runTaskLater(JumpLeagueServer.getInstance(), () -> player.spigot().respawn(), 20);
 
-        if(player.getKiller()!=null && dataManager.isPlayer(player.getKiller())) {
-            player.getKiller().addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION,120,3,true,true),true);
+        if (player.getKiller() != null && dataManager.isPlayer(player.getKiller())) {
+            player.getKiller().addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 120, 3, true, true), true);
             int kills = dataManager.getKills(player.getKiller());
-            dataManager.setKills(player.getKiller(),kills+1);
+            dataManager.setKills(player.getKiller(), kills + 1);
             dataManager.printInfo(player.getKiller());
             for (Player players : lobby.getAllPlayers()) {
-                if(Objects.equals(players.getUniqueId().toString(), player.getUniqueId().toString())){
+                if (Objects.equals(players.getUniqueId().toString(), player.getUniqueId().toString())) {
                     players.sendMessage("§aDu wurdest von §e" + player.getKiller().getName() + "§a getötet. Er hatte noch §c" + getKillerHealth(player.getKiller().getHealth()) + "❤§a Herzen");
-                } else{
-                    players.sendMessage("§e"+ player.getName()+"§a wurde von §e" + player.getKiller().getName() + "§a getötet.");
+                } else {
+                    players.sendMessage("§e" + player.getName() + "§a wurde von §e" + player.getKiller().getName() + "§a getötet.");
                 }
             }
         } else {
             for (Player players : lobby.getAllPlayers()) {
-                if(Objects.equals(players.getUniqueId().toString(), player.getUniqueId().toString())){
+                if (Objects.equals(players.getUniqueId().toString(), player.getUniqueId().toString())) {
                     players.sendMessage("§aDu bist gestorben.");
-                } else{
-                    players.sendMessage("§e"+ player.getName()+"§a ist gestorben.");
+                } else {
+                    players.sendMessage("§e" + player.getName() + "§a ist gestorben.");
                 }
             }
         }
         int lives = dataManager.getLives(player);
-        dataManager.setLives(player,lives-1);
+        dataManager.setLives(player, lives - 1);
         dataManager.printInfo(player);
 
-        if(dataManager.getLives(player)==0){
+        if (dataManager.getLives(player) == 0) {
             //EnderChest
             player.getLocation().getBlock().setType(Material.ENDER_CHEST);
             blockToRemove.add(player.getLocation().getBlock());
-            Inventory inv = Bukkit.createInventory(null,54,"Items von "+ player.getName());
+            Inventory inv = Bukkit.createInventory(null, 54, "Items von " + player.getName());
             for (ItemStack itemStack : player.getInventory()) {
-                if(itemStack!=null) inv.addItem(itemStack);
+                if (itemStack != null) inv.addItem(itemStack);
             }
             for (ItemStack itemStack : player.getInventory().getArmorContents()) {
-                if(itemStack!=null) inv.addItem(itemStack);
+                if (itemStack != null) inv.addItem(itemStack);
             }
-            enderchests.put(player.getLocation().getBlock().getLocation(),inv);
-            removedItems.put(inv,0);
+            enderchests.put(player.getLocation().getBlock().getLocation(), inv);
+            removedItems.put(inv, 0);
 
             dataManager.removePlayer(player);
             scoreboard.resetScores();
@@ -435,12 +453,12 @@ public class PvPPhase extends Phase{
                 players.sendMessage("§e" + player.getName() + "§b ist ausgeschieden.");
             }
 
-            if(dataManager.size()==1){
+            if (dataManager.size() == 1) {
                 for (String winId : dataManager.getIDs()) {
-                    String winner= Bukkit.getPlayer(UUID.fromString(winId)).getName();
+                    String winner = Bukkit.getPlayer(UUID.fromString(winId)).getName();
                     for (Player players : lobby.getAllPlayers()) {
-                        if(Objects.equals(players.getUniqueId().toString(), winId)){
-                            players.sendMessage(ChatColor.YELLOW +"Du hast die Runde gewonnen");
+                        if (Objects.equals(players.getUniqueId().toString(), winId)) {
+                            players.sendMessage(ChatColor.YELLOW + "Du hast die Runde gewonnen");
                             players.sendTitle(ChatColor.YELLOW + "Du hast die Runde gewonnen", null);
                         } else {
                             players.sendMessage(ChatColor.YELLOW + Bukkit.getPlayer(UUID.fromString(winId)).getName() + " hat die Runde gewonnen");
@@ -448,7 +466,7 @@ public class PvPPhase extends Phase{
                         }
                     }
                 }
-                Bukkit.getScheduler().runTaskLater(JumpLeagueServer.getInstance(),lobby::nextPhase,5*20L);
+                Bukkit.getScheduler().runTaskLater(JumpLeagueServer.getInstance(), lobby::nextPhase, 5 * 20L);
             } else {
                 for (Player players : lobby.getAllPlayers()) {
                     players.sendMessage("§e" + dataManager.size() + "§b verbleibende Spieler.");
@@ -462,15 +480,15 @@ public class PvPPhase extends Phase{
     private double getKillerHealth(double health) {
         int ihealth = (int) health;
         double dhealth = ihealth;
-        return dhealth/2;
+        return dhealth / 2;
     }
 
     @EventHandler
-    public void onRespawn(PlayerRespawnEvent event){
-        Player player =event.getPlayer();
+    public void onRespawn(PlayerRespawnEvent event) {
+        Player player = event.getPlayer();
         if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
-        if(!dataManager.isPlayer(player)) {
+        if (!dataManager.isPlayer(player)) {
             event.setRespawnLocation(specSpawn);
         } else {
             event.setRespawnLocation(spawns.get(new Random().nextInt(spawns.size())));
@@ -484,12 +502,12 @@ public class PvPPhase extends Phase{
         Player player = (Player) event.getWhoClicked();
         if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
-        if(dataManager.isPlayer(player)) {
+        if (dataManager.isPlayer(player)) {
             //Player
             Inventory inv = event.getClickedInventory();
-            if(event.getView()!=null) {
+            if (event.getView() != null) {
                 if (event.getView().getType() == InventoryType.CHEST) {
-                    if(event.getClick()==ClickType.DOUBLE_CLICK) {
+                    if (event.getClick() == ClickType.DOUBLE_CLICK) {
                         event.setCancelled(true);
                     }
                 }
@@ -521,11 +539,11 @@ public class PvPPhase extends Phase{
                 return;
             switch (event.getView().getTitle()) {
                 case "Spieler auswählen":
-                    if(event.getCurrentItem() == null) return;
-                    if(event.getCurrentItem().getType() != Material.SKULL_ITEM) return;
+                    if (event.getCurrentItem() == null) return;
+                    if (event.getCurrentItem().getType() != Material.SKULL_ITEM) return;
                     Player targetPlayer = Bukkit.getPlayer(event.getCurrentItem().getItemMeta().getDisplayName().substring(2));
-                    if(targetPlayer==null){
-                        player.sendMessage(ChatColor.RED +"Der Spieler ist nicht mehr in der Runde");
+                    if (targetPlayer == null) {
+                        player.sendMessage(ChatColor.RED + "Der Spieler ist nicht mehr in der Runde");
                     } else {
                         player.teleport(targetPlayer);
                     }
@@ -541,8 +559,8 @@ public class PvPPhase extends Phase{
         Player player = (Player) event.getEntity();
         if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
-        if(dataManager.isPlayer(player)){
-            if (!pvp|| nopvp.contains(player.getUniqueId().toString())) event.setCancelled(true);
+        if (dataManager.isPlayer(player)) {
+            if (!pvp || nopvp.contains(player.getUniqueId().toString())) event.setCancelled(true);
         } else {
             event.setCancelled(true);
         }
@@ -563,11 +581,11 @@ public class PvPPhase extends Phase{
             return;
 
 
-        if(nopvp.contains(player.getUniqueId().toString())||nopvp.contains(damager.getUniqueId().toString())) {
+        if (nopvp.contains(player.getUniqueId().toString()) || nopvp.contains(damager.getUniqueId().toString())) {
             event.setCancelled(true);
         }
         //Spec links Click
-        if(dataManager.isPlayer(player) && !dataManager.isPlayer(damager)) {
+        if (dataManager.isPlayer(player) && !dataManager.isPlayer(damager)) {
             event.setCancelled(true);
             damager.setGameMode(GameMode.SPECTATOR);
             damager.setSpectatorTarget(player);
@@ -579,7 +597,7 @@ public class PvPPhase extends Phase{
         Player player = event.getPlayer();
         if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
-        if(dataManager.isPlayer(player)) return;
+        if (dataManager.isPlayer(player)) return;
         event.setCancelled(true);
     }
 
@@ -588,16 +606,16 @@ public class PvPPhase extends Phase{
         Player player = event.getPlayer();
         if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
-        if(dataManager.isPlayer(player)) return;
+        if (dataManager.isPlayer(player)) return;
         event.setCancelled(true);
     }
 
 
     private Inventory createSpecInventory() {
         Inventory inv = Bukkit.createInventory(null, 18, "Spieler auswählen");
-        int slot=0;
+        int slot = 0;
         for (Player player : lobby.getAllPlayers()) {
-            if(dataManager.isPlayer(player)) {
+            if (dataManager.isPlayer(player)) {
                 ItemStack skull = getSkull(player.getName());
                 inv.setItem(slot, skull);
                 slot++;
@@ -607,7 +625,7 @@ public class PvPPhase extends Phase{
     }
 
     private ItemStack getSkull(String owner) {
-        ItemStack item = new ItemStack(Material.SKULL_ITEM, 1,(byte) SkullType.PLAYER.ordinal());
+        ItemStack item = new ItemStack(Material.SKULL_ITEM, 1, (byte) SkullType.PLAYER.ordinal());
         SkullMeta meta = (SkullMeta) item.getItemMeta();
         assert meta != null;
         meta.setOwner(owner);
@@ -624,20 +642,20 @@ public class PvPPhase extends Phase{
         if (dataManager.isPlayer(spec)) return;
         event.setCancelled(true);
 
-        if(event.getRightClicked() instanceof Player) {
-            if(dataManager.isPlayer((Player) event.getRightClicked())) {
+        if (event.getRightClicked() instanceof Player) {
+            if (dataManager.isPlayer((Player) event.getRightClicked())) {
                 spec.setGameMode(GameMode.SPECTATOR);
                 spec.setSpectatorTarget(event.getRightClicked());
                 return;
             }
         }
 
-        if(event.getPlayer().getItemInHand().getType() == Material.COMPASS) {
+        if (event.getPlayer().getItemInHand().getType() == Material.COMPASS) {
             spec.openInventory(MainGUI.getInstance().getInventory(spec));
-        } else if(event.getPlayer().getItemInHand().getType() == Material.EYE_OF_ENDER){
-            Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(),() -> {
-                Inventory inv= createSpecInventory();
-                Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(),() -> spec.openInventory(inv));
+        } else if (event.getPlayer().getItemInHand().getType() == Material.EYE_OF_ENDER) {
+            Bukkit.getScheduler().runTaskAsynchronously(JumpLeagueServer.getInstance(), () -> {
+                Inventory inv = createSpecInventory();
+                Bukkit.getScheduler().runTask(JumpLeagueServer.getInstance(), () -> spec.openInventory(inv));
             });
         }
     }
@@ -648,7 +666,7 @@ public class PvPPhase extends Phase{
         if (!LobbyManager.getInstance().isPlayerInLobby(spec, lobbyId))
             return;
         if (dataManager.isPlayer(spec)) return;
-        if(spec.getGameMode()==GameMode.SPECTATOR) {
+        if (spec.getGameMode() == GameMode.SPECTATOR) {
             spec.setGameMode(GameMode.ADVENTURE);
             spec.setAllowFlight(true);
             spec.setFlying(true);
@@ -662,7 +680,7 @@ public class PvPPhase extends Phase{
         Player player = (Player) event.getEntity();
         if (!LobbyManager.getInstance().isPlayerInLobby(player, lobbyId))
             return;
-        if(dataManager.isPlayer(player)) return;
+        if (dataManager.isPlayer(player)) return;
         player.setSaturation(Float.MAX_VALUE);
         player.setFoodLevel(20);
         event.setCancelled(true);

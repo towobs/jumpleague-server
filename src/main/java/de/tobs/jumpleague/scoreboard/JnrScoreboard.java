@@ -17,10 +17,10 @@ public class JnrScoreboard extends ScoreboardBuilder {
     private boolean running;
     private final int lobbyId;
 
-    public JnrScoreboard(Player player,int lobbyId) {
+    public JnrScoreboard(Player player, int lobbyId) {
         super(player);
-        this.lobbyId=lobbyId;
-        running=true;
+        this.lobbyId = lobbyId;
+        running = true;
         createScoreboard();
     }
 
@@ -29,11 +29,11 @@ public class JnrScoreboard extends ScoreboardBuilder {
         new BukkitRunnable() {
             @Override
             public void run() {
-                if(!running) {
+                if (!running) {
                     cancel();
                     return;
                 }
-                if(!((JumpLeagueLobby) LobbyManager.getInstance().getLobby(lobbyId)).isInPhase(JnrPhase.class)) {
+                if (!((JumpLeagueLobby) LobbyManager.getInstance().getLobby(lobbyId)).isInPhase(JnrPhase.class)) {
                     System.out.println("Hä???");
                     cancel();
                     return;
@@ -46,34 +46,31 @@ public class JnrScoreboard extends ScoreboardBuilder {
     @Override
     public void update() {
         JumpLeagueLobby lobby = (JumpLeagueLobby) LobbyManager.getInstance().getLobby(lobbyId);
-        if(lobby.isJoiningAllowed()) {
+        if (lobby.isJoiningAllowed()) {
             setDisplayName("§bJumpLeague");
         } else {
-            setDisplayName(ChatColor.GOLD +"JumpLeague");
+            setDisplayName(ChatColor.GOLD + "JumpLeague");
         }
         List<Player> playerList = Bukkit.getOnlinePlayers().stream().filter(player1 -> lobby.getDataManager().isPlayer(player1)).sorted(Comparator.comparingDouble(playerA -> playerA.getLocation().getZ() * (-1))).collect(Collectors.toList());
 
 
+        setScore("", 14);
+        setScorePre("", 14);
 
-                setScore("",14);
-                setScorePre("",14);
+        String zeit = ((JnrPhase) lobby.getCurrentPhase()).getTimer().getTimeString();
+        setScore(zeit.substring(7), 13);
+        setScorePre(zeit.substring(0, 7), 13);
 
-                String zeit = ((JnrPhase)lobby.getCurrentPhase()).getTimer().getTimeString();
-                setScore(zeit.substring(7), 13);
-                setScorePre(zeit.substring(0,7), 13);
-
-                setScore("",12);
-                setScorePre("",12);
-
+        setScore("", 12);
+        setScorePre("", 12);
 
 
-
-        int r =1;
+        int r = 1;
         for (Player players : playerList) {
-            if(!players.isOnline()){
+            if (!players.isOnline()) {
                 continue;
             }
-            int length= lobby.getCpBlock(10,0)[2]-lobby.getCpBlock(0,0)[2];
+            int length = lobby.getCpBlock(10, 0)[2] - lobby.getCpBlock(0, 0)[2];
             int prozent = (int) ((players.getLocation().getZ() - 0.5) / (length - 0.8) * 100);
             if (prozent <= 0) {
                 prozent = 0;
@@ -82,7 +79,7 @@ public class JnrScoreboard extends ScoreboardBuilder {
             }
             String proz = String.valueOf(prozent);
 
-            if(r<=12){
+            if (r <= 12) {
                 String name = players.getDisplayName();
                 setScore("§a" + name.substring(name.length() * 7 / 8) + " §7(" + proz + "%)", 12 - r);
                 setScorePre("§a" + name.substring(0, name.length() * 7 / 8), 12 - r);

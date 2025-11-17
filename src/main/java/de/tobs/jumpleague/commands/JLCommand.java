@@ -1,14 +1,14 @@
 package de.tobs.jumpleague.commands;
 
 
-import de.tobs.jumpleague.data.sql.PostGreSQLManager;
-import de.tobs.jumpleague.lobbys.jumpleagueLobby.ChestLoot;
-import de.tobs.jumpleague.JumpLeagueServer;
 import de.tobs.jumpleague.JLWorld;
-import de.tobs.jumpleague.data.enums.Modul;
+import de.tobs.jumpleague.JumpLeagueServer;
 import de.tobs.jumpleague.data.DataManager;
+import de.tobs.jumpleague.data.enums.Modul;
+import de.tobs.jumpleague.data.sql.PostGreSQLManager;
 import de.tobs.jumpleague.lobbys.Lobby;
 import de.tobs.jumpleague.lobbys.LobbyManager;
+import de.tobs.jumpleague.lobbys.jumpleagueLobby.ChestLoot;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.JnrPhase;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.JumpLeagueLobby;
 import de.tobs.jumpleague.lobbys.jumpleagueLobby.PreGamePhase;
@@ -26,15 +26,14 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scoreboard.DisplaySlot;
 
-import java.time.Duration;
-import java.time.Instant;
-import java.util.*;
+import java.util.Objects;
 
 /**
  * Dev Commands mit /jl
  */
 public class JLCommand implements CommandExecutor {
     private PostGreSQLManager postGreSQLManager;
+
     /**
      * Definition der Commands
      *
@@ -60,18 +59,17 @@ public class JLCommand implements CommandExecutor {
                     LobbyManager.getInstance().changeLobby(player, 0);
                 } else if (Objects.equals(args[0], "chunk")) {
                     JLWorld.getWorld().save();
-                JLWorld.getWorld().loadChunk(-100,-100);
-            } else if (Objects.equals(args[0], "ram")) {
-                JumpLeagueServer.printRam();
-            } else if (Objects.equals(args[0], "tps")) {
-                    StringBuilder sb = new StringBuilder( ChatColor.GOLD + "TPS from last 1m, 5m, 15m: " );
-                    for ( double tps : MinecraftServer.getServer().recentTps )
-                    {
-                        sb.append( tps );
-                        sb.append( ", " );
+                    JLWorld.getWorld().loadChunk(-100, -100);
+                } else if (Objects.equals(args[0], "ram")) {
+                    JumpLeagueServer.printRam();
+                } else if (Objects.equals(args[0], "tps")) {
+                    StringBuilder sb = new StringBuilder(ChatColor.GOLD + "TPS from last 1m, 5m, 15m: ");
+                    for (double tps : MinecraftServer.getServer().recentTps) {
+                        sb.append(tps);
+                        sb.append(", ");
                     }
-                    sender.sendMessage( sb.substring( 0, sb.length() - 2 ) );
-            } else if (Objects.equals(args[0], "saveconfig")) {
+                    sender.sendMessage(sb.substring(0, sb.length() - 2));
+                } else if (Objects.equals(args[0], "saveconfig")) {
                     player.sendMessage("Speichere Config...");
                     JumpLeagueServer.getInstance().saveConfig();
                     player.sendMessage("Config gespeichert!");
@@ -122,7 +120,7 @@ public class JLCommand implements CommandExecutor {
                             }
                             return true;
                     }
-                }else if (Objects.equals(args[0], "schematicsave")){
+                } else if (Objects.equals(args[0], "schematicsave")) {
                     player.sendMessage("schematic");
                     /*
                     for (int modulNummer = 0; modulNummer < Modul.modulAnzahl; modulNummer++) {
@@ -157,11 +155,11 @@ public class JLCommand implements CommandExecutor {
                 return true;
             case 2:
                 if (Objects.equals(args[0], "loot")) {
-                    Inventory[][] lootchests =ChestLoot.getChests(3,3,3,1,1);
+                    Inventory[][] lootchests = ChestLoot.getChests(3, 3, 3, 1, 1);
                     Inventory inv = Bukkit.createInventory(null, 54, "Demo Loot");
                     for (int i = 0; i < 10; i++) {
                         for (ItemStack content : lootchests[0][i].getContents()) {
-                            if(content!=null) inv.addItem(content);
+                            if (content != null) inv.addItem(content);
                         }
                     }
                     player.openInventory(inv);
@@ -171,7 +169,7 @@ public class JLCommand implements CommandExecutor {
                 if (Objects.equals(args[0], "modulchange")) {
                     String spielerid = null;
                     String modulname = player.getScoreboard().getObjective(DisplaySlot.SIDEBAR).getDisplayName();
-                    if(modulname.equals("§fKürzeste Runde")){
+                    if (modulname.equals("§fKürzeste Runde")) {
                         player.sendMessage("§cHier leider nicht möglich!");
                         return true;
                     }

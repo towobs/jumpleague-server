@@ -21,7 +21,7 @@ import org.bukkit.inventory.ShapelessRecipe;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.util.*;
+import java.util.Iterator;
 
 public final class JumpLeagueServer extends JavaPlugin {
     private static JumpLeagueServer instance;

@@ -2,7 +2,6 @@ package de.tobs.jumpleague.timer;
 
 import de.tobs.jumpleague.JumpLeagueServer;
 import de.tobs.jumpleague.lobbys.LobbyManager;
-
 import org.bukkit.ChatColor;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -23,7 +22,7 @@ public abstract class Timer {
     }
 
     public boolean isRunning() {
-        return bukkitTask!=null;
+        return bukkitTask != null;
     }
 
     public void run() {

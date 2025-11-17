@@ -13,15 +13,15 @@ public abstract class Countdown {
     private int sec;
     private boolean running;
 
-    public Countdown(int startSec,long delay, String beforeSec, String afterSec, String finalText, int lobbyId) {
+    public Countdown(int startSec, long delay, String beforeSec, String afterSec, String finalText, int lobbyId) {
         this.sec = startSec;
-        running =true;
+        running = true;
         LobbyManager lobbyManager = LobbyManager.getInstance();
         new BukkitRunnable() {
             @SuppressWarnings("deprecation")
             @Override
             public void run() {
-                if(!running) {
+                if (!running) {
                     cancel();
                     return;
                 }
@@ -36,7 +36,7 @@ public abstract class Countdown {
                         for (Player player : players) {
                             player.sendTitle("§4" + sec, null);
                             player.playSound(player.getLocation(), Sound.NOTE_BASS, 1000, 1);
-                            if(!(beforeSec + afterSec).isEmpty()) {
+                            if (!(beforeSec + afterSec).isEmpty()) {
                                 player.sendMessage(beforeSec + sec + afterSec);
                             }
                         }
@@ -45,7 +45,7 @@ public abstract class Countdown {
                         for (Player player : players) {
                             player.sendTitle("§c4", null);
                             player.playSound(player.getLocation(), Sound.NOTE_BASS, 1000, 1);
-                            if(!(beforeSec + afterSec).isEmpty()) {
+                            if (!(beforeSec + afterSec).isEmpty()) {
                                 player.sendMessage(beforeSec + sec + afterSec);
                             }
                         }
@@ -54,7 +54,7 @@ public abstract class Countdown {
                         for (Player player : players) {
                             player.sendTitle("§63", null);
                             player.playSound(player.getLocation(), Sound.NOTE_BASS, 1000, 1);
-                            if(!(beforeSec + afterSec).isEmpty()) {
+                            if (!(beforeSec + afterSec).isEmpty()) {
                                 player.sendMessage(beforeSec + sec + afterSec);
                             }
                         }
@@ -63,7 +63,7 @@ public abstract class Countdown {
                         for (Player player : players) {
                             player.sendTitle("§e2", null);
                             player.playSound(player.getLocation(), Sound.NOTE_BASS, 1000, 1);
-                            if(!(beforeSec + afterSec).isEmpty()) {
+                            if (!(beforeSec + afterSec).isEmpty()) {
                                 player.sendMessage(beforeSec + sec + afterSec);
                             }
                         }
@@ -72,7 +72,7 @@ public abstract class Countdown {
                         for (Player player : players) {
                             player.sendTitle("§a1", null);
                             player.playSound(player.getLocation(), Sound.NOTE_BASS, 1000, 1);
-                            if(!(beforeSec + afterSec).isEmpty()) {
+                            if (!(beforeSec + afterSec).isEmpty()) {
                                 player.sendMessage(beforeSec + sec + afterSec);
                             }
                         }
@@ -81,7 +81,7 @@ public abstract class Countdown {
                         for (Player player : players) {
                             player.sendTitle("", null);
                             player.playSound(player.getLocation(), Sound.NOTE_PLING, 1000, 1);
-                            if(!(finalText).isEmpty()) {
+                            if (!(finalText).isEmpty()) {
                                 player.sendMessage(finalText);
                             }
                         }
