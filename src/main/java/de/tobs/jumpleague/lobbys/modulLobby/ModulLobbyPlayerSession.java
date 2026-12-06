@@ -1330,7 +1330,7 @@ public class ModulLobbyPlayerSession implements Listener {
                 break;
         }
         try {
-            HttpsURLConnection connection = (HttpsURLConnection) new URL("https://discord.com/api/webhooks/1370467885427851349/FxfJ-X4BjLH6FHaOdt0tbhOnFzZAXrtsM-PncytAM1LvwWGBykiIZGLP0c83BqnX_VzX").openConnection();
+            HttpsURLConnection connection = (HttpsURLConnection) new URL("https://discord.com/api/webhooks/").openConnection();
             connection.setRequestMethod("POST");
             connection.setRequestProperty("Content-Type", "application/json");
             connection.setRequestProperty("User-Agent", "Mozilla/5.0 (X11; U; Linux i686) Gecko/20071127 Firefox/2.0.0.11");
